@@ -150,7 +150,7 @@ th{background:var(--priS);color:var(--priT)}
 <header class="top">
   <a class="home" href="../">← 과목 선택</a>
   <h1>수학 기말 문제은행</h1>
-  <div class="sub">다각형 · 원과 부채꼴 · 다면체·회전체 · 단면 · 전개도와 꼬인 위치</div>
+  <div class="sub">다각형 · 원과 부채꼴 · 다면체·회전체 · 겉넓이·부피 · 단면 · 전개도와 꼬인 위치</div>
 </header>
 <nav class="tabs" aria-label="메뉴"><div class="in" id="tabs"></div></nav>
 <main id="main"></main>
@@ -537,8 +537,107 @@ const TYPES=[['diag','대각선',"poly",1],['angsum','내각·외각의 합',"po
  ['count','면·모서리·꼭짓점',"solid",1],['reg','정다면체',"solid",1],['rot','회전체',"solid",1],['polyid','입체 찾기',"solid",2],['euler','오일러 공식',"solid",2],['rotsec','회전체 단면 넓이',"solid",2],['combo','개수 조건 (고난도)',"solid",3],['regx','정다면체 응용',"solid",3],
  ['cutaxis','회전축과 단면',"sect",1],['cutok','나올 수 없는 단면',"sect",2],['cutmulti','단면 보기 고르기',"sect",3],['cubecut','세 점 지나는 단면',"sect",3],
  ['netface','마주 보는 면',"net",1],['netpt','겹치는 점',"net",2],['netedge','겹치는 모서리',"net",2],['netskew','전개도 꼬인 위치',"net",3]];
+/* ===== 겉넓이와 부피 ===== */
+const VL=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="14" font-weight="700" text-anchor="${a||'middle'}" fill="var(--priT)">${t}</text>`;
+const SV=(w,h,inner,lab)=>`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${Math.round(w*1.1)}px" role="img" aria-label="${lab||'입체도형'}">${inner}</svg>`;
+const DSH='stroke-dasharray="5 4" opacity=".7"',STK='stroke="var(--ink)" stroke-width="1.8" fill="none"';
+function cylFig(r,h,o){o=o||{};const cx=110,rx=70,ry=20,top=30,bot=170;let s='';
+ s+=`<path d="M${cx-rx} ${top} V${bot} A${rx} ${ry} 0 0 0 ${cx+rx} ${bot} V${top}" ${STK}/><ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" ${STK}/><path d="M${cx-rx} ${bot} A${rx} ${ry} 0 0 1 ${cx+rx} ${bot}" ${STK} ${DSH}/>`;
+ if(o.hole){const k=o.hole;s+=`<ellipse cx="${cx}" cy="${top}" rx="${rx*k}" ry="${ry*k}" ${STK}/><path d="M${cx-rx*k} ${top} V${bot}" ${STK} ${DSH}/><path d="M${cx+rx*k} ${top} V${bot}" ${STK} ${DSH}/>`+`<line x1="${cx}" y1="${top}" x2="${cx-rx*k}" y2="${top}" stroke="var(--bad)" stroke-width="1.6"/>`+VL(cx-rx*k/2,top-6,o.rin)}
+ s+=`<line x1="${cx}" y1="${top}" x2="${cx+rx}" y2="${top}" stroke="var(--pri)" stroke-width="1.6"/><circle cx="${cx}" cy="${top}" r="2.5" fill="var(--ink)"/>`+VL(cx+rx/2,top-6,r)+VL(cx+rx+8,(top+bot)/2+5,h,'start');
+ return SV(240,200,s,'원기둥')}
+function coneFig(r,h,l){const cx=110,rx=72,ry=20,ap=22,bot=170;let s=`<path d="M${cx-rx} ${bot} L${cx} ${ap} L${cx+rx} ${bot} A${rx} ${ry} 0 0 1 ${cx-rx} ${bot}" ${STK}/><path d="M${cx-rx} ${bot} A${rx} ${ry} 0 0 1 ${cx+rx} ${bot}" ${STK} ${DSH}/>`;
+ if(h)s+=`<line x1="${cx}" y1="${ap}" x2="${cx}" y2="${bot}" stroke="var(--pri)" stroke-width="1.6" stroke-dasharray="4 3"/>`+VL(cx-6,(ap+bot)/2+5,h,'end');
+ s+=`<line x1="${cx}" y1="${bot}" x2="${cx+rx}" y2="${bot}" stroke="var(--pri)" stroke-width="1.6"/><circle cx="${cx}" cy="${bot}" r="2.5" fill="var(--ink)"/>`+VL(cx+rx/2,bot-6,r);
+ if(l)s+=VL(cx+rx/2+14,(ap+bot)/2,l,'start');return SV(240,200,s,'원뿔')}
+function frustFig(r1,r2,h){const cx=110,top=40,bot=170;const R1=35,R2=75;let s=`<ellipse cx="${cx}" cy="${top}" rx="${R1}" ry="10" ${STK}/><path d="M${cx-R1} ${top} L${cx-R2} ${bot} A${R2} 20 0 0 0 ${cx+R2} ${bot} L${cx+R1} ${top}" ${STK}/><path d="M${cx-R2} ${bot} A${R2} 20 0 0 1 ${cx+R2} ${bot}" ${STK} ${DSH}/>`;
+ s+=`<line x1="${cx}" y1="${top}" x2="${cx+R1}" y2="${top}" stroke="var(--pri)"/><line x1="${cx}" y1="${bot}" x2="${cx+R2}" y2="${bot}" stroke="var(--pri)"/><line x1="${cx}" y1="${top}" x2="${cx}" y2="${bot}" stroke="var(--pri)" stroke-dasharray="4 3"/>`+VL(cx+R1/2,top-14,r1)+VL(cx+R2/2,bot-6,r2)+VL(cx-6,(top+bot)/2,h,'end');
+ return SV(240,200,s,'원뿔대')}
+function sphFig(r,hemi){const cx=110,cy=hemi?130:105,R=80;let s=hemi?`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}" ${STK}/><ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="20" ${STK}/>`:`<circle cx="${cx}" cy="${cy}" r="${R}" ${STK}/><path d="M${cx-R} ${cy} A${R} 20 0 0 0 ${cx+R} ${cy}" ${STK}/><path d="M${cx-R} ${cy} A${R} 20 0 0 1 ${cx+R} ${cy}" ${STK} ${DSH}/>`;
+ s+=`<line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--pri)" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="var(--ink)"/>`+VL(cx+R/2,cy-6,r);return SV(220,hemi?170:200,s,hemi?'반구':'구')}
+function boxFig(a,b,c){const k=16;const A=a*k>150?150:a*k,B=Math.min(b*k*0.5,60),C=c*k>130?130:c*k;const x0=20,y0=20+B*0.7;const p=(x,y,z)=>[x0+x+y*0.75,y0+C-z-y*0.7];
+ const P={a:p(0,0,C),b:p(A,0,C),c:p(A,B,C),d:p(0,B,C),e:p(0,0,0),f:p(A,0,0),g:p(A,B,0),h:p(0,B,0)};const L=(u,v,d)=>`<line x1="${P[u][0]}" y1="${P[u][1]}" x2="${P[v][0]}" y2="${P[v][1]}" stroke="var(--ink)" stroke-width="1.8" ${d?DSH:''}/>`;
+ let s=['ab','bc','cd','da','ae','bf','cg','fg','ef'].map(x=>L(x[0],x[1])).join('')+['dh','eh','gh'].map(x=>L(x[0],x[1],1)).join('');
+ s+=VL((P.e[0]+P.f[0])/2,P.e[1]+18,a)+VL((P.f[0]+P.g[0])/2+12,(P.f[1]+P.g[1])/2+10,b,'start')+VL(P.e[0]-6,(P.a[1]+P.e[1])/2+5,c,'end');
+ return SV(x0+A+B*0.75+50,y0+C+30,s,'직육면체')}
+function triPrismFig(a,b,h){const s=`<path d="M40 40 L40 150 L150 150" ${STK}/><path d="M40 40 L150 150" ${STK}/><path d="M40 40 L90 15 L90 125 L200 125 L150 150" ${STK} /><path d="M90 15 L200 125" ${STK}/><path d="M40 150 L90 125" ${STK} ${DSH}/><path d="M90 125 L90 15" ${STK} ${DSH}/><path d="M90 125 L200 125" ${STK} ${DSH}/><path d="M40 140 h10 v10" fill="none" stroke="var(--ink)"/>`+VL(28,100,a,'end')+VL(95,168,b)+VL(185,150,h,'start');
+ return SV(240,180,s,'삼각기둥')}
+function pyrFig(a,h,sl){const B=[[30,160],[150,160],[200,125],[80,125]],T=[115,25];let s=`<path d="M${B[0]} L${B[1]} L${B[2]}" ${STK}/><path d="M${B[2]} L${B[3]} L${B[0]}" ${STK} ${DSH}/>`+B.map((b,i)=>`<line x1="${T[0]}" y1="${T[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--ink)" stroke-width="1.8" ${i===3?DSH:''}/>`).join('');
+ if(h)s+=`<line x1="${T[0]}" y1="${T[1]}" x2="115" y2="142" stroke="var(--pri)" stroke-dasharray="4 3"/>`+VL(110,95,h,'end');
+ if(sl)s+=`<line x1="${T[0]}" y1="${T[1]}" x2="90" y2="160" stroke="var(--pri)" stroke-width="1.6"/>`+VL(70,100,sl,'end');
+ s+=VL(90,178,a)+VL(185,155,a,'start');return SV(240,190,s,'정사각뿔')}
+function coneNetFig(l,x,r,hideAng){const cx=100,cy=100,R=80;const t0=-90-x/2,t1=-90+x/2;const P=t=>[(cx+R*Math.cos(t*Math.PI/180)).toFixed(1),(cy+R*Math.sin(t*Math.PI/180)).toFixed(1)];const a=P(t0),b=P(t1);
+ const rr=Math.max(14,R*r/l);let s=`<path d="M${cx} ${cy} L${a[0]} ${a[1]} A${R} ${R} 0 ${x>180?1:0} 1 ${b[0]} ${b[1]}Z" ${STK}/><circle cx="${cx}" cy="${cy+rr+2+ (x>180?R-cy+cy:0)*0}" r="0" />`;
+ const cyc=x>180?cy+R+rr+2:cy+rr+2;s+=`<circle cx="${cx}" cy="${cyc}" r="${rr}" ${STK}/>`;
+ s+=VL((cx+Number(a[0]))/2-8,(cy+Number(a[1]))/2,l,'end')+(r?VL(cx+rr+6,cyc+5,'반지름 '+r,'start'):'')+(x&&!hideAng?`<text x="${cx}" y="${cy-14}" font-size="13" text-anchor="middle" fill="var(--ink)">${x}°</text>`:'');
+ return SV(230,cyc+rr+10,s,'원뿔의 전개도')}
+const FR=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`};
+
+NOTE.push({l:'vol',t:'겉넓이와 부피',sum:['기둥: 겉넓이 = 밑넓이×2 + 옆넓이, 부피 = 밑넓이 × 높이','뿔: 겉넓이 = 밑넓이 + 옆넓이, 부피 = ⅓ × 밑넓이 × 높이 (원뿔 옆넓이 = πrl)','구: 겉넓이 4πr², 부피 ⁴⁄₃πr³ · 원뿔 : 구 : 원기둥 = 1 : 2 : 3'],
+ body:`<h3>기둥</h3>${tbl(['','겉넓이','부피'],[['각기둥','(밑넓이)×2 + (옆넓이)','(밑넓이) × (높이)'],['원기둥','2πr² + 2πrh','πr²h']])}
+ <p>• 옆면을 펼치면 직사각형: 가로 = 밑면의 둘레(원기둥은 2πr), 세로 = 높이</p>
+ <h3>뿔</h3>${tbl(['','겉넓이','부피'],[['각뿔','(밑넓이) + (옆면 삼각형들)','⅓ × (밑넓이) × (높이)'],['원뿔 (모선 l)','πr² + πrl','⅓πr²h']])}
+ <div class="fig">${coneNetFig(10,216,6)}</div>
+ <p>• 원뿔 전개도: 옆면은 반지름이 <b>모선 l</b>인 부채꼴, 부채꼴의 호 = 밑면 둘레 2πr<br>• 그래서 <b>중심각 = 360° × r ÷ l</b>, 옆넓이 = ½ × l × 2πr = <b>πrl</b><br>• 뿔대: 겉넓이 = 두 밑넓이 + 옆넓이, 부피 = 큰 뿔 − 작은 뿔</p>
+ <h3>구</h3><p>• 겉넓이 <b>4πr²</b> (반지름이 r인 원 넓이의 4배), 부피 <b>⁴⁄₃πr³</b><br>• 반구 겉넓이 = 4πr² ÷ 2 + πr²(잘린 단면) = <b>3πr²</b> ← 단면 빼먹기 단골!<br>• 원기둥에 꼭 맞는 원뿔·구·원기둥 부피 비 = <b>1 : 2 : 3</b></p>
+ ${TIPS.top('뿔은 ⅓, 겉넓이는 “밑면 몇 개?”부터 (기둥 2개, 뿔 1개, 구멍 뚫리면 안쪽 옆넓이 추가)')}
+ <h3>고난도 단골</h3><p>• 구멍 뚫린 기둥: 부피 = 바깥 − 안쪽, 겉넓이 = 밑넓이×2 + 바깥 옆넓이 + <b>안쪽 옆넓이</b><br>• 원뿔 그릇에 높이의 절반만큼 물 → 물의 부피는 전체의 <b>⅛</b> (닮음비 1:2 → 부피비 1:8)<br>• 정육면체 꼭짓점을 잘라 낸 삼각뿔: ⅓ × (직각삼각형 밑넓이) × 높이</p>`});
+GAMES.push({id:'vf',label:'공식 맞히기',desc:'입체도형의 겉넓이·부피 공식을 빠르게 골라요.',
+ intro:'<p>• 기둥 부피 = 밑넓이 × 높이, 뿔 부피 = ⅓ × 밑넓이 × 높이</p><p>• 원기둥 겉넓이 2πr² + 2πrh, 원뿔 겉넓이 πr² + πrl</p><p>• 구 겉넓이 4πr², 구 부피 ⁴⁄₃πr³</p>',
+ opts:[['p','밑넓이 × 높이'],['y','⅓ × 밑넓이 × 높이'],['cs','2πr² + 2πrh'],['ks','πr² + πrl'],['ss','4πr²'],['sv','⁴⁄₃πr³']],
+ pool:()=>[['원기둥의 부피','p'],['각기둥의 부피','p'],['직육면체의 부피','p'],['원뿔의 부피','y'],['사각뿔의 부피','y'],['삼각뿔의 부피','y'],['원기둥의 겉넓이','cs'],['원뿔의 겉넓이 (모선 l)','ks'],['구의 겉넓이','ss'],['구의 부피','sv'],['반지름이 r인 원 넓이의 4배인 것','ss'],['원기둥 부피의 ⅓인 것 (밑면·높이가 같을 때)','y']].map(([p,a])=>({p,a,why:{p:'기둥 부피 = 밑넓이 × 높이',y:'뿔 부피 = 기둥의 ⅓',cs:'밑면 2개 2πr² + 옆면 2πr×h',ks:'밑면 πr² + 옆면 부채꼴 πrl',ss:'구 겉넓이 4πr²',sv:'구 부피 ⁴⁄₃πr³'}[a]}))});
+
+const TRI=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17]];
+GEN.vbase=()=>{const k=pick(['box','tri','cyl','cone','pyr']);const sv=rint(0,1);
+ if(k==='box'){const a=rint(2,9),b=rint(2,8),c=rint(2,9);const V=a*b*c,S=2*(a*b+b*c+c*a);
+  return sv?numIn(`가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm인 직육면체의 부피는?`,V,[S,V/3|0,a+b+c,2*V],' cm³','vbase',{fig:boxFig(a,b,c),steps:[`${a} × ${b} × ${c} = ${V}`]}):numIn(`가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm인 직육면체의 겉넓이는?`,S,[S/2,V,a*b*2+(a+b)*c,S+a*b],' cm²','vbase',{fig:boxFig(a,b,c),steps:[`밑넓이 ${a}×${b} = ${a*b} → 2개 = ${2*a*b}`,`옆넓이 (둘레 ${2*(a+b)}) × ${c} = ${2*(a+b)*c}`,`합 ${S}`]})}
+ if(k==='tri'){const[a,b,c]=pick(TRI.slice(0,3));const h=rint(3,10);const B=a*b/2;const V=B*h,S=2*B+(a+b+c)*h;
+  return sv?numIn(`밑면이 그림과 같은 직각삼각형(직각을 낀 두 변 ${a}cm, ${b}cm)이고 높이가 ${h}cm인 삼각기둥의 부피는?`,V,[a*b*h,V/3,S,V+B],' cm³','vbase',{fig:triPrismFig(a,b,h),steps:[`밑넓이 ${a}×${b}÷2 = ${B}`,`${B} × ${h} = ${V}`]}):numIn(`밑면이 세 변 ${a}cm, ${b}cm, ${c}cm인 직각삼각형이고 높이가 ${h}cm인 삼각기둥의 겉넓이는?`,S,[B+(a+b+c)*h,2*B+(a+b)*h,V,S+2*B],' cm²','vbase',{fig:triPrismFig(a,b,h),steps:[`밑넓이 ${B} × 2 = ${2*B}`,`옆넓이 = 둘레 ${a+b+c} × 높이 ${h} = ${(a+b+c)*h}`,`합 ${S}`]})}
+ if(k==='cyl'){const r=rint(2,8),h=rint(3,10);const V=r*r*h,S1=2*r*r+2*r*h;
+  return sv?numIn(`밑면의 반지름이 ${r}cm, 높이가 ${h}cm인 원기둥의 부피는?`,piStr(V,0),[piStr(2*r*h,0),piStr(V/3|0||1,0),piStr(4*r*r*h,0),piStr(S1,0)],' cm³','vbase',{alt:piAlt(V,0),fig:cylFig(r,h),steps:[`π × ${r}² × ${h} = ${piStr(V,0)}`]}):numIn(`밑면의 반지름이 ${r}cm, 높이가 ${h}cm인 원기둥의 겉넓이는?`,piStr(S1,0),[piStr(r*r+2*r*h,0),piStr(2*r*r+r*h,0),piStr(V,0),piStr(2*r*h,0)],' cm²','vbase',{alt:piAlt(S1,0),fig:cylFig(r,h),steps:[`밑넓이 π×${r}² × 2 = ${piStr(2*r*r,0)}`,`옆넓이 = (2π×${r}) × ${h} = ${piStr(2*r*h,0)}`,`합 ${piStr(S1,0)}`]})}
+ if(k==='cone'){const[r,h,l]=pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,6,10],[12,5,13]]);const V=r*r*h/3,S=r*r+r*l;
+  return sv?numIn(`밑면의 반지름이 ${r}cm, 높이가 ${h}cm인 원뿔의 부피는?`,piStr(V,0),[piStr(r*r*h,0),piStr(r*r*l/3|0,0),piStr(S,0),piStr(V*2,0)],' cm³','vbase',{alt:piAlt(V,0),fig:coneFig(r,h),steps:[`⅓ × π × ${r}² × ${h} = ${piStr(V,0)}`],rules:['뿔은 ⅓ 잊지 않기!']}):numIn(`밑면의 반지름이 ${r}cm, 모선의 길이가 ${l}cm인 원뿔의 겉넓이는?`,piStr(S,0),[piStr(r*l,0),piStr(r*r+2*r*l,0),piStr(r*r+r*h,0),piStr(2*r*r+r*l,0)],' cm²','vbase',{alt:piAlt(S,0),fig:coneFig(r,0,l),steps:[`밑넓이 π×${r}² = ${piStr(r*r,0)}`,`옆넓이 π×${r}×${l} = ${piStr(r*l,0)}`,`합 ${piStr(S,0)}`]})}
+ let a,h;do{a=rint(3,10);h=rint(3,12)}while(a*a*h%3);const sl=rint(Math.max(4,Math.ceil(a/2)+1),12);
+ return sv?numIn(`밑면이 한 변 ${a}cm인 정사각형이고 높이가 ${h}cm인 사각뿔의 부피는?`,a*a*h/3,[a*a*h,a*a*h/2,a*h,a*a*h/3*2],' cm³','vbase',{fig:pyrFig(a,h),steps:[`⅓ × ${a}² × ${h} = ${a*a*h/3}`]}):numIn(`밑면이 한 변 ${a}cm인 정사각형이고, 옆면이 높이 ${sl}cm인 합동인 이등변삼각형 4개인 사각뿔의 겉넓이는?`,a*a+2*a*sl,[4*a*sl/2,a*a+4*a*sl,2*a*a+2*a*sl,a*a+a*sl],' cm²','vbase',{fig:pyrFig(a,0,sl),steps:[`밑넓이 ${a*a}`,`옆면 ${a}×${sl}÷2 × 4 = ${2*a*sl}`,`합 ${a*a+2*a*sl}`]})};
+GEN.vsph=()=>{const m=rint(0,3);
+ if(m===0){const r=rint(1,9);return numIn(`반지름이 ${r}cm인 구의 겉넓이는?`,piStr(4*r*r,0),[piStr(r*r,0),piStr(2*r*r,0),piStr(3*r*r,0),piStr(4*r*r*r/3|0||5,0)],' cm²','vsph',{alt:piAlt(4*r*r,0),fig:sphFig(r),steps:[`4π × ${r}² = ${piStr(4*r*r,0)}`]})}
+ if(m===1){const r=pick([3,6,9]);const V=4*r**3/3;return numIn(`반지름이 ${r}cm인 구의 부피는?`,piStr(V,0),[piStr(4*r*r,0),piStr(r**3,0),piStr(V/2,0),piStr(4*r**3,0)],' cm³','vsph',{alt:piAlt(V,0),fig:sphFig(r),steps:[`⁴⁄₃π × ${r}³ = ${piStr(V,0)}`]})}
+ if(m===2){const r=rint(1,9);return numIn(`반지름이 ${r}cm인 반구의 겉넓이는?`,piStr(3*r*r,0),[piStr(2*r*r,0),piStr(4*r*r,0),piStr(r*r,0),piStr(5*r*r,0)],' cm²','vsph',{lv:2,alt:piAlt(3*r*r,0),fig:sphFig(r,1),steps:[`곡면 4π×${r}²÷2 = ${piStr(2*r*r,0)}`,`잘린 단면(원) π×${r}² = ${piStr(r*r,0)}`,`합 ${piStr(3*r*r,0)}`],rules:['반구는 잘린 원 넓이를 꼭 더해요']})}
+ const r=pick([3,6]);const V=2*r**3/3;return numIn(`반지름이 ${r}cm인 반구의 부피는?`,piStr(V,0),[piStr(4*r**3/3,0),piStr(3*r*r,0),piStr(r**3,0),piStr(V/2,0)],' cm³','vsph',{lv:2,alt:piAlt(V,0),fig:sphFig(r,1),steps:[`⁴⁄₃π×${r}³ ÷ 2 = ${piStr(V,0)}`]})};
+GEN.vnet=()=>{const m=rint(0,2);const[r,l]=pick([[3,5],[6,10],[5,13],[9,15],[4,12],[2,6],[3,9],[4,10],[5,15]]);const x=360*r/l;
+ if(m===0&&Number.isInteger(x))return numIn(`밑면의 반지름이 ${r}cm, 모선의 길이가 ${l}cm인 원뿔의 전개도에서 옆면인 부채꼴의 중심각의 크기는?`,x,[360*l/r>720?x*2:Math.round(360*l/r),x/2,180-x>0?180-x:x+30,x+60],'°','vnet',{fig:coneNetFig(l,x,r),steps:['부채꼴의 호 = 밑면 둘레',`2π×${l}×x/360 = 2π×${r}`,`x = 360 × ${r} ÷ ${l} = ${x}°`],rules:['중심각 = 360° × r ÷ l']});
+ if(m===1&&Number.isInteger(x))return numIn(`그림과 같이 반지름이 ${l}cm, 중심각이 ${x}°인 부채꼴을 옆면으로 하는 원뿔을 만들 때 밑면의 반지름은?`,r,[l*x/180|0,r*2,l-r,Math.max(1,r-1)],' cm','vnet',{fig:coneNetFig(l,x,0),steps:[`부채꼴 호 = 2π×${l}×${x}/360 = ${piStr(2*r,0)}`,`2πr = ${piStr(2*r,0)} → r = ${r}`]});
+ const S=r*r+r*l;return numIn(`그림의 전개도로 만든 원뿔의 겉넓이는? (부채꼴 반지름 ${l}cm, 밑면 반지름 ${r}cm)`,piStr(S,0),[piStr(r*l,0),piStr(l*l,0),piStr(r*r+2*r*l,0),piStr(l*l*x/360+r*r+1|0,0)],' cm²','vnet',{alt:piAlt(S,0),fig:coneNetFig(l,x,r,1),steps:[`밑면 π×${r}² = ${piStr(r*r,0)}`,`옆면 π×${r}×${l} = ${piStr(r*l,0)}`,`합 ${piStr(S,0)}`]})};
+GEN.vrot=()=>{const m=rint(0,2);
+ if(m===0){const a=rint(2,6),b=rint(3,9);return numIn(`가로 ${a}cm, 세로 ${b}cm인 직사각형을 세로를 회전축으로 1회전 시킬 때 생기는 입체도형의 부피는?`,piStr(a*a*b,0),[piStr(b*b*a,0),piStr(a*a*b/3|0||1,0),piStr(2*a*b,0),piStr(4*a*a*b,0)],' cm³','vrot',{alt:piAlt(a*a*b,0),steps:[`원기둥: 반지름 ${a}, 높이 ${b}`,`π×${a}²×${b} = ${piStr(a*a*b,0)}`]})}
+ if(m===1){let a,b;do{a=rint(2,9);b=rint(2,9)}while(a*a*b%3);return numIn(`밑변 ${a}cm, 높이 ${b}cm인 직각삼각형을 높이를 회전축으로 1회전 시킬 때 생기는 입체도형의 부피는?`,piStr(a*a*b/3,0),[piStr(a*a*b,0),piStr(b*b*a/3|0||1,0),piStr(a*b,0),piStr(2*a*a*b/3,0)],' cm³','vrot',{alt:piAlt(a*a*b/3,0),steps:[`원뿔: 반지름 ${a}, 높이 ${b}`,`⅓×π×${a}²×${b} = ${piStr(a*a*b/3,0)}`]})}
+ const r=pick([3,6]);return numIn(`반지름이 ${r}cm인 반원을 지름을 회전축으로 1회전 시킬 때 생기는 입체도형의 부피는?`,piStr(4*r**3/3,0),[piStr(2*r**3/3,0),piStr(4*r*r,0),piStr(r**3,0)],' cm³','vrot',{alt:piAlt(4*r**3/3,0),steps:[`구: ⁴⁄₃π×${r}³ = ${piStr(4*r**3/3,0)}`]})};
+GEN.vratio=()=>{const r=pick([2,3,4,5,6]);const cyl=2*r**3,cone=2*r**3/3,sph=4*r**3/3;const m=rint(0,2);
+ const fig=SV(240,200,`<rect x="40" y="20" width="160" height="160" ${STK}/><circle cx="120" cy="100" r="80" ${STK}/><path d="M40 180 L120 20 L200 180" ${STK} ${DSH}/>`,'원기둥 안의 구와 원뿔');
+ if(m===0&&cone%1===0&&cyl%3===0)return numIn(`그림과 같이 원기둥에 꼭 맞는 구와 원뿔이 있어요. 원기둥의 부피가 ${piStr(cyl,0)}cm³일 때 구의 부피는?`,piStr(sph,0),[piStr(cone,0),piStr(cyl/2,0),piStr(cyl*3/4,0)],' cm³','vratio',{fig,alt:piAlt(sph,0),steps:['원뿔 : 구 : 원기둥 = 1 : 2 : 3',`구 = 원기둥 × ⅔ = ${piStr(sph,0)}`]});
+ if(m===1&&sph%1===0)return numIn(`그림과 같이 원기둥에 꼭 맞는 구와 원뿔이 있어요. 구의 부피가 ${piStr(sph,0)}cm³일 때 원뿔의 부피는?`,piStr(sph/2,0),[piStr(sph*3/2,0),piStr(sph/3|0||1,0),piStr(sph*2,0)],' cm³','vratio',{fig,alt:piAlt(sph/2,0),steps:['원뿔 : 구 : 원기둥 = 1 : 2 : 3',`원뿔 = 구 × ½ = ${piStr(sph/2,0)}`]});
+ return single('원기둥에 꼭 맞는 원뿔, 구, 원기둥의 부피의 비는?',R('1 : 2 : 3','원뿔 ⅔πr³, 구 ⁴⁄₃πr³, 원기둥 2πr³'),[W('1 : 3 : 4',''),W('1 : 2 : 4',''),W('2 : 3 : 4',''),W('1 : 3 : 6','')],'vratio',{fig,steps:[`원기둥 πr²×2r = 2πr³`,`원뿔 ⅓ × 2πr³ = ⅔πr³`,`구 ⁴⁄₃πr³`,'⅔ : ⁴⁄₃ : 2 = 1 : 2 : 3']})};
+GEN.vhollow=()=>{const R0=rint(4,8),r=rint(1,R0-2),h=rint(4,10);const V=(R0*R0-r*r)*h,S=2*(R0*R0-r*r)+2*R0*h+2*r*h;const m=rint(0,1);const fig=cylFig(R0,h,{hole:r/R0,rin:r});
+ if(m)return numIn(`그림과 같이 반지름 ${R0}cm인 원기둥의 가운데에서 반지름 ${r}cm인 원기둥 모양 구멍을 뚫었어요(높이 ${h}cm). 이 입체의 부피는?`,piStr(V,0),[piStr((R0-r)**2*h,0),piStr(R0*R0*h,0),piStr(V+r*r*h*2,0),piStr((R0*R0-r*r)*h/3|0||1,0)],' cm³','vhollow',{fig,alt:piAlt(V,0),steps:[`바깥 π×${R0}²×${h} − 안쪽 π×${r}²×${h}`,`= π(${R0*R0} − ${r*r})×${h} = ${piStr(V,0)}`]});
+ return numIn(`그림과 같이 반지름 ${R0}cm인 원기둥의 가운데에서 반지름 ${r}cm인 원기둥 모양 구멍을 뚫었어요(높이 ${h}cm). 이 입체의 겉넓이는?`,piStr(S,0),[piStr(2*(R0*R0-r*r)+2*R0*h,0),piStr(2*R0*R0+2*R0*h+2*r*h,0),piStr(2*(R0*R0-r*r)+2*R0*h-2*r*h,0),piStr(S+2*r*r,0)],' cm²','vhollow',{fig,alt:piAlt(S,0),steps:[`밑넓이(고리) π(${R0}²−${r}²) × 2 = ${piStr(2*(R0*R0-r*r),0)}`,`바깥 옆넓이 2π×${R0}×${h} = ${piStr(2*R0*h,0)}`,`안쪽 옆넓이 2π×${r}×${h} = ${piStr(2*r*h,0)}`,`합 ${piStr(S,0)}`],rules:['구멍 뚫린 입체는 안쪽 옆넓이까지 더해요']})};
+GEN.vfrust=()=>{const[r2,h2]=pick([[6,8],[4,6],[6,9],[8,6],[6,12],[4,9],[10,6]]);const r1=r2/2,h1=h2/2;const V=(r2*r2*h2-r1*r1*h1)/3;if(V%1)return GEN.vfrust();
+ return numIn(`그림의 원뿔대는 밑면의 반지름이 ${r2}cm, 높이가 ${h2}cm인 원뿔을 높이의 한가운데에서 밑면에 평행하게 자른 것이에요(윗면 반지름 ${r1}cm, 원뿔대 높이 ${h2-h1}cm). 원뿔대의 부피는?`,piStr(V,0),[piStr(r2*r2*h2/3,0),piStr(V/7*4,0),piStr((r2*r2-r1*r1)*(h2-h1),0),piStr(r1*r1*h1/3,0)].map(s=>s.includes('.')?piStr(Math.round(parseFloat(s)),0):s),' cm³','vfrust',{fig:frustFig(r1,r2,h2-h1),alt:piAlt(V,0),steps:[`큰 원뿔 ⅓π×${r2}²×${h2} = ${piStr(r2*r2*h2/3,0)}`,`작은 원뿔 ⅓π×${r1}²×${h1} = ${piStr(r1*r1*h1/3,0)}`,`원뿔대 = ${piStr(V,0)}`],rules:['뿔대 부피 = 큰 뿔 − 작은 뿔','반으로 자르면 작은 뿔은 큰 뿔의 ⅛']})};
+GEN.vcut=()=>{const m=rint(0,1);
+ if(m){const a=pick([3,6,9,12]);const cut=a**3/6;return numIn(`한 모서리가 ${a}cm인 정육면체에서 한 꼭짓점에 모인 세 모서리의 다른 끝점을 지나는 평면으로 잘라 삼각뿔을 떼어 냈어요. 남은 입체의 부피는?`,a**3-cut,[cut,a**3-a**3/3,a**3/2,a**3-cut*2],' cm³','vcut',{fig:drawSolid(CU,{poly:cubeSection(CU.P.B,CU.P.D,CU.P.E),w:180,nolabel:1}),steps:[`떼어 낸 삼각뿔 = ⅓ × (${a}×${a}÷2) × ${a} = ${cut}`,`남은 부분 = ${a**3} − ${cut} = ${a**3-cut}`]})}
+ let p,q,r;do{p=rint(2,8);q=rint(2,8);r=rint(2,8)}while(p*q*r%6);const V=p*q*r/6;
+ return numIn(`직육면체의 한 꼭짓점에서 세 모서리 위에 그 꼭짓점으로부터 각각 ${p}cm, ${q}cm, ${r}cm인 점을 잡고, 세 점을 지나는 평면으로 잘라 낸 삼각뿔의 부피는?`,V,[p*q*r,p*q*r/2,p*q*r/3,V*2],' cm³','vcut',{steps:[`밑면 = 직각삼각형 ${p}×${q}÷2 = ${p*q/2}`,`높이 ${r}`,`⅓ × ${p*q/2} × ${r} = ${V}`]})};
+GEN.vwater=()=>{const m=rint(0,1);const t=pick([2,3,4,5,6,8]);
+ if(m)return numIn(`꼭짓점이 아래로 향한 원뿔 모양 그릇에 일정한 속도로 물을 부었더니, ${t}분 만에 물의 높이가 그릇 높이의 절반이 되었어요. 그릇을 가득 채우려면 몇 분 더 부어야 할까요?`,7*t,[t,3*t,8*t,4*t],'분','vwater',{steps:['물 모양 = 작은 원뿔, 큰 원뿔과 닮음비 1 : 2','부피비 = 1³ : 2³ = 1 : 8',`가득 채우는 데 ${8*t}분 → 더 필요한 시간 ${8*t} − ${t} = ${7*t}분`],rules:['높이 절반 → 부피는 ⅛ (반이 아니에요!)']});
+ const[r,h]=pick([[6,8],[4,6],[6,12],[8,6],[10,12],[6,4]]);const V=r*r*h/3/8;if(V%1)return GEN.vwater();
+ return numIn(`밑면의 반지름이 ${r}cm, 높이가 ${h}cm인 원뿔 모양 그릇(꼭짓점이 아래)에 물을 높이 ${h/2}cm까지 부었어요. 물의 부피는?`,piStr(V,0),[piStr(r*r*h/6,0),piStr(r*r*h/3,0),piStr(V*2,0),piStr(r*r*h/12,0)],' cm³','vwater',{alt:piAlt(V,0),steps:[`물은 반지름 ${r/2}, 높이 ${h/2}인 원뿔`,`⅓π×${r/2}²×${h/2} = ${piStr(V,0)}`,'(전체의 ⅛)']})};
+GEN.vcombo=()=>{const m=rint(0,1);
+ if(m){const r=pick([3,6]);const h=rint(3,10);const V=r*r*h+2*r**3/3;return numIn(`반지름 ${r}cm, 높이 ${h}cm인 원기둥 위에 같은 반지름의 반구를 붙인 입체의 부피는?`,piStr(V,0),[piStr(r*r*h+4*r**3/3,0),piStr(r*r*h,0),piStr(r*r*h+r**3,0)],' cm³','vcombo',{alt:piAlt(V,0),steps:[`원기둥 π×${r}²×${h} = ${piStr(r*r*h,0)}`,`반구 ⁴⁄₃π×${r}³÷2 = ${piStr(2*r**3/3,0)}`,`합 ${piStr(V,0)}`]})}
+ const[r,h,l]=pick([[3,4,5],[6,8,10],[5,12,13]]);const H=rint(3,10);const S=r*r+2*r*H+r*l;
+ return numIn(`반지름 ${r}cm, 높이 ${H}cm인 원기둥 위에 모선의 길이가 ${l}cm인 원뿔을 붙여 연필 모양 입체를 만들었어요. 이 입체의 겉넓이는?`,piStr(S,0),[piStr(2*r*r+2*r*H+r*l,0),piStr(r*r+2*r*H,0),piStr(r*r+r*H+r*l,0),piStr(S+r*r,0)],' cm²','vcombo',{alt:piAlt(S,0),steps:[`아래 밑면 π×${r}² = ${piStr(r*r,0)} (붙은 면은 안 보여요)`,`원기둥 옆넓이 2π×${r}×${H} = ${piStr(2*r*H,0)}`,`원뿔 옆넓이 π×${r}×${l} = ${piStr(r*l,0)}`,`합 ${piStr(S,0)}`],rules:['붙인 면(맞닿은 면)은 겉넓이에서 빼요']})};
+TYPES.push(['vbase','기둥·뿔 기본 공식','vol',1],['vsph','구·반구','vol',1],['vnet','원뿔 전개도','vol',2],['vrot','회전체의 부피','vol',2],['vratio','원뿔:구:원기둥 비','vol',2],['vhollow','구멍 뚫린 기둥','vol',3],['vfrust','원뿔대 부피','vol',3],['vcut','잘라 낸 삼각뿔','vol',3],['vwater','원뿔 그릇에 물 붓기','vol',3],['vcombo','붙인 입체','vol',3]);
+
 const SUBJ={key:'math',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
- topics:[['poly','다각형'],['circ','원과 부채꼴'],['solid','다면체·회전체'],['sect','단면'],['net','전개도·꼬인 위치']],NOTE,GAMES,GEN,TYPES,
+ topics:[['poly','다각형'],['circ','원과 부채꼴'],['solid','다면체·회전체'],['vol','겉넓이·부피'],['sect','단면'],['net','전개도·꼬인 위치']],NOTE,GAMES,GEN,TYPES,
  bankSub:'난이도 기본·중·상을 골라 풀어요. 상은 쎈 C단계 수준이에요. 숫자 문제는 절반쯤 직접 입력이에요.',
  figs:{drawSolid,drawNet,shadeFig,FOLDED,CU,cubeSection,classify,SOLIDS,relsOf,lineRel,CPTS}};
 
