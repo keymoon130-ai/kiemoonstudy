@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과학 기말 문제은행</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친구끼리 쓰는 깔끔한 공부 앱, 쉽고 단순하게
+   IDEA: 끝없이 나오는 문제집 + 한 장짜리 개념 정리
+   PICTURE: 크게 쓴 한자 카드 자체가 그림
+   COLOUR and TYPE: 글로벌 술래잡기와 같은 #1F6FEB 파랑, 밝은 회색 바탕, 흰 카드 / Noto Sans KR, 한자는 Noto Serif KR
+   LAYOUT: 위 제목, 고정 탭, 820px 한 칼럼 */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F7F9,#0F1115);--card:light-dark(#FFFFFF,#1A1D23);--ink:light-dark(#15171A,#F2F4F7);--mut:light-dark(#5B6270,#9AA3B2);
+--line:light-dark(#E3E7EC,#2A2F38);--pri:light-dark(#1F6FEB,#4C8DF6);--priS:light-dark(#EAF1FE,#16233A);--priT:light-dark(#1756C2,#8DB6FF);
+--ok:light-dark(#12A150,#3DD68C);--okS:light-dark(#E6F6EC,#11281C);--bad:light-dark(#E5484D,#FF6B6F);--badS:light-dark(#FDECEC,#2E1416);
+--warn:light-dark(#8A5A00,#F5C451);--warnS:light-dark(#FFF6E0,#2A2210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.hj{font-family:'Noto Serif KR','Noto Sans KR',serif;font-weight:700}
+.top{max-width:820px;margin:0 auto;padding:28px max(5vw,16px) 6px}
+h1{margin:0;font-size:clamp(26px,5.4vw,34px);font-weight:900;line-height:1.1}
+.sub{color:var(--mut);font-size:14px;margin-top:6px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{display:flex;gap:6px;overflow-x:auto;max-width:820px;margin:0 auto;padding:10px max(5vw,16px);scrollbar-width:none}
+.tab{flex:none;height:42px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--mut);font-size:15px;font-weight:700;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff}
+main{max-width:820px;margin:0 auto;padding:16px max(5vw,16px) 80px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{margin:0 0 4px;font-size:24px;font-weight:900;line-height:1.2}
+h3{margin:0 0 10px;font-size:17px;font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.chip.on{border-color:var(--pri);background:var(--priS);color:var(--priT);font-weight:700}
+.btn{min-height:52px;padding:0 18px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--priS);color:var(--priT)}
+.btn.gray{background:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.ch{border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;text-align:center}
+.ch .hj{font-size:40px;line-height:1.25}
+.ch .hm{font-size:15px;font-weight:500}
+.wl{display:flex;flex-direction:column;gap:8px}
+.w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.w>.hj{font-size:28px;line-height:1.3;grid-row:span 3}
+.rd{font-weight:700;color:var(--priT)}
+.tip{grid-column:2;font-size:14px;color:var(--warn);background:var(--warnS);border-radius:8px;padding:6px 10px;margin-top:4px}
+.tip b{font-weight:900}
+.cov{background:var(--line);color:transparent!important;border-radius:6px;cursor:pointer;user-select:none}
+.cov.open{background:transparent;color:inherit!important}
+.ch .rd.cov,.ch .mn.cov{display:inline-block;min-width:2.2em}
+.concept p{margin:0 0 8px}
+.fx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--priS);border-radius:12px;padding:12px 14px;margin:8px 0}
+.fx .hj{font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:13px}
+.scroll{overflow-x:auto}
+.cf .pair{display:flex;gap:8px;flex-wrap:wrap}
+.cf .one{flex:1 1 92px;text-align:center;background:var(--priS);border-radius:12px;padding:8px 6px}
+.cf .one .hj{font-size:46px;line-height:1.2}
+.cf .one .l{font-weight:700;font-size:15px}
+.cf .why{margin:12px 0 4px;font-weight:700;font-size:16px}
+.cf .ex{color:var(--mut);font-size:14px}
+.q{font-size:19px;font-weight:700;line-height:1.5;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{min-height:52px;width:100%;text-align:left;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:500;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt .n{flex:none;width:26px;height:26px;border-radius:13px;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opt .hj{font-size:22px}
+.opt.ok{border-color:var(--ok);background:var(--okS)}
+.opt.bad{border-color:var(--bad);background:var(--badS)}
+.exp{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:15px}
+.exp.ok{background:var(--okS)}.exp.bad{background:var(--badS)}
+.exp b{font-size:16px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .2s}
+.big{font-size:clamp(44px,11vw,68px);font-weight:900;line-height:1.1}
+.fc{width:100%;min-height:290px;border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:24px 18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.fc .hj{font-size:clamp(52px,13vw,92px);line-height:1.15;overflow-wrap:anywhere}
+.fc .rd{font-size:24px}
+.fc .mn{font-size:18px;font-weight:500}
+.fc .tip{grid-column:auto;max-width:520px}
+.zg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.zb{min-height:72px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:30px;padding:4px}
+.zb small{display:block;font-size:13px;font-weight:500;color:var(--mut);font-family:'Noto Sans KR',sans-serif}
+.zb.ok{border-color:var(--ok);background:var(--okS)}.zb.bad{border-color:var(--bad);background:var(--badS)}
+.zb.done{opacity:.3}
+.zp{text-align:center;font-size:72px;line-height:1.2}
+.zp .nm{font-size:20px;font-weight:700}
+.inp{width:100%;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700;padding:0 14px;font-family:inherit}
+.steps{margin:10px 0 0;padding-left:20px}.steps li{margin-bottom:4px}
+.stat{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.stat b{color:var(--ink);font-size:18px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--priS);color:var(--priT);margin-right:6px;vertical-align:2px}
+.tipd{grid-column:2;margin-top:2px}
+.tipd summary{cursor:pointer;font-size:13px;color:var(--warn);font-weight:700;list-style:none;display:inline-block;padding:2px 10px;border-radius:6px;background:var(--warnS)}
+.tipd summary::-webkit-details-marker{display:none}
+.tipd .tip{margin-top:4px}
+.ch .tipd{margin-top:6px;text-align:left}
+.acc{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 16px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;text-align:left;margin-bottom:8px}
+.acc .cnt{margin-left:auto;color:var(--mut);font-size:14px;font-weight:500;flex:none}
+.acc.on{background:var(--priS);color:var(--priT);margin-bottom:0;border-radius:16px 16px 0 0}
+.accb>.card{border-radius:0 0 16px 16px}
+.sum{background:var(--pri);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.sum h3{color:#fff;margin:0}.sum ol{margin:8px 0 0;padding-left:20px}.sum li{margin-bottom:4px;font-weight:500}
+.mnem{font-size:15px;color:var(--priT);background:var(--priS);border-radius:8px;padding:6px 10px;margin-top:6px;text-align:left}
+.lc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.lc>.hj{font-size:56px;line-height:1.1;grid-row:span 3}
+.lc .lb{font-size:20px;font-weight:900}
+.rg{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-bottom:8px}
+.rg .one{flex:1 1 92px;text-align:center;background:var(--priS);border-radius:12px;padding:8px 6px}
+.rg .one .hj{font-size:34px;line-height:1.2}
+.rg .one .l{font-size:14px;font-weight:700;display:inline-block;min-width:3em}
+.story ol{margin:8px 0 0;padding-left:22px}.story li{margin-bottom:6px}
+.story .mean{margin-top:8px;font-weight:700;background:var(--okS);border-radius:10px;padding:8px 12px}
+.flash{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.flash .hj{font-size:clamp(100px,28vw,170px);line-height:1.1}
+.exl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.exi{background:var(--card);border-radius:10px;padding:8px 10px;border-left:4px solid var(--ok);font-size:15px}
+.exi.r{border-left-color:var(--bad)}
+.exi .fix{color:var(--ok);font-weight:700;margin-top:2px}
+.rule{margin-top:10px;background:var(--warnS);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:14px}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:12px;align-items:start}
+.gwrap aside{position:sticky;top:70px}
+@media(max-width:760px){.gwrap{grid-template-columns:minmax(0,1fr)}.gwrap aside{position:static}}
+.opt.sel{border-color:var(--pri);background:var(--priS)}
+.opt u,.card u{text-decoration-thickness:2px;text-underline-offset:3px}
+.concept table td{font-size:15px}
+.pop{animation:pop .18s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
+@media(max-width:520px){.w{grid-template-columns:1fr}.w>.hj{grid-row:auto}.tip,.tipd{grid-column:1}.lc>.hj{font-size:46px}.zg{grid-template-columns:repeat(3,minmax(0,1fr))}.q{font-size:18px}}
+
+.fig{display:flex;justify-content:center;margin:12px 0;overflow-x:auto}
+.fig svg{height:auto}
+.home{display:inline-block;margin-bottom:10px;color:var(--priT);font-weight:700;text-decoration:none;font-size:15px}
+.home:hover{text-decoration:underline}
+.opt svg{flex:none}
+.concept td svg{display:block}
+th{background:var(--priS);color:var(--priT)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../">← 과목 선택</a>
+  <h1>과학 기말 문제은행</h1>
+  <div class="sub">압력 · 보일·샤를 법칙 · 지구와 별의 운동 · 달의 위상 · 일식·월식</div>
+</header>
+<nav class="tabs" aria-label="메뉴"><div class="in" id="tabs"></div></nav>
+<main id="main"></main>
+<script>
+{
+/* ===== 공통 엔진 (과목 파일에서 SUBJ를 먼저 정의) ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/__(.+?)__/g,'<u>$1</u>').replace(/\^2/g,'²').replace(/\^3/g,'³');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const W=(s,why,fix,r)=>({s,ok:false,why,fix,r});
+const R=(s,why,r)=>({s,ok:true,why,r});
+function fromItems(q,items,ansFn,type,extra){const its=shuf(items);return Object.assign({q,o:its.map(x=>x.s),ex:its,type},ansFn(its),extra||{})}
+function single(q,correct,wrongs,type,extra){return fromItems(q,[correct,...wrongs],()=>({a:correct.s}),type,extra)}
+/* 숫자 보기: 정답 + 후보(오답)에서 서로 다른 것 4개, 부족하면 근처 값 */
+function numQ(q,ans,cands,unit,type,extra){
+ const f=v=>`${v}${unit||''}`;const set=new Set([f(ans)]);const wr=[];
+ for(const c of shuf(cands)){const t=f(c);if(!set.has(t)&&c!==undefined&&c!==null&&!Number.isNaN(c)){set.add(t);wr.push(t)}if(wr.length>=4)break}
+ let k=1;while(wr.length<4){for(const d of [k,-k]){const v=typeof ans==='number'?ans+d*(Math.abs(ans)>=20?Math.round(Math.abs(ans)/10)||1:1):null;if(v===null)break;const t=f(v);if(!set.has(t)&&wr.length<4){set.add(t);wr.push(t)}}k++;if(k>50)break}
+ return single(q,R(f(ans),extra&&extra.why||''),wr.map(t=>W(t,'')),type,extra);
+}
+function numIn(q,ans,cands,unit,type,extra){ /* 절반은 직접 입력 */
+ if(Math.random()<0.5){const sh=`${ans}${unit||''}`;return Object.assign({q,input:true,a:String(ans),accept:[String(ans),...((extra&&extra.alt)||[])],ashow:sh,ex:[],type,inputMode:/π/.test(String(ans))?'text':'decimal',ph:/π/.test(String(ans))?'예: 12π, 16-4π (π는 파이로 써도 돼요)':'답 입력',unitHint:unit?`단위(${unit.trim()})는 빼고 숫자만 써도 돼요`:''},extra||{})}
+ return numQ(q,ans,cands,unit,type,extra)}
+const LET='ⓐⓑⓒⓓⓔⓕ'.split('');
+const TIPS={test:t=>`<div class="tip"><b>Test Point</b> ${t}</div>`,plus:t=>`<div class="tip" style="background:var(--priS);color:var(--priT)"><b>Plus Point</b> ${t}</div>`,top:t=>`<div class="tip" style="background:var(--okS);color:var(--ink)"><b>꼭 기억</b> ${t}</div>`};
+
+
+/* ===== 과학: 압력·기체 / 지구의 운동·별 / 달 / 일식·월식 ===== */
+const ZOD=['궁수자리','염소자리','물병자리','물고기자리','양자리','황소자리','쌍둥이자리','게자리','사자자리','처녀자리','천칭자리','전갈자리'];
+const zSun=m=>ZOD[(m-1)%12];           // m월 태양이 지나는 별자리
+const zMid=m=>ZOD[(m-1+6)%12];         // m월 한밤중 남쪽 하늘 별자리
+const KL='ㄱㄴㄷㄹㅁㅂㅅㅇ'.split('');
+const PH=[[0,'삭','음력 1일','보이지 않음 (태양과 같은 방향)','태양과 함께 뜨고 져서 밤에 볼 수 없음'],
+ [45,'초승달','음력 2~3일','오른쪽이 가늘게 빛남','해가 진 직후 서쪽 하늘'],
+ [90,'상현달','음력 7~8일','오른쪽 반이 빛남','해가 진 직후 남쪽 하늘 (한밤중 서쪽으로 짐)'],
+ [180,'보름달(망)','음력 15일','둥근 달','해가 진 직후 동쪽 하늘 → 한밤중 남쪽 → 새벽 서쪽 (밤새 보임)'],
+ [270,'하현달','음력 22~23일','왼쪽 반이 빛남','한밤중 동쪽에서 떠서 해 뜰 무렵 남쪽 하늘'],
+ [315,'그믐달','음력 27~28일','왼쪽이 가늘게 빛남','해 뜨기 직전 동쪽 하늘']];
+const PHN=PH.map(p=>p[1]);
+
+/* ---------- 그림 ---------- */
+function moonIcon(a,size){size=size||64;const r=size/2-3,c=size/2;
+ if(a%360===0)return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${r}" fill="#2a2f38" stroke="var(--mut)" stroke-dasharray="3 3"/></svg>`;
+ const wan=a>180,b=wan?360-a:a,cs=Math.cos(b*Math.PI/180),rx=Math.abs(cs)*r;
+ const d=`M${c} ${c-r} A${r} ${r} 0 0 1 ${c} ${c+r} A${rx.toFixed(2)} ${r} 0 0 ${cs>0?0:1} ${c} ${c-r}Z`;
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${r}" fill="#2a2f38"/><path d="${d}" fill="#F5C451" ${wan?`transform="translate(${size} 0) scale(-1 1)"`:''}/></svg>`;
+}
+function orbitFig(marks){ /* marks: [{ang,label,hi}] 태양은 오른쪽, 북쪽에서 본 모습, 시계 반대 방향 공전 */
+ const W=340,H=320,cx=150,cy=150,R=105;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:360px" role="img" aria-label="달의 공전 위치 그림">`;
+ for(let i=0;i<5;i++){const y=40+i*55;s+=`<line x1="335" y1="${y}" x2="285" y2="${y}" stroke="#F5C451" stroke-width="2"/><path d="M285 ${y} l8 -5 v10z" fill="#F5C451"/>`}
+ s+=`<text x="312" y="22" font-size="13" fill="var(--warn)" text-anchor="middle" font-weight="700">햇빛</text>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="24" fill="#1F6FEB"/><path d="M${cx} ${cy-24} A24 24 0 0 0 ${cx} ${cy+24}Z" fill="#0b2a5c"/><text x="${cx}" y="${cy+5}" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">지구</text>`;
+ for(const m of marks){const t=m.ang*Math.PI/180,x=cx+R*Math.cos(t),y=cy-R*Math.sin(t);
+  s+=`<circle cx="${x}" cy="${y}" r="11" fill="#2a2f38" stroke="${m.hi?'var(--bad)':'none'}" stroke-width="3"/><path d="M${x} ${y-11} A11 11 0 0 1 ${x} ${y+11}Z" fill="#F5C451"/>`;
+  const lx=cx+(R+26)*Math.cos(t),ly=cy-(R+26)*Math.sin(t);
+  s+=`<text x="${lx}" y="${ly+6}" font-size="17" font-weight="900" text-anchor="middle" fill="${m.hi?'var(--bad)':'var(--ink)'}">${m.label}</text>`}
+ s+=`<text x="${cx}" y="${H-4}" font-size="12" fill="var(--mut)" text-anchor="middle">북극 위에서 본 모습 · 달은 시계 반대 방향으로 공전</text></svg>`;return s;
+}
+function zodFig(earthAng,label){ /* 별자리 k는 각 90+30k(시계 반대), 지구 위치 각 earthAng */
+ const W=360,H=360,c=180,Rz=150,Re=78;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:380px" role="img" aria-label="황도 12궁과 지구 공전 그림">`;
+ s+=`<circle cx="${c}" cy="${c}" r="${Re}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/>`;
+ s+=`<circle cx="${c}" cy="${c}" r="20" fill="#F5C451"/><text x="${c}" y="${c+5}" font-size="12" text-anchor="middle" font-weight="900" fill="#5a3b00">태양</text>`;
+ ZOD.forEach((z,k)=>{const t=(90+30*k)*Math.PI/180,x=c+Rz*Math.cos(t),y=c-Rz*Math.sin(t);
+  s+=`<text x="${x}" y="${y+5}" font-size="13" font-weight="700" text-anchor="middle" fill="var(--priT)">${z.replace('자리','')}</text>`});
+ const t=earthAng*Math.PI/180,ex=c+Re*Math.cos(t),ey=c-Re*Math.sin(t);
+ s+=`<circle cx="${ex}" cy="${ey}" r="10" fill="#1F6FEB"/><text x="${c+(Re+22)*Math.cos(t)}" y="${c-(Re+22)*Math.sin(t)+6}" font-size="17" font-weight="900" text-anchor="middle" fill="var(--bad)">${label}</text>`;
+ s+=`<text x="${c}" y="${H-2}" font-size="12" fill="var(--mut)" text-anchor="middle">지구는 시계 반대 방향(서→동)으로 공전</text></svg>`;return s;
+}
+function trailFig(deg){const W=300,H=200,cx=150,cy=110;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:320px" role="img" aria-label="북쪽 하늘 별의 일주 운동 사진"><rect width="${W}" height="${H}" rx="12" fill="#0d1424"/>`;
+ const P=(r,a)=>[(cx+r*Math.cos(a*Math.PI/180)).toFixed(1),(cy-r*Math.sin(a*Math.PI/180)).toFixed(1)];
+ for(let i=1;i<=6;i++){const r=i*13+8,a0=15,a1=a0+deg;const[x0,y0]=P(r,a0),[x1,y1]=P(r,a1);
+  s+=`<path d="M${x0} ${y0} A${r} ${r} 0 ${deg>180?1:0} 0 ${x1} ${y1}" fill="none" stroke="#cfe0ff" stroke-width="1.8" opacity=".9"/>`}
+ const[ax,ay]=P(96,15),[bx,by]=P(96,15+deg);s+=`<path d="M${cx} ${cy} L${ax} ${ay} M${cx} ${cy} L${bx} ${by}" stroke="#F5C451" stroke-dasharray="4 4"/>`;
+ const[tx,ty]=P(40,15+deg/2);s+=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="#fff"/><text x="${cx+6}" y="${cy+16}" font-size="12" fill="#fff">북극성</text><text x="${tx}" y="${ty}" font-size="15" font-weight="900" fill="#F5C451" text-anchor="middle">${deg}°</text>`;
+ s+=`<rect x="0" y="${H-24}" width="${W}" height="24" fill="#1b2a1b"/><text x="${cx}" y="${H-8}" font-size="12" fill="#9fb3d9" text-anchor="middle">북쪽 지평선</text></svg>`;return s}
+function eclFig(kind){ /* sol: 태양-달-지구 / lun: 태양-지구-달 */
+ const W=360,H=150;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:380px" role="img" aria-label="태양 지구 달의 배치"><circle cx="20" cy="75" r="60" fill="#F5C451"/><text x="28" y="80" font-size="13" font-weight="900" fill="#5a3b00">태양</text>`;
+ const E=kind==='sol'?290:200,M=kind==='sol'?200:300;
+ s+=`<path d="M78 45 L${kind==='sol'?M:E} ${kind==='sol'?67:55} L${kind==='sol'?M:E} ${kind==='sol'?83:95} L78 105Z" fill="#F5C451" opacity=".15"/>`;
+ if(kind==='sol')s+=`<path d="M${M} 67 L${E-4} 72 L${E-4} 78 L${M} 83Z" fill="#000" opacity=".35"/>`;else s+=`<path d="M${E} 55 L${M+20} 68 L${M+20} 82 L${E} 95Z" fill="#000" opacity=".35"/>`;
+ s+=`<circle cx="${E}" cy="75" r="20" fill="#1F6FEB"/><text x="${E}" y="113" font-size="13" text-anchor="middle" font-weight="700" fill="var(--ink)">지구</text>`;
+ s+=`<circle cx="${M}" cy="75" r="8" fill="#9aa3b2"/><text x="${M}" y="${kind==='sol'?60:105}" font-size="13" text-anchor="middle" font-weight="700" fill="var(--ink)">달</text></svg>`;return s}
+
+/* ---------- 개념 ---------- */
+const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const NOTE=[
+{l:'gas',t:'압력',sum:['압력 = 힘 ÷ 힘을 받는 넓이 (단위 N/m², Pa)','같은 힘이면 넓이가 좁을수록 압력이 커요','기체 압력 = 기체 입자가 벽에 부딪쳐 생기는 압력, 모든 방향으로 같은 크기'],
+ body:`<h3>압력</h3><p><b>압력 = 힘(N) ÷ 넓이(m²)</b> · 단위 N/m² = Pa(파스칼)</p>
+ ${tbl(['상황','넓이','압력'],[['칼날, 바늘, 못 끝, 스파이크','좁게','크게 → 잘 들어감'],['눈썰매·스키, 넓은 가방끈, 트럭 바퀴 여러 개, 갯벌 널빤지','넓게','작게 → 덜 빠짐·덜 아픔']])}
+ <h3>기체의 압력</h3><p>기체 입자는 끊임없이 움직이며 용기 벽에 <b>충돌</b> → 벽이 받는 힘 → 기체 압력.</p>
+ <p>• <b>모든 방향으로 같은 크기</b>로 작용 (풍선이 둥글게 부푸는 이유)<br>• 충돌 횟수가 많을수록(입자 수↑, 부피↓, 온도↑) 압력이 커요</p>
+ <p>예) 풍선 부풀리기, 축구공·타이어에 공기 넣기, 에어백, 부풀어 오른 과자 봉지, 공기 침대</p>`},
+{l:'gas',t:'보일 법칙',sum:['온도가 일정할 때 압력↑ → 부피↓ (반비례)','압력 × 부피 = 일정','입자 수·크기·질량은 그대로, 입자 사이 거리↓·충돌 횟수↑'],
+ body:`<h3>보일 법칙</h3><p><b>온도 일정</b> → 기체의 부피는 압력에 <b>반비례</b> · <b>P₁ × V₁ = P₂ × V₂</b></p>
+ ${tbl(['압력을 높이면','변하는 것','안 변하는 것'],[['부피 감소','입자 사이 거리↓, 충돌 횟수↑','입자 수, 입자 크기, 질량, 입자 운동 속도(온도 일정)']])}
+ <p><b>그래프</b> 압력(가로)–부피(세로)는 오른쪽 아래로 휘는 곡선(반비례) · 압력×부피는 가로선(일정)</p>
+ <h3>보일 법칙 사례</h3><p>• 높은 산에 올라가면 과자 봉지가 부풀어요 (기압↓→부피↑)<br>• 잠수부가 내뱉은 공기 방울이 위로 올라갈수록 커져요 (수압↓)<br>• 하늘로 날아간 헬륨 풍선이 점점 커지다 터져요<br>• 비행기가 이륙하면 귀가 먹먹해져요<br>• 주사기 입구를 막고 피스톤을 누르면 부피가 줄어요<br>• 에어 운동화·에어백·공기 침대가 충격을 줄여요 (눌리면 부피↓·압력↑)</p>`},
+{l:'gas',t:'샤를 법칙',sum:['압력이 일정할 때 온도↑ → 부피↑ (일정하게 증가)','0°C 부피의 1/273씩 늘어나요 (1°C마다)','입자 운동이 빨라지고 입자 사이 거리↑, 입자 수·크기·질량은 그대로'],
+ body:`<h3>샤를 법칙</h3><p><b>압력 일정</b> → 온도가 높아지면 기체 부피가 <b>일정한 비율로 증가</b>. 1°C 오를 때마다 0°C 부피의 1/273씩 증가 → <b>t°C의 부피 = 0°C 부피 × (273 + t) ÷ 273</b></p>
+ ${tbl(['온도를 높이면','변하는 것','안 변하는 것'],[['부피 증가','입자 운동 속도↑, 입자 사이 거리↑','입자 수, 입자 크기, 질량']])}
+ <p><b>그래프</b> 온도(°C, 가로)–부피(세로)는 오른쪽 위로 올라가는 직선, 연장하면 −273°C에서 부피 0</p>
+ <h3>샤를 법칙 사례</h3><p>• 찌그러진 탁구공을 뜨거운 물에 넣으면 펴져요<br>• 열기구 속 공기를 가열하면 부피가 커져 떠올라요<br>• 여름에 자전거 타이어가 팽팽해져요 / 겨울에 풍선이 쭈그러들어요<br>• 빈 페트병을 냉장고에 넣으면 찌그러져요<br>• 뜨거운 음식을 랩으로 싸 두면 랩이 부풀어 올라요<br>• 빈 병 입구에 동전을 올리고 병을 손으로 감싸면 동전이 들썩여요<br>• 오븐에서 빵이 부풀어요</p>
+ ${TIPS.top('보일은 <b>압력</b>이 바뀜(높이·깊이·누르기), 샤를은 <b>온도</b>가 바뀜(뜨겁다·차갑다·계절)')}`},
+{l:'earth',t:'지구의 자전과 별·태양의 일주 운동',sum:['지구 자전: 서→동, 하루 1바퀴, 1시간에 15°','그래서 별·태양·달은 동→서로 하루 한 바퀴 도는 것처럼 보여요 (일주 운동)','북쪽 하늘: 북극성 중심 시계 반대 방향으로 1시간에 15°'],
+ body:`<h3>지구의 자전</h3><p>자전축을 중심으로 <b>서 → 동</b>, 하루에 한 바퀴(360°) → <b>1시간에 15°</b><br>현상: 낮과 밤, 별·태양·달의 일주 운동</p>
+ <h3>일주 운동 (겉보기 운동)</h3><p>천체가 <b>동 → 서</b>로 하루에 한 바퀴 도는 것처럼 보이는 운동 (자전 방향과 반대)</p>
+ ${tbl(['하늘','별이 움직이는 모습'],[['동쪽','왼쪽 아래 → 오른쪽 위로 비스듬히 떠오름'],['남쪽','동(왼쪽) → 서(오른쪽)로 둥글게 지나감'],['서쪽','왼쪽 위 → 오른쪽 아래로 비스듬히 짐'],['북쪽','북극성을 중심으로 시계 반대 방향 원 운동']])}
+ <p><b>계산</b> 북쪽 하늘 사진에서 호의 중심각 ÷ 15 = 찍은 시간. 30° → 2시간, 45° → 3시간</p>
+ <p>북극성은 자전축의 연장선 근처에 있어서 거의 움직이지 않아요.</p>`},
+{l:'earth',t:'지구의 공전과 연주 운동',sum:['지구 공전: 서→동, 1년 1바퀴, 하루 약 1°, 한 달 약 30°','태양은 별자리 사이를 서→동으로 이동 (태양의 연주 운동, 지나는 길 = 황도)','같은 시각에 보이는 별자리는 매일 약 1°씩 동→서로 이동 (한 달 30° = 2시간 일찍 뜸)'],
+ body:`<h3>지구의 공전</h3><p>태양 둘레를 <b>서 → 동</b>, 1년에 한 바퀴 → <b>하루 약 1°, 한 달 약 30°</b><br>현상: 태양의 연주 운동, 계절별 별자리 변화</p>
+ <h3>태양의 연주 운동</h3><p>지구가 공전하면 태양이 별자리 사이를 <b>서 → 동</b>으로 하루 약 1°씩 이동하는 것처럼 보여요. 태양이 지나가는 길 = <b>황도</b>, 황도 위 12개 별자리 = <b>황도 12궁</b></p>
+ <h3>별의 연주 운동</h3><p>매일 <b>같은 시각</b>에 관측하면 별자리가 <b>동 → 서</b>로 하루 약 1°씩 이동. 별은 매일 약 4분씩 일찍 뜨고, 한 달이면 약 2시간 일찍 떠요.</p>
+ ${tbl(['','일주 운동','연주 운동'],[['원인','지구의 <b>자전</b>','지구의 <b>공전</b>'],['별의 방향','동 → 서','동 → 서 (같은 시각 관측)'],['태양의 방향','동 → 서','별자리 사이를 <b>서 → 동</b>'],['속도','1시간 15°','하루 1°, 한 달 30°']])}
+ ${TIPS.top('태양의 연주 운동만 <b>서→동</b>! 나머지 겉보기 운동은 동→서')}`},
+{l:'earth',t:'황도 12궁 (별자리)',sum:['태양이 지나는 별자리 (1월부터) 궁수 → 염소 → 물병 → 물고기 → 양 → 황소 → 쌍둥이 → 게 → 사자 → 처녀 → 천칭 → 전갈','한밤중 남쪽 하늘 별자리 = 태양 반대편 = 6칸 건너편','태양이 있는 별자리는 낮에 떠 있어서 그 달에는 볼 수 없어요'],
+ body:`<h3>달별 별자리</h3>${tbl(['월','태양이 지나는 별자리','한밤중 남쪽 하늘'],Array.from({length:12},(_,i)=>[`${i+1}월`,zSun(i+1),zMid(i+1)]))}
+ <div class="fig">${zodFig(90+30*0+180,'1월')}</div>
+ <p>그림처럼 지구가 1월 위치에 있으면 지구에서 태양 쪽을 보면 <b>궁수자리</b>, 반대쪽(한밤중 남쪽)을 보면 <b>쌍둥이자리</b>가 보여요.</p>
+ ${TIPS.top('외우는 순서 “궁·염·물병·물고기 / 양·황·쌍·게 / 사·처·천·전”')}`},
+{l:'moon',t:'달의 위상 변화',sum:['달은 스스로 빛을 내지 않고 햇빛을 반사 → 위치에 따라 보이는 모양이 달라져요','삭 → 초승달 → 상현달 → 보름달 → 하현달 → 그믐달 → 삭 (약 한 달, 음력 기준)','달은 서→동으로 공전해서 같은 시각에 보면 매일 약 13°씩 서→동으로 이동'],
+ body:`<h3>위상 변화</h3>
+ <div class="fig">${orbitFig([{ang:0,label:'삭'},{ang:45,label:'초승'},{ang:90,label:'상현'},{ang:180,label:'망'},{ang:270,label:'하현'},{ang:315,label:'그믐'}])}</div>
+ ${tbl(['모양','이름','음력','언제·어디서'],PH.map(p=>[moonIcon(p[0],40),p[1],p[2],p[4]]))}
+ <p><b>원리</b> 달은 늘 태양을 향한 반쪽이 밝아요. 지구에서 그 밝은 쪽이 얼마나 보이느냐에 따라 모양이 바뀌어요.</p>
+ <p>• 상현달 = <b>오른쪽</b> 반, 하현달 = <b>왼쪽</b> 반 (우리나라 기준)<br>• 해 진 직후 같은 시각에 보면 달은 서쪽(초승) → 남쪽(상현) → 동쪽(보름)으로 매일 서→동 이동<br>• 달은 늘 같은 면만 지구를 향해요 (자전 주기 = 공전 주기)</p>
+ ${TIPS.top('오른쪽부터 차고(초승→상현→보름), 오른쪽부터 이지러져요(보름→하현→그믐)')}`},
+{l:'ecl',t:'일식과 월식',sum:['일식: 태양-달-지구 일직선, 삭일 때, 달이 태양을 가림 → 태양의 오른쪽(서쪽)부터 가려짐','월식: 태양-지구-달 일직선, 망일 때, 달이 지구 그림자 속 → 달의 왼쪽(동쪽)부터 가려짐','일식은 일부 지역에서만, 월식은 밤인 모든 지역에서 볼 수 있어요'],
+ body:`<h3>일식</h3><div class="fig">${eclFig('sol')}</div>
+ ${tbl(['','일식','월식'],[['배치','태양 – <b>달</b> – 지구','태양 – <b>지구</b> – 달'],['달의 위상','<b>삭</b>','<b>망 (보름달)</b>'],['가려지는 것','태양 (달이 가림)','달 (지구 그림자에 들어감)'],['가려지는 방향','태양의 <b>오른쪽(서쪽)</b>부터','달의 <b>왼쪽(동쪽)</b>부터'],['볼 수 있는 곳','달 그림자가 생긴 <b>일부 지역</b>, 낮','<b>밤인 모든 지역</b>'],['개기 때','코로나·홍염 관측','달이 <b>붉게</b> 보임']])}
+ <h3>월식</h3><div class="fig">${eclFig('lun')}</div>
+ <p><b>왜 매달 안 일어날까?</b> 달의 공전 궤도면이 지구 공전 궤도면에 약 5° 기울어져 있어서, 삭·망이어도 셋이 정확히 일직선이 되는 때가 드물어요.</p>
+ <p><b>방향 이유</b> 달은 서→동으로 움직이므로 일식 때 태양의 서쪽(오른쪽)부터 덮고, 월식 때 달의 동쪽(왼쪽)부터 그림자에 들어가요.</p>`}
+];
+
+/* ---------- 빠른 게임 ---------- */
+const CASE_B=['높은 산에 올라가면 과자 봉지가 부풀어요','잠수부가 내뱉은 공기 방울이 올라갈수록 커져요','하늘로 날아간 헬륨 풍선이 점점 커지다 터져요','비행기가 이륙하면 귀가 먹먹해져요','주사기 입구를 막고 피스톤을 누르면 부피가 줄어요','에어 운동화가 발의 충격을 줄여줘요','깊은 바닷속에서 가져온 물고기의 부레가 부풀어요','공기 침대에 누우면 공기 부피가 줄면서 압력이 커져요','감압 용기의 공기를 빼면 안에 넣은 풍선이 커져요'];
+const CASE_C=['찌그러진 탁구공을 뜨거운 물에 넣으면 펴져요','열기구 속 공기를 가열하면 떠올라요','여름에 자전거 타이어가 팽팽해져요','겨울에 바깥에 둔 풍선이 쭈그러들어요','빈 페트병을 냉장고에 넣으면 찌그러져요','뜨거운 음식을 랩으로 싸 두면 랩이 부풀어요','빈 병 입구에 동전을 올리고 병을 손으로 감싸면 동전이 들썩여요','오븐에서 빵이 부풀어 올라요','냉동실에 넣은 풍선이 작아져요'];
+const CASE_P=['칼날을 날카롭게 갈면 잘 썰려요','눈 위에서 스키를 신으면 덜 빠져요','갯벌에서 널빤지를 깔고 걸어요','무거운 짐을 실은 트럭은 바퀴가 많아요','가방 끈이 넓으면 어깨가 덜 아파요','못의 끝이 뾰족해요','축구화 바닥에 스파이크가 있어요'];
+const DIRS=[['별의 일주 운동','e2w','지구가 서→동으로 자전 → 별은 반대인 동→서'],['태양의 일주 운동','e2w','자전 때문 → 동쪽에서 떠서 서쪽으로 짐'],['달의 일주 운동','e2w','달도 하루 동안은 자전 때문에 동→서로 움직여 보여요'],['지구의 자전','w2e','자전 방향은 서→동'],['지구의 공전','w2e','공전 방향도 서→동'],['달의 공전','w2e','달은 지구 둘레를 서→동으로 공전'],['태양의 연주 운동 (별자리 사이에서)','w2e','지구 공전 방향과 같은 서→동, 유일하게 서→동인 겉보기 운동'],['같은 시각에 본 별자리의 위치 변화 (연주 운동)','e2w','매일 약 1°씩 동→서로 이동 (매일 4분씩 일찍 뜸)'],['같은 시각에 본 달의 위치 변화 (매일)','w2e','달이 서→동으로 공전 → 매일 약 13°씩 서→동'],['북쪽 하늘 별이 도는 방향','ccw','북극성 중심 시계 반대 방향'],['북쪽 하늘 별의 일주 운동 (시계 기준)','ccw','시계 반대 방향, 1시간에 15°']];
+const CAUSE=[['낮과 밤이 반복돼요','rot'],['별이 동쪽에서 떠서 서쪽으로 져요','rot'],['태양이 매일 동쪽에서 떠요','rot'],['북쪽 하늘 별이 북극성 중심으로 돌아요','rot'],['계절에 따라 밤하늘의 별자리가 달라져요','rev'],['태양이 별자리 사이를 서→동으로 이동해요','rev'],['같은 시각에 보이는 별자리가 한 달에 30°씩 서쪽으로 이동해요','rev'],['별이 매일 약 4분씩 일찍 떠요','rev'],['달의 모양이 약 한 달 주기로 바뀌어요','moon'],['일식과 월식이 일어나요','moon'],['해 진 직후 달의 위치가 매일 동쪽으로 이동해요','moon']];
+const ECLF=[['태양 – 달 – 지구 순서로 일직선','sol'],['태양 – 지구 – 달 순서로 일직선','lun'],['달의 위상이 삭일 때','sol'],['달의 위상이 망(보름달)일 때','lun'],['태양의 오른쪽(서쪽)부터 가려져요','sol'],['달의 왼쪽(동쪽)부터 가려져요','lun'],['밤인 모든 지역에서 관측할 수 있어요','lun'],['달의 그림자가 생긴 일부 지역에서만 관측돼요','sol'],['개기 때 코로나와 홍염을 볼 수 있어요','sol'],['개기 때 달이 붉게 보여요','lun'],['낮에 일어나요','sol'],['밤에 일어나요','lun'],['달이 지구의 그림자 속으로 들어가요','lun'],['달이 태양을 가려요','sol']];
+const GAMES=[
+ {id:'law',label:'보일? 샤를? 압력?',desc:'생활 속 사례를 보고 어떤 법칙인지 빠르게 골라요.',
+  intro:`<p>• <b>보일 법칙</b>: 온도는 그대로, <b>압력</b>이 변해서 부피가 변함 (높은 곳·깊은 곳·누르기)</p><p>• <b>샤를 법칙</b>: 압력은 그대로, <b>온도</b>가 변해서 부피가 변함 (뜨겁다·차갑다·계절)</p><p>• <b>압력(넓이)</b>: 힘을 받는 넓이를 바꿔서 압력을 조절 (뾰족·넓적)</p>`,
+  opts:[['b','보일 법칙'],['c','샤를 법칙'],['p','압력 (넓이)']],
+  pool:()=>[...CASE_B.map(p=>({p,a:'b',why:'압력이 바뀌어 부피가 변해요 → 보일 법칙'})),...CASE_C.map(p=>({p,a:'c',why:'온도가 바뀌어 부피가 변해요 → 샤를 법칙'})),...CASE_P.map(p=>({p,a:'p',why:'넓이를 바꿔 압력을 조절해요 (넓이↓ 압력↑, 넓이↑ 압력↓)'}))]},
+ {id:'dir',label:'운동 방향',desc:'운동마다 방향이 어느 쪽인지 골라요.',
+  intro:`<p>• 지구의 <b>자전·공전</b>, 달의 공전 = <b>서 → 동</b></p><p>• 겉보기 운동(일주 운동, 별의 연주 운동) = 반대로 <b>동 → 서</b></p><p>• 예외 하나: <b>태양의 연주 운동</b>은 별자리 사이를 <b>서 → 동</b></p><p>• 북쪽 하늘은 북극성 중심 <b>시계 반대 방향</b></p>`,
+  opts:[['e2w','동 → 서'],['w2e','서 → 동'],['ccw','시계 반대 방향']],
+  pool:()=>DIRS.map(([p,a,why])=>({p,a,why}))},
+ {id:'cause',label:'원인 찾기',desc:'현상을 보고 원인을 골라요.',
+  intro:`<p>• 하루 주기 현상 → 지구의 <b>자전</b></p><p>• 1년 주기, 계절 따라 바뀌는 현상 → 지구의 <b>공전</b></p><p>• 한 달 주기, 달 모양·일식·월식 → <b>달의 공전</b></p>`,
+  opts:[['rot','지구의 자전'],['rev','지구의 공전'],['moon','달의 공전']],
+  pool:()=>CAUSE.map(([p,a])=>({p,a,why:{rot:'하루 주기 → 지구의 자전',rev:'1년 주기·계절 → 지구의 공전',moon:'한 달 주기 → 달의 공전'}[a]}))},
+ {id:'ecl',label:'일식? 월식?',desc:'특징을 보고 일식인지 월식인지 골라요.',
+  intro:`<p>• <b>일식</b> = 태양이 가려짐 → 태양-<b>달</b>-지구, 삭, 오른쪽부터, 일부 지역</p><p>• <b>월식</b> = 달이 가려짐 → 태양-<b>지구</b>-달, 망, 왼쪽부터, 밤인 모든 지역</p>`,
+  opts:[['sol','일식'],['lun','월식']],
+  pool:()=>ECLF.map(([p,a])=>({p,a,why:a==='sol'?'일식: 태양-달-지구, 삭, 태양 오른쪽부터, 일부 지역, 코로나':'월식: 태양-지구-달, 망, 달 왼쪽부터, 밤인 모든 지역, 붉은 달'}))},
+ {id:'phase',label:'달 모양 이름',desc:'달 모양을 보고 이름을 골라요.',
+  intro:`<p>오른쪽이 밝으면 차오르는 중(초승→상현), 왼쪽이 밝으면 이지러지는 중(하현→그믐)이에요.</p>`,
+  opts:PH.slice(1).map(p=>[p[1],p[1]]),
+  pool:()=>PH.slice(1).flatMap(p=>[{p:'이 달의 이름은?',fig:moonIcon(p[0],120),a:p[1],why:`${p[1]}: ${p[3]}, ${p[2]}`},{p:`${p[4]}에 보이는 달은?`,a:p[1],why:`${p[1]} (${p[2]})`}])}
+];
+
+/* ---------- 별자리 매칭 탭 ---------- */
+const ZG={mode:'sun',run:false,left:[],right:[],selL:null,done:new Set(),miss:0,t0:0,t:0,flash:null,ord:[],step:0,best:store.get('sci_zbest',{})};
+function zStart(){ZG.run=true;ZG.miss=0;ZG.t0=Date.now();ZG.t=0;ZG.selL=null;ZG.done=new Set();ZG.flash=null;
+ if(ZG.mode==='order'){ZG.ord=shuf(ZOD);ZG.step=0;return}
+ const ms=shuf([1,2,3,4,5,6,7,8,9,10,11,12]).slice(0,6);ZG.left=ms;ZG.right=shuf(ms.map(m=>ZG.mode==='sun'?zSun(m):zMid(m)))}
+function zFinish(){const t=((Date.now()-ZG.t0)/1000).toFixed(1);ZG.t=t;ZG.run=false;ZG.fin=true;const b=ZG.best[ZG.mode];if(!b||+t<+b){ZG.best[ZG.mode]=t;store.set('sci_zbest',ZG.best)}}
+function rZod(){
+ const head=`<div class="card"><h2>별자리 매칭</h2><div class="mut">짝을 빠르게 맞혀 보세요. 틀리면 실수가 올라가요.</div>
+ <div class="chips" style="margin-top:10px">${[['sun','월 ↔ 태양이 지나는 별자리'],['mid','월 ↔ 한밤중 남쪽 별자리'],['order','순서대로 누르기']].map(([id,l])=>`<button class="chip${ZG.mode===id?' on':''}" data-zm="${id}">${l}</button>`).join('')}</div>
+ <button class="acc" data-zsheet="1" style="margin-top:12px"><span>외울 표 보기</span><span class="cnt">${ZG.sheet?'▲':'▼'}</span></button>${ZG.sheet?`<div class="accb">${tbl(['월','태양이 지나는 별자리','한밤중 남쪽 하늘'],Array.from({length:12},(_,i)=>[`${i+1}월`,zSun(i+1),zMid(i+1)]))}</div>`:''}</div>`;
+ if(!ZG.run){const b=ZG.best[ZG.mode];
+  return head+`<div class="card" style="text-align:center">${ZG.fin?`<div class="big">${ZG.t}초</div><div style="font-weight:700;margin:6px 0 12px">실수 ${ZG.miss}번${b===ZG.t?' · 최고 기록!':''}</div>`:`<div class="mut" style="margin-bottom:12px">${ZG.mode==='order'?'궁수자리부터 태양이 지나는 순서(1월→12월)대로 눌러요.':ZG.mode==='sun'?'왼쪽 달을 누르고, 그 달에 태양이 지나는 별자리를 오른쪽에서 눌러요.':'왼쪽 달을 누르고, 그 달 한밤중 남쪽 하늘에 보이는 별자리를 눌러요. (태양 별자리의 6칸 건너편)'}</div>`}
+  ${b?`<div class="mut" style="margin-bottom:10px">최고 기록 ${b}초</div>`:''}<button class="btn" data-zstart="1" style="width:100%">${ZG.fin?'다시 하기':'시작'}</button></div>`}
+ if(ZG.mode==='order'){
+  return head+`<div class="card pop"><div class="stat"><span>${ZG.step} / 12</span><span>실수 <b>${ZG.miss}</b></span><button class="chip" style="margin-left:auto" data-zquit="1">그만하기</button></div>
+  <div class="mut" style="margin:10px 0">다음: <b>${ZG.step+1}월</b>의 별자리</div>
+  <div class="zg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${ZG.ord.map(z=>{const k=ZOD.indexOf(z),dn=k<ZG.step;return `<button class="opt${dn?' ok':ZG.flash===z?' bad':''}" data-zo="${z}"${dn?' disabled':''} style="justify-content:center;min-height:56px">${dn?`${k+1}월 `:''}${z}</button>`}).join('')}</div></div>`}
+ const name=m=>ZG.mode==='sun'?zSun(m):zMid(m);
+ return head+`<div class="card pop"><div class="stat"><span>${ZG.done.size} / 6</span><span>실수 <b>${ZG.miss}</b></span><button class="chip" style="margin-left:auto" data-zquit="1">그만하기</button></div>
+ <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:12px"><div style="display:grid;gap:8px">${ZG.left.map(m=>{const dn=ZG.done.has(m);return `<button class="opt${dn?' ok':ZG.selL===m?' sel':''}" data-zl="${m}"${dn?' disabled':''} style="justify-content:center;min-height:52px;font-size:18px">${m}월</button>`}).join('')}</div>
+ <div style="display:grid;gap:8px">${ZG.right.map(z=>{const dn=[...ZG.done].some(m=>name(m)===z);return `<button class="opt${dn?' ok':ZG.flash===z?' bad':''}" data-zr="${z}"${dn?' disabled':''} style="justify-content:center;min-height:52px">${z}</button>`}).join('')}</div></div></div>`;
+}
+
+/* ---------- 문제은행 생성기 ---------- */
+const GEN={};
+const hh=h=>h<12?`오후 ${h}시`:h===12?'밤 12시':`새벽 ${h-12}시`;
+GEN.pcalc=()=>{const A=pick([0.01,0.02,0.04,0.05,0.1,0.2,0.25,0.5,2]);const P=pick([50,100,150,200,250,300,400,500,600,1000]);const F=+(P*A).toFixed(4);
+ if(F<1||F!==Math.round(F))return GEN.pcalc();
+ const mode=rint(0,2);
+ if(mode===0)return numQ(`무게가 ${F}N인 물체를 바닥 넓이 ${A}m²인 면이 바닥에 닿게 놓았어요. 바닥이 받는 압력은?`,P,[F*A,A/F*1000,F+A,P*2,P/2,P*10],' N/m²','pcalc',{steps:['압력 = 힘 ÷ 넓이',`${F} ÷ ${A} = ${P}`],rules:['압력(N/m²) = 힘(N) ÷ 넓이(m²)']});
+ if(mode===1)return numQ(`어떤 물체가 바닥에 ${P}N/m²의 압력을 주고 있어요. 닿는 넓이가 ${A}m²라면 물체의 무게는?`,F,[P/A,F*2,F/2,F*10,P+A],' N','pcalc',{steps:['힘 = 압력 × 넓이',`${P} × ${A} = ${F}`],rules:['압력 = 힘 ÷ 넓이 → 힘 = 압력 × 넓이']});
+ return numQ(`무게 ${F}N인 상자가 바닥에 ${P}N/m²의 압력을 줘요. 바닥에 닿은 넓이는?`,A,[P/F,A*2,A/2,A*10,A/10].map(x=>+x.toFixed(4)),' m²','pcalc',{steps:['넓이 = 힘 ÷ 압력',`${F} ÷ ${P} = ${A}`],rules:['압력 = 힘 ÷ 넓이 → 넓이 = 힘 ÷ 압력']});
+};
+GEN.pcomp=()=>{const d=shuf([pick([10,20]),pick([5,40]),pick([30,50,60])]);const [a,b,c]=d.map(x=>x/100);const Wt=pick([12,24,30,60,120]);
+ const faces=[['가',a,b],['나',b,c],['다',a,c]].map(([n,x,y])=>({n,A:+(x*y).toFixed(4),P:+(Wt/(x*y)).toFixed(1)}));
+ const big=rint(0,1);const s=faces.slice().sort((p,q)=>p.A-q.A);const ans=big?s[0]:s[2];
+ return single(`가로 ${d[0]}cm, 세로 ${d[1]}cm, 높이 ${d[2]}cm인 벽돌(무게 ${Wt}N)을 세 가지 면 (가) ${d[0]}×${d[1]}, (나) ${d[1]}×${d[2]}, (다) ${d[0]}×${d[2]} 으로 각각 바닥에 놓았어요. 바닥이 받는 압력이 가장 ${big?'큰':'작은'} 경우는?`,
+  R(`(${ans.n})`,`넓이 ${ans.A}m²로 가장 ${big?'좁아서':'넓어서'} 압력이 가장 ${big?'커요':'작아요'} (${ans.P} N/m²)`),
+  faces.filter(f=>f!==ans).map(f=>W(`(${f.n})`,`넓이 ${f.A}m² → 압력 ${f.P} N/m²`))
+  .concat([W('모두 같아요','무게(힘)는 같지만 넓이가 달라서 압력이 달라요')]),'pcomp',{rules:['무게가 같으면 닿는 넓이가 좁을수록 압력이 커요','cm → m: ÷100, cm² → m²: ÷10000']});
+};
+const GASP_T=['기체 압력은 기체 입자가 용기 벽에 충돌해서 생겨요','기체 압력은 모든 방향으로 같은 크기로 작용해요','입자 수가 많아지면 충돌 횟수가 늘어 기체 압력이 커져요','같은 온도에서 부피가 줄면 기체 압력이 커져요','풍선이 둥글게 부푸는 것은 기체 압력이 모든 방향으로 작용하기 때문이에요','압력의 단위로 N/m²(Pa)를 써요','같은 힘이 작용할 때 넓이가 좁을수록 압력이 커요'];
+const GASP_F=[['기체 압력은 아래쪽으로만 작용해요','모든 방향으로 같은 크기로 작용해요'],['기체 입자 수가 늘면 기체 압력이 작아져요','입자 수↑ → 충돌↑ → 압력 커져요'],['같은 힘이면 넓이가 넓을수록 압력이 커요','넓이가 넓을수록 압력은 작아요'],['기체 압력은 입자의 크기가 커져서 생겨요','입자 크기는 변하지 않아요. 입자의 충돌 때문이에요'],['온도가 일정할 때 부피를 줄이면 충돌 횟수가 줄어요','부피↓ → 충돌 횟수↑'],['압력은 힘과 넓이를 곱한 값이에요','압력 = 힘 ÷ 넓이']];
+GEN.gasp=()=>{const pos=rint(0,1);if(pos){const f=pick(GASP_F);return single('압력과 기체의 압력에 대한 설명으로 옳지 않은 것은?',W(f[0],f[1],f[1]).ok?null:{s:f[0],ok:true,why:'틀린 설명 → '+f[1],tag:'정답'},shuf(GASP_T).slice(0,4).map(t=>({s:t,ok:false,why:'옳은 설명이에요',tag:'옳음'})),'gasp')}
+ const t=pick(GASP_T);return single('압력과 기체의 압력에 대한 설명으로 옳은 것은?',R(t,'옳은 설명이에요'),shuf(GASP_F).slice(0,4).map(f=>W(f[0],f[1])),'gasp')};
+GEN.bcalc=()=>{const P1=pick([1,2,3,4]),V1=pick([12,24,30,36,48,60,72,120]);const fs=[2,3,4,1/2,1/3,2/3,3/2];const f=pick(fs);const P2=+(P1*f).toFixed(3);const V2=P1*V1/P2;
+ if(V2!==Math.round(V2)||P2!==Math.round(P2*2)/2)return GEN.bcalc();const mode=rint(0,1);
+ if(mode)return numQ(`온도가 일정할 때 ${P1}기압에서 부피가 ${V1}mL인 기체가 있어요. 압력을 ${P2}기압으로 바꾸면 부피는?`,V2,[V1*P2/P1,V1+P2-P1,V1*2,V1/2,V2*2,V2/2].map(x=>Math.round(x)),'mL','bcalc',{steps:['보일 법칙: P₁V₁ = P₂V₂',`${P1} × ${V1} = ${P2} × V₂`,`V₂ = ${P1*V1} ÷ ${P2} = ${V2}`],rules:['온도 일정 → 압력 × 부피 = 일정 (반비례)']});
+ return numQ(`온도가 일정할 때 ${P1}기압에서 ${V1}mL인 기체의 부피를 ${V2}mL로 만들려면 압력을 몇 기압으로 해야 할까요?`,P2,[P1*V2/V1,P1*2,P1/2,P2*2,P2+1,P2-1].filter(x=>x>0).map(x=>+x.toFixed(2)),'기압','bcalc',{steps:['P₁V₁ = P₂V₂',`${P1} × ${V1} = P₂ × ${V2}`,`P₂ = ${P1*V1} ÷ ${V2} = ${P2}`],rules:['부피를 줄이려면 압력을 높여야 해요 (반비례)']});
+};
+GEN.ccalc=()=>{const m=pick([1,2]);const V0=273*m;const t=pick([27,54,91,100,-91,-73,127,-27,182]);const V=m*(273+t);const mode=rint(0,2);
+ if(mode===0)return numQ(`압력이 일정할 때 0°C에서 부피가 ${V0}mL인 기체를 ${t}°C로 ${t>0?'가열':'냉각'}하면 부피는?`,V,[V0+t,V0*(273+t)/273+m,V0,V0-t,V+273].map(Math.round),'mL','ccalc',{steps:['샤를 법칙: 1°C마다 0°C 부피의 1/273씩 변해요',`변화량 = ${V0} × ${t} ÷ 273 = ${m*t}`,`부피 = ${V0} ${m*t>=0?'+':'−'} ${Math.abs(m*t)} = ${V}`],rules:['t°C의 부피 = 0°C 부피 × (273 + t) ÷ 273']});
+ if(mode===1){return numQ(`압력이 일정할 때 0°C에서 ${V0}mL인 기체의 온도를 1°C 높일 때마다 부피는 몇 mL씩 늘어날까요?`,m,[273,1,m*2,0.5*m,273*m].filter(x=>x!==m),'mL','ccalc',{steps:['1°C마다 0°C 부피의 1/273',`${V0} ÷ 273 = ${m}`]})}
+ const t2=pick([27,54,91,100]);const V2=m*(273+t2);return numQ(`압력이 일정할 때 ${t2}°C에서 부피가 ${V2}mL인 기체가 있어요. 이 기체의 0°C에서의 부피는?`,V0,[V2-t2*m-m,V2-t2,V2,V0+m*2,V0-m*3].map(Math.round),'mL','ccalc',{steps:[`0°C 부피를 V라 하면 V × (273+${t2}) ÷ 273 = ${V2}`,`V = ${V2} × 273 ÷ ${273+t2} = ${V0}`],rules:['0°C 부피 기준으로 1°C마다 1/273씩']});
+};
+GEN.case=()=>{const k=pick(['b','c','p']);const arr={b:CASE_B,c:CASE_C,p:CASE_P};const nm={b:'보일 법칙',c:'샤를 법칙',p:'압력과 넓이'};
+ const others=Object.keys(arr).filter(x=>x!==k);const mode=rint(0,1);
+ if(mode)return single(`다음 중 ${nm[k]}${k==='p'?'의 관계로':'으로'} 설명할 수 있는 현상은?`,R(pick(arr[k]),k==='p'?'넓이를 바꿔 압력을 조절해요':k==='b'?'압력이 변해 부피가 변해요':'온도가 변해 부피가 변해요'),
+  others.flatMap(o=>shuf(arr[o]).slice(0,2)).map(s=>{const o=others.find(x=>arr[x].includes(s));return W(s,`${nm[o]}로 설명해요`)}),'case');
+ const p=pick(arr[k]);return single(`“${p}” 이 현상과 관계 깊은 것은?`,R(nm[k],{b:'온도 일정, 압력 변화 → 부피 변화',c:'압력 일정, 온도 변화 → 부피 변화',p:'넓이로 압력 조절'}[k]),others.map(o=>W(nm[o],''))
+  .concat([W('지구의 자전','기체·압력과 상관없어요')]),'case');
+};
+GEN.part=()=>{const law=pick(['b','c']);const items=law==='b'?{T:['입자 수','입자의 크기','입자의 질량','입자의 운동 속도'],C:[['입자 사이의 거리','줄어들어요'],['입자의 충돌 횟수','늘어나요'],['기체의 부피','줄어들어요']]}:{T:['입자 수','입자의 크기','입자의 질량'],C:[['입자의 운동 속도','빨라져요'],['입자 사이의 거리','멀어져요'],['기체의 부피','커져요']]};
+ const ask=rint(0,1);const sit=law==='b'?'온도가 일정할 때 주사기 입구를 막고 피스톤을 눌렀어요':'압력이 일정할 때 기체의 온도를 높였어요';
+ if(ask)return single(`${sit}. 이때 변하지 <b>않는</b> 것은?`.replace(/<\/?b>/g,'__'),R(pick(items.T),'입자 자체는 변하지 않아요 (수·크기·질량 그대로)'),shuf(items.C).slice(0,3).map(([s,w])=>W(s,w)).concat(law==='b'?[]:[W('입자의 충돌 세기','운동이 빨라져 세게 부딪쳐요')]),'part',{rules:[law==='b'?'보일: 거리↓ 충돌↑ 부피↓, 입자 수·크기·질량·속도 그대로':'샤를: 속도↑ 거리↑ 부피↑, 입자 수·크기·질량 그대로']});
+ const c=pick(items.C);const wrongs=[['입자의 크기가 '+(law==='b'?'작아져요':'커져요'),'입자 크기는 변하지 않아요'],['입자 수가 '+(law==='b'?'줄어들어요':'늘어나요'),'입자 수는 그대로예요'],['입자의 질량이 '+(law==='b'?'줄어요':'늘어요'),'질량은 그대로예요']];if(law==='b')wrongs.push(['입자의 운동 속도가 빨라져요','온도가 일정해서 속도는 그대로예요']);else wrongs.push(['입자의 충돌 횟수가 줄어들어 압력이 작아져요','압력은 일정한 조건이에요']);
+ return single(`${sit}. 이때 입자의 변화로 옳은 것은?`,R(`${c[0]}가 ${c[1]}`.replace('리가','리가').replace('수가','수가'),law==='b'?'눌러서 공간이 좁아졌어요':'온도↑ → 입자 운동 활발'),shuf(wrongs).slice(0,4).map(([s,w])=>W(s,w)),'part');
+};
+function graphFig(kind){const W=240,H=170,o=[40,140];let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:260px" role="img" aria-label="그래프"><path d="M${o[0]} 15 V${o[1]} H${W-10}" stroke="var(--ink)" fill="none" stroke-width="1.5"/>`;
+ const lab={pv:['압력','부피'],pvp:['압력','압력×부피'],tv:['온도(°C)','부피'],inv:['압력','부피']}[kind];
+ s+=`<text x="${W-12}" y="${o[1]+18}" font-size="12" text-anchor="end" fill="var(--mut)">${lab[0]}</text><text x="${o[0]-4}" y="12" font-size="12" text-anchor="start" fill="var(--mut)">${lab[1]}</text>`;
+ let d='';if(kind==='pv'){for(let x=1;x<=10;x+=0.25){const px=o[0]+x*18,py=o[1]-100/x*1.1;d+=(d?'L':'M')+px.toFixed(1)+' '+Math.max(15,py).toFixed(1)}}
+ if(kind==='pvp')d=`M${o[0]+10} ${o[1]-60} H${W-20}`;if(kind==='tv')d=`M${o[0]} ${o[1]-50} L${W-20} ${o[1]-110}`;if(kind==='inv')d=`M${o[0]+10} ${o[1]-10} L${W-20} ${o[1]-110}`;
+ s+=`<path d="${d}" stroke="var(--pri)" stroke-width="3" fill="none"/>`;if(kind==='tv')s+=`<text x="${o[0]+2}" y="${o[1]+14}" font-size="11" fill="var(--mut)">0</text>`;return s+'</svg>'}
+GEN.graph=()=>{const k=pick(['pv','pvp','tv']);const nm={pv:'보일 법칙 (온도 일정): 압력↑ 부피↓ 반비례',pvp:'보일 법칙: 압력 × 부피가 일정',tv:'샤를 법칙 (압력 일정): 온도↑ 부피 일정하게↑'};
+ const corr={pv:'보일 법칙',pvp:'보일 법칙',tv:'샤를 법칙'}[k];
+ const descs={pv:['압력이 2배가 되면 부피는 1/2이 돼요','압력이 2배가 되면 부피도 2배가 돼요'],pvp:['압력이 변해도 압력×부피는 일정해요','압력이 커지면 압력×부피도 커져요'],tv:['온도가 높을수록 부피가 일정하게 커져요','온도가 높을수록 부피가 작아져요']}[k];
+ if(rint(0,1))return single('그래프가 나타내는 법칙은?',R(corr,nm[k]),[W(corr==='보일 법칙'?'샤를 법칙':'보일 법칙',corr==='보일 법칙'?'샤를은 온도–부피 그래프예요':'보일은 압력–부피 그래프예요'),W('압력 = 힘 ÷ 넓이','기체 법칙 그래프가 아니에요'),W('질량 보존 법칙','다른 단원이에요')],'graph',{fig:graphFig(k)});
+ return single('그래프에 대한 설명으로 옳은 것은?',R(descs[0],nm[k]),[W(descs[1],nm[k]),W(k==='tv'?'압력이 일정하지 않은 조건이에요':'압력이 일정한 조건이에요',k==='tv'?'샤를은 압력 일정':'보일은 온도 일정'),W(k==='tv'?'입자 수가 늘어나서 부피가 커져요':'입자 수가 줄어서 부피가 줄어요','입자 수는 그대로예요')],'graph',{fig:graphFig(k)});
+};
+GEN.arc=()=>{const h=pick([1,2,3,4,5,6]);const d=h*15;if(rint(0,1))return numQ('북쪽 하늘을 카메라로 오래 찍었더니 그림처럼 찍혔어요. 몇 시간 동안 찍은 걸까요?',h,[d/10,h*2,h+1,h-1,d/30].filter(x=>x>0&&x===Math.round(x)),'시간','arc',{fig:trailFig(d),steps:['별은 1시간에 15°씩 돌아요',`${d}° ÷ 15° = ${h}시간`],rules:['지구 자전: 360° ÷ 24시간 = 15°/시간']});
+ return numQ(`북쪽 하늘을 ${h}시간 동안 찍으면 별이 그리는 호의 중심각은?`,d,[h*30,h*10,h*12,h*1,d+15],'°','arc',{steps:['1시간에 15°',`15° × ${h} = ${d}°`]});};
+GEN.dir=()=>{const [p,a,why]=pick(DIRS);const nm={e2w:'동 → 서',w2e:'서 → 동',ccw:'시계 반대 방향'};const wr=Object.keys(nm).filter(x=>x!==a).map(x=>W(nm[x],''));wr.push(W(a==='ccw'?'시계 방향':'남 → 북',a==='ccw'?'북쪽 하늘 별은 시계 반대로 돌아요':'이런 운동은 없어요'));
+ return single(`“${p}”의 방향은?`,R(nm[a],why),wr,'dir',{rules:['지구 자전·공전, 달의 공전 = 서→동','일주 운동, 별의 연주 운동 = 동→서','태양의 연주 운동만 서→동']})};
+GEN.cause=()=>{const [p,a]=pick(CAUSE);const nm={rot:'지구의 자전',rev:'지구의 공전',moon:'달의 공전'};return single(`“${p}” 이 현상의 원인은?`,R(nm[a],{rot:'하루 주기 현상',rev:'1년 주기 현상',moon:'한 달 주기 현상'}[a]),Object.keys(nm).filter(x=>x!==a).map(x=>W(nm[x],{rot:'하루 주기 현상의 원인이에요',rev:'1년 주기 현상의 원인이에요',moon:'한 달 주기 현상의 원인이에요'}[x])).concat([W('태양의 자전','중1 범위에서 다루는 원인이 아니에요')]),'cause')};
+GEN.yr=()=>{const mode=rint(0,3);
+ if(mode===0){const n=pick([1,2,3,4,6]);return numQ(`매일 같은 시각에 별자리를 관측하면 ${n}달 뒤에는 몇 도 이동해 있을까요?`,n*30,[n*15,n,n*1,n*13,n*60],'°','yr',{steps:['연주 운동: 한 달에 약 30°',`30° × ${n} = ${n*30}°`],rules:['지구 공전 360° ÷ 12달 = 30°/달 ≈ 1°/일','같은 시각 관측 시 별자리는 동→서로 이동']})}
+ if(mode===1){const n=pick([10,15,20,30,45,60,90]);return numQ(`같은 시각에 관측할 때 별자리는 ${n}일 동안 약 몇 도 이동할까요?`,n,[n*15,n*2,n/2,n*13,Math.round(n/30)].filter(x=>x>0),'°','yr',{steps:['하루에 약 1°',`1° × ${n} = ${n}°`]})}
+ if(mode===2){const n=pick([1,2,3]);const t=pick([9,10,11]);const ans=t-2*n;return single(`오늘 밤 ${t}시에 남쪽 하늘 한가운데(남중)에 있던 별이 ${n}달 뒤 같은 위치에 오는 시각은?`,R(hh(ans),`한 달에 30° = 2시간 일찍 → ${n}달이면 ${2*n}시간 일찍`),[W(hh(t+2*n),'별은 늦게가 아니라 일찍 떠요'),W(hh(t),'연주 운동 때문에 시각이 바뀌어요'),W(hh(t-n),'한 달 = 30° = 2시간이에요')],'yr',{steps:['한 달 30°','자전으로 15°는 1시간 → 30°는 2시간',`${n}달 → ${2*n}시간 일찍`],rules:['별은 매일 약 4분씩 일찍 떠요 (4분 × 30일 = 2시간)']})}
+ const d=pick([15,30,45,60]);return numQ(`별은 매일 약 4분씩 일찍 떠요. ${d}일 뒤 같은 별은 몇 분 일찍 뜰까요?`,d*4,[d*2,d,d*15,d*4+30],'분','yr',{steps:[`4분 × ${d} = ${d*4}분`]})};
+GEN.zod=()=>{const m=rint(1,12);const mid=rint(0,1);const ans=mid?zMid(m):zSun(m);const other=mid?zSun(m):zMid(m);
+ const ws=shuf(ZOD.filter(z=>z!==ans&&z!==other)).slice(0,3).map(z=>W(z,''));ws.push(W(other,mid?`태양이 지나는 별자리예요 (낮에 떠서 안 보여요)`:`${m}월 한밤중 남쪽 하늘 별자리예요`));
+ return single(`${m}월에 ${mid?'한밤중 남쪽 하늘에서 보이는':'태양이 지나는'} 별자리는?`,R(ans,mid?`태양(${other}) 반대편 = 6칸 건너편`:`1월 궁수부터 순서대로 ${m}번째`),ws,'zod',{rules:['태양 별자리: 1월 궁수 → 염소 → 물병 → 물고기 → 양 → 황소 → 쌍둥이 → 게 → 사자 → 처녀 → 천칭 → 전갈','한밤중 남쪽 = 태양 별자리의 6칸 건너편']})};
+GEN.zodfig=()=>{const m=rint(1,12);const k=m-1;const ea=90+30*k+180;const mid=rint(0,1);const ans=mid?zMid(m):zSun(m);const other=mid?zSun(m):zMid(m);
+ return single(`그림처럼 지구가 A 위치에 있을 때, ${mid?'한밤중에 남쪽 하늘에서 보이는':'태양이 지나는(태양 쪽에 있는)'} 별자리는?`,R(ans,mid?'한밤중엔 태양 반대쪽 하늘을 봐요 → 지구 바깥쪽 별자리':'지구에서 태양을 바라본 방향 너머의 별자리'),[W(other,mid?'태양 쪽 별자리예요 (낮이라 안 보여요)':'한밤중에 보이는 쪽이에요'),...shuf(ZOD.filter(z=>z!==ans&&z!==other)).slice(0,3).map(z=>W(z,''))],'zodfig',{fig:zodFig(ea,'A'),rules:['태양 쪽 = 태양이 지나는 별자리','바깥쪽 = 한밤중 남쪽 하늘 별자리']})};
+GEN.zodseq=()=>{const k=rint(0,11);const n=pick([1,2,3]);const ans=ZOD[(k+n)%12];return single(`태양이 ${ZOD[k]}를 지난 뒤 ${n}달 후에 지나는 별자리는?`,R(ans,`태양은 별자리 사이를 서→동으로 한 달에 한 별자리씩`),shuf(ZOD.filter(z=>z!==ans&&z!==ZOD[k])).slice(0,3).map(z=>W(z,'')).concat([W(ZOD[(k-n+12)%12],'거꾸로 셌어요')]).filter((x,i,a)=>a.findIndex(y=>y.s===x.s)===i).slice(0,4),'zodseq',{rules:['궁수 → 염소 → 물병 → 물고기 → 양 → 황소 → 쌍둥이 → 게 → 사자 → 처녀 → 천칭 → 전갈']})};
+GEN.mpos=()=>{const pool=[0,45,90,135,180,225,270,315];const off=rint(0,7);const lab=pool.map((a,i)=>({ang:a,label:KL[(i+off)%8]}));
+ const names={0:'삭',45:'초승달',90:'상현달',135:'상현과 보름 사이 달',180:'보름달(망)',225:'보름과 하현 사이 달',270:'하현달',315:'그믐달'};
+ const tgtA=pick([0,45,90,180,270,315]);const L=lab.find(x=>x.ang===tgtA);
+ if(rint(0,1)){const marks=lab.map(x=>({...x,hi:x.ang===tgtA}));return single(`그림의 ${L.label} 위치에 달이 있을 때, 지구에서 보이는 달은?`,R(names[tgtA],`태양 방향(오른쪽)에서 시계 반대로 ${tgtA}° 위치 → ${names[tgtA]}`),PH.filter(p=>p[0]!==tgtA).map(p=>W(p[1],`${p[1]}은 ${p[0]}° 위치예요`)).slice(0,4),'mpos',{fig:orbitFig(marks),rules:['태양 쪽 = 삭, 반대쪽 = 망','태양에서 시계 반대 90° = 상현, 270° = 하현']})}
+ const nm=names[tgtA];return single(`그림에서 ${nm}이 보일 때 달의 위치는?`,R(L.label,`${nm} = 태양 쪽에서 시계 반대 방향으로 ${tgtA}°`),shuf(lab.filter(x=>x.ang!==tgtA)).slice(0,4).map(x=>W(x.label,`이 위치는 ${names[x.ang]}`)),'mpos',{fig:orbitFig(lab),rules:['달은 시계 반대 방향으로 공전: 삭 → 초승 → 상현 → 망 → 하현 → 그믐']})};
+GEN.mshape=()=>{const p=pick(PH.slice(1));const mode=rint(0,2);
+ if(mode===0)return single('이 달의 이름은?',R(p[1],`${p[3]}`),PH.slice(1).filter(x=>x!==p).map(x=>W(x[1],x[3])).slice(0,4),'mshape',{fig:moonIcon(p[0],120)});
+ if(mode===1)return single(`${p[1]}이 보이는 날은 음력으로 언제쯤일까요?`,R(p[2],''),PH.filter(x=>x!==p).map(x=>W(x[2],`${x[1]}의 날이에요`)).slice(0,4),'mshape');
+ const opts=PH.slice(1);const ws=opts.filter(x=>x!==p).map(x=>W(x[1],`${x[1]}: ${x[3]}`));
+ return fromItems(`${p[1]}의 모양으로 알맞은 것은?`,[R(p[1],p[3]),...ws.slice(0,3)],(its)=>({a:p[1],oh:its.map(it=>{const q=PH.find(x=>x[1]===it.s);return moonIcon(q[0],56)+'<span class="mut" style="margin-left:6px">'+'</span>'})}),'mshape',{keep:1})};
+GEN.mfact=()=>{const p=pick(PH.slice(1));const mode=rint(0,1);
+ if(mode)return single(`“${p[4]}”에 볼 수 있는 달은?`,R(p[1],p[2]),PH.slice(1).filter(x=>x!==p).map(x=>W(x[1],x[4])).slice(0,4),'mfact');
+ const T=['달은 스스로 빛을 내지 못하고 햇빛을 반사해요','달은 지구 둘레를 서→동으로 공전해요','해 진 직후 같은 시각에 보면 달은 매일 동쪽으로 약 13°씩 이동해요','상현달은 오른쪽 반이 밝아요','보름달은 해 질 무렵 동쪽에서 떠서 밤새 보여요','달의 위상은 약 한 달 주기로 변해요'];
+ const F=[['달은 스스로 빛을 내요','햇빛을 반사해요'],['하현달은 오른쪽 반이 밝아요','하현달은 왼쪽 반'],['초승달은 새벽에 동쪽 하늘에서 보여요','초승달은 해 진 직후 서쪽 하늘'],['그믐달은 해 진 직후 서쪽 하늘에서 보여요','그믐달은 새벽 동쪽 하늘'],['보름달은 한밤중에 서쪽 하늘에서 떠요','보름달은 해 질 무렵 동쪽에서 떠요'],['달은 동→서로 공전해요','서→동으로 공전해요'],['삭일 때 달은 지구를 사이에 두고 태양 반대편에 있어요','삭은 태양과 같은 방향(태양-달-지구)']];
+ if(rint(0,1)){const f=pick(F);return single('달에 대한 설명으로 옳지 않은 것은?',{s:f[0],ok:true,why:'틀린 설명 → '+f[1],tag:'정답'},shuf(T).slice(0,4).map(t=>({s:t,ok:false,why:'옳은 설명',tag:'옳음'})),'mfact')}
+ return single('달에 대한 설명으로 옳은 것은?',R(pick(T),'옳은 설명'),shuf(F).slice(0,4).map(f=>W(f[0],f[1])),'mfact')};
+GEN.ecl=()=>{const k=pick(['sol','lun']);const nm={sol:'일식',lun:'월식'};const ans=nm[k],oth=nm[k==='sol'?'lun':'sol'];
+ if(rint(0,1))return single('그림과 같이 배치될 때 일어날 수 있는 현상은?',R(ans,k==='sol'?'태양-달-지구 → 달이 태양을 가림':'태양-지구-달 → 달이 지구 그림자 속'),[W(oth,k==='sol'?'월식은 태양-지구-달':'일식은 태양-달-지구'),W('달의 위상이 상현달이 돼요',k==='sol'?'이때 달은 삭이에요':'이때 달은 망이에요'),W('지구의 계절이 바뀌어요','계절은 공전·자전축 기울기 때문이에요')],'ecl',{fig:eclFig(k)});
+ const F=ECLF.filter(x=>x[1]===k),G=ECLF.filter(x=>x[1]!==k);return single(`그림과 같은 배치에서 일어나는 현상에 대한 설명으로 옳은 것은?`,R(pick(F)[0],`${ans}의 특징`),shuf(G).slice(0,4).map(g=>W(g[0],`${oth}의 특징이에요`)),'ecl',{fig:eclFig(k)})};
+GEN.eclf=()=>{const k=pick(['sol','lun']);const nm={sol:'일식',lun:'월식'};const F=shuf(ECLF.filter(x=>x[1]===k)).slice(0,rint(2,3)),G=shuf(ECLF.filter(x=>x[1]!==k)).slice(0,5-F.length);
+ const its=shuf([...F.map(f=>({s:f[0],ok:true,why:`${nm[k]}의 특징`})),...G.map(g=>({s:g[0],ok:false,why:`${nm[g[1]]}의 특징이에요`}))]);its.forEach((x,i)=>x.lab=KL[i]);
+ const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');
+ const all=[right];const labs=its.map(x=>x.lab);while(all.length<5){const c=shuf(labs).slice(0,rint(1,3)).sort((a,b)=>labs.indexOf(a)-labs.indexOf(b)).join(', ');if(!all.includes(c))all.push(c)}
+ return {q:`${nm[k]}에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?`,ctx:'<보기>\n'+its.map(x=>`${x.lab}. ${x.s}`).join('\n'),o:shuf(all),a:right,ex:its,type:'eclf',rules:['일식: 태양-달-지구, 삭, 태양 오른쪽부터, 일부 지역','월식: 태양-지구-달, 망, 달 왼쪽부터, 밤인 모든 지역']}};
+GEN.eclwhy=()=>single('달은 한 달에 한 번씩 삭과 망이 되는데, 일식과 월식이 매달 일어나지 않는 까닭은?',R('달의 공전 궤도면이 지구의 공전 궤도면에 약 5° 기울어져 있어서','그래서 삭·망이어도 셋이 정확히 일직선이 되기 어려워요'),[W('달이 스스로 빛을 내지 않아서','위상 변화의 원인이에요'),W('지구의 자전 속도가 빨라서','관계없어요'),W('달의 크기가 태양보다 작아서','크기와 상관없어요'),W('달이 동→서로 공전해서','달은 서→동으로 공전해요')],'eclwhy');
+
+const TYPES=[['pcalc','압력 계산','gas'],['pcomp','벽돌 압력 비교','gas'],['gasp','압력·기체 압력 개념','gas'],['bcalc','보일 법칙 계산','gas'],['ccalc','샤를 법칙 계산','gas'],['case','생활 속 사례','gas'],['part','입자 변화','gas'],['graph','그래프 해석','gas'],
+ ['arc','일주 운동 각도·시간','earth'],['dir','운동 방향','earth'],['cause','현상의 원인','earth'],['yr','연주 운동 계산','earth'],['zod','월별 별자리','earth'],['zodfig','별자리 그림 문제','earth'],['zodseq','태양의 별자리 이동','earth'],
+ ['mpos','달의 위치 그림','moon'],['mshape','달 모양·음력','moon'],['mfact','달 개념','moon'],
+ ['ecl','배치 그림','ecl'],['eclf','보기 고르기','ecl'],['eclwhy','매달 안 일어나는 이유','ecl']];
+
+const SUBJ={key:'sci',tabs:[['note','개념 정리'],['game','빠른 게임'],['zod','별자리 매칭'],['bank','문제은행']],
+ topics:[['gas','압력·기체'],['earth','지구의 운동·별'],['moon','달'],['ecl','일식·월식']],NOTE,GAMES,GEN,TYPES,
+ extraTabs:{zod:rZod},figs:{moonIcon,orbitFig,zodFig,trailFig,eclFig,graphFig},
+ onClick(d){if(d.zm){ZG.mode=d.zm;ZG.run=false;ZG.fin=false;render();return true}
+  if(d.zsheet){ZG.sheet=!ZG.sheet;render();return true}
+  if(d.zstart){zStart();render();return true}
+  if(d.zquit){ZG.run=false;ZG.fin=false;render();return true}
+  if(d.zl){ZG.selL=+d.zl;ZG.flash=null;render();return true}
+  if(d.zr){if(ZG.selL===null)return true;const m=ZG.selL;const want=ZG.mode==='sun'?zSun(m):zMid(m);if(want===d.zr){ZG.done.add(m);ZG.selL=null;ZG.flash=null;if(ZG.done.size===6)zFinish()}else{ZG.miss++;ZG.flash=d.zr}render();return true}
+  if(d.zo){if(ZOD.indexOf(d.zo)===ZG.step){ZG.step++;ZG.flash=null;if(ZG.step===12)zFinish()}else{ZG.miss++;ZG.flash=d.zo}render();return true}
+  return false}};
+
+
+const st={tab:SUBJ.tabs[0][0],open:0,topic:SUBJ.topics[0][0],
+ bank:{view:'setup',topics:new Set(SUBJ.topics.map(t=>t[0])),types:new Set(SUBJ.TYPES.map(t=>t[0])),lv:new Set(['1','2','3']),n:20,list:[],i:0,score:0,done:0,wrong:[],ans:null,sel:new Set(),inp:'',fromNote:false},
+ game:{mode:SUBJ.GAMES.length?SUBJ.GAMES[0].id:'',queue:[],cur:null,ans:null,ok:0,bad:0,total:0,run:false,intro:false,inf:true},x:{}};
+let wrongNote=store.get(SUBJ.key+'_wrong',[]);let solved=store.get(SUBJ.key+'_solved',0);
+
+function renderTabs(){$('#tabs').innerHTML=SUBJ.tabs.map(([id,l])=>`<button class="tab${st.tab===id?' on':''}" data-tab="${id}">${l}</button>`).join('')}
+function go(t){st.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}renderTabs();render();window.scrollTo(0,0)}
+function render(){const f={note:rNote,game:rGame,bank:rBank,...(SUBJ.extraTabs||{})}[st.tab];$('#main').innerHTML=f();if(SUBJ.after)SUBJ.after();
+ const inp=$('#binp');if(inp)try{inp.focus({preventScroll:true})}catch(_){}}
+
+/* 개념 정리 */
+function rNote(){
+ const list=SUBJ.NOTE.map((n,i)=>[n,i]).filter(([n])=>n.l===st.topic);
+ return `<div class="card"><h2>개념 정리</h2><div class="mut">${SUBJ.noteSub||'핵심 3줄을 먼저 보고, 자세히를 눌러 펼쳐 보세요.'}</div>
+ <div class="chips" style="margin-top:10px">${SUBJ.topics.map(([id,l])=>`<button class="chip${st.topic===id?' on':''}" data-nt="${id}">${l}</button>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-tab="bank">바로 문제 풀기</button>${SUBJ.GAMES.length?'<button class="btn ghost" data-tab="game">빠른 게임</button>':''}</div></div>
+ ${list.map(([n,i])=>`<section class="sum"><h3>${n.t} 핵심 3줄</h3><ol>${n.sum.map(x=>`<li>${x}</li>`).join('')}</ol></section>
+ <button class="acc${st.open===i?' on':''}" data-acc="${i}"><span>${n.t} 자세히</span><span class="cnt">${st.open===i?'▲':'▼'}</span></button>${st.open===i?`<div class="accb pop"><section class="card concept">${n.body}</section></div>`:''}`).join('')}`;
+}
+
+/* 빠른 게임 */
+function gameDef(){return SUBJ.GAMES.find(g=>g.id===st.game.mode)}
+function gStart(){const G=st.game;G.queue=shuf(gameDef().pool());G.total=G.queue.length;G.ok=0;G.bad=0;G.run=true;G.intro=false;G.cur=G.queue.shift();G.ans=null}
+function gNext(){const G=st.game;if(!G.queue.length&&G.inf){let q=shuf(gameDef().pool());if(G.cur&&q.length>1&&q[0].p===G.cur.p)q.push(q.shift());G.queue=q}G.cur=G.queue.shift()||null;G.ans=null}
+function rGame(){
+ const G=st.game,gd=gameDef();
+ const head=`<div class="card"><h2>빠른 게임</h2><div class="mut">눈에 익을 때까지 빠르게 반복해요. 틀린 건 조금 뒤에 다시 나와요.</div>
+  <div class="chips" style="margin-top:10px">${SUBJ.GAMES.map(g=>`<button class="chip${G.mode===g.id?' on':''}" data-gm="${g.id}">${g.label}</button>`).join('')}</div>
+  <div class="chips" style="margin-top:8px"><button class="chip${!G.inf?' on':''}" data-ginf="0">한 바퀴</button><button class="chip${G.inf?' on':''}" data-ginf="1">무한 (그만할 때까지)</button></div></div>`;
+ if(!G.run&&G.intro)return head+`<div class="card pop"><h3>이렇게 풀어요</h3>${gd.intro}<button class="btn" data-gstart="1" style="width:100%;margin-top:14px">알겠어요, 시작</button></div>`;
+ if(!G.run)return head+`<div class="card" style="text-align:center"><div class="mut" style="margin-bottom:12px">${gd.desc}</div><button class="btn" data-gintro="1" style="width:100%">시작</button></div>`;
+ if(!G.cur)return head+`<div class="card pop" style="text-align:center"><div class="big">${G.ok+G.bad}개 완료!</div><div style="font-weight:700;margin:6px 0 14px">맞힘 ${G.ok}번 · 틀림 ${G.bad}번</div><button class="btn" data-gstart="1" style="width:100%">다시 하기</button></div>`;
+ const c=G.cur,done=G.ans!==null,left=G.queue.length+(done?0:1);
+ return head+`<div class="card pop"><div class="stat">${G.inf?`<span>푼 문제 <b>${G.ok+G.bad}</b></span>`:`<span>남은 <b>${left}</b></span>`}<span>맞힘 <b>${G.ok}</b></span><span>틀림 <b>${G.bad}</b></span><button class="chip" style="margin-left:auto" data-gquit="1">그만하기</button></div>
+  ${G.inf?'<div style="height:12px"></div>':`<div class="bar"><i style="width:${((G.total-left)/G.total*100).toFixed(1)}%"></i></div>`}
+  ${c.fig?`<div class="fig">${c.fig}</div>`:''}
+  <div style="text-align:center;font-size:${c.big?'clamp(34px,9vw,52px)':'20px'};font-weight:900;margin:14px 0;line-height:1.4;white-space:pre-line">${fmt(c.p)}</div>
+  <div class="opts">${gd.opts.map(([v,l],i)=>{let cl='';if(done){if(v===c.a)cl=' ok';else if(v===G.ans)cl=' bad'}return `<button class="opt${cl}" data-go="${v}"${done?' disabled':''}><span class="n">${i+1}</span><span>${l}</span></button>`}).join('')}</div>
+  ${done?`<div class="exp ${G.ans===c.a?'ok':'bad'}"><b>${G.ans===c.a?'정답!':'아쉬워요 · 정답: '+esc((gd.opts.find(o=>o[0]===c.a)||['',''])[1])}</b><div>${esc(c.why||'')}</div></div><button class="btn" data-gnext="1" style="width:100%;margin-top:12px">다음</button>`:''}</div>`;
+}
+
+/* 문제은행 */
+const LVN={'1':'기본','2':'중','3':'상 (고난도)'};
+const visTypes=()=>SUBJ.TYPES.filter(t=>st.bank.topics.has(t[2]));
+const actTypes=()=>visTypes().filter(t=>st.bank.types.has(t[0])&&(!t[3]||st.bank.lv.has(String(t[3])))).map(t=>t[0]);
+function genQ(types){const t=pick(types);const q=SUBJ.GEN[t]();q.type=q.type||t;const td=SUBJ.TYPES.find(x=>x[0]===t);if(td&&td[3])q.lv=q.lv||td[3];return q}
+function bankStart(list){const B=st.bank;B.list=list;B.i=0;B.score=0;B.done=0;B.wrong=[];B.ans=null;B.sel=new Set();B.inp='';B.view='play';render();window.scrollTo(0,0)}
+function curQ(){const B=st.bank;if(B.n===0&&!B.fromNote&&B.i>=B.list.length)B.list.push(genQ(actTypes()));return B.list[B.i]}
+function expHTML(q){
+ if(!q.ex)return `<div style="white-space:pre-line;margin-top:4px">${esc(q.e||'')}</div>`;
+ const tagOf=x=>x.tag||(x.ok?'⭕':'❌');
+ const showEx=q.ex.filter(x=>x.why||x.fix);
+ return `${q.head?`<div style="margin-top:6px;font-weight:700">${fmt(q.head)}</div>`:''}
+ ${q.exfig?`<div class="fig">${q.exfig}</div>`:''}
+ ${q.steps?`<ol class="steps" style="margin-top:8px">${q.steps.map(s=>`<li>${fmt(s)}</li>`).join('')}</ol>`:''}
+ ${showEx.length?`<div class="exl">${showEx.map(x=>`<div class="exi ${x.ok?'g':'r'}"><div><span class="tag">${esc(tagOf(x))}</span>${x.lab?esc(x.lab)+' ':''}<b>${fmt(x.s)}</b></div>${x.why?`<div>→ ${fmt(x.why)}</div>`:''}${x.fix?`<div class="fix">✏️ ${fmt(x.fix)}</div>`:''}</div>`).join('')}</div>`:''}
+ ${q.rules&&q.rules.length?`<div class="rule"><b>핵심</b>${q.rules.map(r=>`<div>• ${r}</div>`).join('')}</div>`:''}`;
+}
+const normNum=s=>String(s).toLowerCase().replace(/\s/g,'').replace(/파이|pi/g,'π').replace(/cm²|cm³|cm|㎠|㎤|°|도|개|번|명|시간|분|ml|기압|n\/m²/g,'').replace(/^\+/,'');
+function rBank(){
+ const B=st.bank;
+ if(B.view==='setup'){
+  const hasLv=SUBJ.TYPES.some(t=>t[3]);
+  return `<div class="card"><h2>문제은행</h2><div class="mut">${SUBJ.bankSub||'문제가 계속 새로 만들어져요. 많이 풀수록 늘어요.'}</div>
+  <div class="stat" style="margin-top:8px"><span>지금까지 푼 문제 <b>${solved}</b></span><span>오답 노트 <b>${wrongNote.length}</b></span></div></div>
+  <div class="card"><h3>범위</h3><div class="chips">${SUBJ.topics.map(([id,l])=>`<button class="chip${B.topics.has(id)?' on':''}" data-bto="${id}">${l}</button>`).join('')}</div>
+  ${hasLv?`<h3 style="margin-top:16px">난이도</h3><div class="chips">${['1','2','3'].map(l=>`<button class="chip${B.lv.has(l)?' on':''}" data-blv="${l}">${LVN[l]}</button>`).join('')}</div>`:''}
+  <h3 style="margin-top:16px">유형</h3><div class="chips"><button class="chip" data-ball="1">전체 켜기 / 끄기</button></div>
+  ${SUBJ.topics.filter(([id])=>B.topics.has(id)).map(([id,l])=>`<div class="mut" style="margin:10px 0 6px">${l}</div><div class="chips">${SUBJ.TYPES.filter(t=>t[2]===id&&(!t[3]||B.lv.has(String(t[3])))).map(t=>`<button class="chip${B.types.has(t[0])?' on':''}" data-bt="${t[0]}">${t[1]}${t[3]?` <span class="mut">${LVN[t[3]].slice(0,2)}</span>`:''}</button>`).join('')}</div>`).join('')}
+  <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[50,'50문제'],[0,'무한 (그만할 때까지)']].map(([n,l])=>`<button class="chip${B.n===n?' on':''}" data-bn="${n}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="btn" data-bstart="1"${actTypes().length?'':' disabled'}>시작하기 (${actTypes().length}개 유형)</button><button class="btn ghost" data-bwrong="1"${wrongNote.length?'':' disabled'}>오답 노트 풀기 (${wrongNote.length})</button></div>
+  ${wrongNote.length?'<button class="chip" style="margin-top:10px" data-bclear="1">오답 노트 비우기</button>':''}</div>`;
+ }
+ if(B.view==='play'){
+  const q=curQ();const done=B.ans!==null;const tot=B.n===0&&!B.fromNote?'∞':B.list.length;
+  const isA=o=>q.multi?q.a.includes(o):o===q.a;
+  let body;
+  if(q.input){body=done?`<div class="opt ${B.right?'ok':'bad'}" style="margin-top:14px;cursor:default">내 답: ${esc(B.ans)}</div>`:`<form id="bform" class="row" style="margin-top:14px"><input class="inp" id="binp" autocomplete="off" inputmode="${q.inputMode||'decimal'}" placeholder="${esc(q.ph||'답 입력')}" style="flex:2 1 160px"><button class="btn" type="submit" style="flex:1 1 90px">확인</button></form>${q.unitHint?`<div class="mut" style="margin-top:6px">${esc(q.unitHint)}</div>`:''}<button class="chip" data-bskip="1" style="margin-top:8px">모르겠어요</button>`}
+  else body=`<div class="opts">${q.o.map((o,i)=>{let cl='';if(done){if(isA(o))cl=' ok';else if(q.multi?B.ans.includes(o):o===B.ans)cl=' bad'}else if(q.multi&&B.sel.has(i))cl=' sel';
+    return `<button class="opt${cl}" data-bo="${i}"${done?' disabled':''}><span class="n">${q.multi&&!done&&B.sel.has(i)?'✓':i+1}</span>${q.oh?`<span>${q.oh[i]}</span>`:`<span>${fmt(o)}</span>`}</button>`}).join('')}</div>
+   ${q.multi&&!done?`<button class="btn" data-bsub="1" style="width:100%;margin-top:12px"${B.sel.size?'':' disabled'}>제출 (${B.sel.size}개 고름)</button>`:''}`;
+  return `<div class="card pop"><div class="stat"><span>${B.i+1} / ${tot}</span><span>맞힘 <b>${B.score}</b></span><span>${esc((SUBJ.TYPES.find(t=>t[0]===q.type)||['',''])[1])}${q.lv?` · ${LVN[q.lv]}`:''}</span><button class="chip" style="margin-left:auto" data-bquit="1">그만하기</button></div>
+   ${tot!=='∞'?`<div class="bar"><i style="width:${(B.i/B.list.length*100).toFixed(1)}%"></i></div>`:'<div style="height:12px"></div>'}
+   <div class="q">${fmt(q.q)}${q.multi?' <span class="tag">모두 고르기</span>':''}</div>
+   ${q.fig?`<div class="fig">${q.fig}</div>`:''}
+   ${q.ctx?`<div class="card" style="margin:12px 0 0;border:1px solid var(--line);white-space:pre-line;font-size:17px;line-height:1.7">${fmt(q.ctx)}</div>`:''}
+   ${body}
+   ${done?`<div class="exp ${B.right?'ok':'bad'}"><b>${B.right?'정답이에요!':'아쉬워요'}</b>${!B.right?`<div>정답: ${q.multi?q.a.map(fmt).join(' / '):fmt(q.input?q.ashow||q.a:q.a)}</div>`:''}${expHTML(q)}</div>
+   <button class="btn" style="width:100%;margin-top:12px" data-bnext="1">${B.n===0&&!B.fromNote||B.i+1<B.list.length?'다음 문제':'결과 보기'}</button>`:''}</div>`;
+ }
+ const tot=B.done,p=tot?Math.round(B.score/tot*100):0;
+ return `<div class="card pop" style="text-align:center"><div class="mut">결과</div><div class="big">${B.score} / ${tot}</div><div style="font-size:18px;font-weight:700;margin-top:6px">${p>=90?'완벽해요!':p>=70?'좋아요! 틀린 것만 다시 보면 끝.':'괜찮아요. 많이 풀수록 늘어요.'}</div></div>
+ <div class="row">${B.wrong.length?'<button class="btn" data-bretry="1">틀린 문제만 다시 풀기</button>':''}<button class="btn ghost" data-bnew="1">새로 풀기</button></div>`;
+}
+function bankAnswer(v){
+ const B=st.bank;const q=curQ();if(B.ans!==null)return;let ok;
+ if(q.input){B.ans=v;const acc=(q.accept||[q.a]).map(normNum);ok=acc.includes(normNum(v))}
+ else if(q.multi){B.ans=[...B.sel].map(i=>q.o[i]);ok=B.ans.length===q.a.length&&B.ans.every(x=>q.a.includes(x))}
+ else{B.ans=v;ok=v===q.a}
+ B.right=ok;B.done++;solved++;store.set(SUBJ.key+'_solved',solved);
+ const key=JSON.stringify([q.q,q.ctx||'',q.a,q.fig?q.fig.length:0]);
+ const kOf=w=>JSON.stringify([w.q,w.ctx||'',w.a,w.fig?w.fig.length:0]);
+ if(ok){B.score++;if(B.fromNote){wrongNote=wrongNote.filter(w=>kOf(w)!==key);store.set(SUBJ.key+'_wrong',wrongNote)}}
+ else{B.wrong.push(q);if(!wrongNote.some(w=>kOf(w)===key)){wrongNote.push(q);if(wrongNote.length>150)wrongNote.shift();store.set(SUBJ.key+'_wrong',wrongNote)}}
+ render();
+}
+const reshuf=q=>(q.fixed||q.keep||q.input||q.oh)?q:{...q,o:shuf(q.o)};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab){go(d.tab);return}
+ if(d.nt){st.topic=d.nt;st.open=-1;render();return}
+ if(d.acc!==undefined){st.open=st.open===+d.acc?-1:+d.acc;render();return}
+ if(SUBJ.onClick&&SUBJ.onClick(d,b))return;
+ const G=st.game;
+ if(d.gm){G.mode=d.gm;G.run=false;G.intro=false;render();return}
+ if(d.ginf!==undefined){G.inf=d.ginf==='1';render();return}
+ if(d.gintro){G.intro=true;render();return}
+ if(d.gstart){gStart();render();return}
+ if(d.go!==undefined){if(G.ans!==null)return;G.ans=d.go;if(G.ans===G.cur.a)G.ok++;else{G.bad++;G.queue.splice(Math.min(3,G.queue.length),0,G.cur)}render();return}
+ if(d.gnext){gNext();render();return}
+ if(d.gquit){if(G.ok+G.bad>0){G.cur=null;G.queue=[]}else G.run=false;render();return}
+ const B=st.bank;
+ if(d.bto){if(B.topics.has(d.bto)){if(B.topics.size>1)B.topics.delete(d.bto)}else B.topics.add(d.bto);render();return}
+ if(d.blv){if(B.lv.has(d.blv)){if(B.lv.size>1)B.lv.delete(d.blv)}else B.lv.add(d.blv);render();return}
+ if(d.ball){const v=visTypes().map(t=>t[0]);if(v.every(id=>B.types.has(id)))v.forEach(id=>B.types.delete(id));else v.forEach(id=>B.types.add(id));render();return}
+ if(d.bt){B.types.has(d.bt)?B.types.delete(d.bt):B.types.add(d.bt);render();return}
+ if(d.bn!==undefined){B.n=+d.bn;render();return}
+ if(d.bstart){B.fromNote=false;const ts=actTypes();if(!ts.length)return;bankStart(B.n===0?[genQ(ts)]:Array.from({length:B.n},()=>genQ(ts)));return}
+ if(d.bwrong){B.fromNote=true;bankStart(shuf(wrongNote).map(reshuf));return}
+ if(d.bclear){wrongNote=[];store.set(SUBJ.key+'_wrong',[]);render();return}
+ if(d.bo!==undefined){const q=curQ();if(B.ans!==null)return;const i=+d.bo;if(q.multi){B.sel.has(i)?B.sel.delete(i):B.sel.add(i);render()}else bankAnswer(q.o[i]);return}
+ if(d.bsub){bankAnswer();return}
+ if(d.bskip){bankAnswer('');return}
+ if(d.bnext){B.ans=null;B.sel=new Set();B.i++;if(!(B.n===0&&!B.fromNote)&&B.i>=B.list.length)B.view='end';render();window.scrollTo(0,0);return}
+ if(d.bquit){if(B.ans===null&&B.done===0)B.view='setup';else B.view='end';render();return}
+ if(d.bretry){B.fromNote=false;if(B.n===0)B.n=20;bankStart(shuf(B.wrong.map(reshuf)));return}
+ if(d.bnew){B.view='setup';render();return}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='bform'){e.preventDefault();const v=($('#binp')?.value||'').trim();if(v)bankAnswer(v)}});
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input'))return;
+ if(st.tab==='bank'&&st.bank.view==='play'){const B=st.bank;const q=curQ();
+  if(B.ans===null&&!q.input&&/^[1-5]$/.test(e.key))$(`[data-bo="${+e.key-1}"]`)?.click();
+  else if(e.key==='Enter')($('[data-bnext]')||$('[data-bsub]:not([disabled])'))?.click();}
+ if(st.tab==='game'&&st.game.run&&st.game.cur){if(st.game.ans===null&&/^[1-6]$/.test(e.key)){const o=gameDef().opts[+e.key-1];if(o)$(`[data-go="${o[0]}"]`)?.click()}else if(e.key==='Enter')$('[data-gnext]')?.click()}
+ if(SUBJ.onKey)SUBJ.onKey(e);
+});
+const h0=location.hash.slice(1);if(SUBJ.tabs.some(t=>t[0]===h0))st.tab=h0;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SUBJ.tabs.some(t=>t[0]===h)&&h!==st.tab){st.tab=h;renderTabs();render()}});
+renderTabs();render();
+window.__S={SUBJ,genQ,st};
+
+}
+</script>
+</body>
+</html>

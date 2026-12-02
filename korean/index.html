@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국어 문법 문제은행</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친구끼리 쓰는 깔끔한 공부 앱, 쉽고 단순하게
+   IDEA: 끝없이 나오는 문제집 + 한 장짜리 개념 정리
+   PICTURE: 크게 쓴 한자 카드 자체가 그림
+   COLOUR and TYPE: 글로벌 술래잡기와 같은 #1F6FEB 파랑, 밝은 회색 바탕, 흰 카드 / Noto Sans KR, 한자는 Noto Serif KR
+   LAYOUT: 위 제목, 고정 탭, 820px 한 칼럼 */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F7F9,#0F1115);--card:light-dark(#FFFFFF,#1A1D23);--ink:light-dark(#15171A,#F2F4F7);--mut:light-dark(#5B6270,#9AA3B2);
+--line:light-dark(#E3E7EC,#2A2F38);--pri:light-dark(#1F6FEB,#4C8DF6);--priS:light-dark(#EAF1FE,#16233A);--priT:light-dark(#1756C2,#8DB6FF);
+--ok:light-dark(#12A150,#3DD68C);--okS:light-dark(#E6F6EC,#11281C);--bad:light-dark(#E5484D,#FF6B6F);--badS:light-dark(#FDECEC,#2E1416);
+--warn:light-dark(#8A5A00,#F5C451);--warnS:light-dark(#FFF6E0,#2A2210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.hj{font-family:'Noto Serif KR','Noto Sans KR',serif;font-weight:700}
+.top{max-width:820px;margin:0 auto;padding:28px max(5vw,16px) 6px}
+h1{margin:0;font-size:clamp(26px,5.4vw,34px);font-weight:900;line-height:1.1}
+.sub{color:var(--mut);font-size:14px;margin-top:6px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{display:flex;gap:6px;overflow-x:auto;max-width:820px;margin:0 auto;padding:10px max(5vw,16px);scrollbar-width:none}
+.tab{flex:none;height:42px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--mut);font-size:15px;font-weight:700;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff}
+main{max-width:820px;margin:0 auto;padding:16px max(5vw,16px) 80px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{margin:0 0 4px;font-size:24px;font-weight:900;line-height:1.2}
+h3{margin:0 0 10px;font-size:17px;font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.chip.on{border-color:var(--pri);background:var(--priS);color:var(--priT);font-weight:700}
+.btn{min-height:52px;padding:0 18px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--priS);color:var(--priT)}
+.btn.gray{background:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.ch{border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;text-align:center}
+.ch .hj{font-size:40px;line-height:1.25}
+.ch .hm{font-size:15px;font-weight:500}
+.wl{display:flex;flex-direction:column;gap:8px}
+.w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.w>.hj{font-size:28px;line-height:1.3;grid-row:span 3}
+.rd{font-weight:700;color:var(--priT)}
+.tip{grid-column:2;font-size:14px;color:var(--warn);background:var(--warnS);border-radius:8px;padding:6px 10px;margin-top:4px}
+.tip b{font-weight:900}
+.cov{background:var(--line);color:transparent!important;border-radius:6px;cursor:pointer;user-select:none}
+.cov.open{background:transparent;color:inherit!important}
+.ch .rd.cov,.ch .mn.cov{display:inline-block;min-width:2.2em}
+.concept p{margin:0 0 8px}
+.fx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--priS);border-radius:12px;padding:12px 14px;margin:8px 0}
+.fx .hj{font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:13px}
+.scroll{overflow-x:auto}
+.cf .pair{display:flex;gap:8px;flex-wrap:wrap}
+.cf .one{flex:1 1 92px;text-align:center;background:var(--priS);border-radius:12px;padding:8px 6px}
+.cf .one .hj{font-size:46px;line-height:1.2}
+.cf .one .l{font-weight:700;font-size:15px}
+.cf .why{margin:12px 0 4px;font-weight:700;font-size:16px}
+.cf .ex{color:var(--mut);font-size:14px}
+.q{font-size:19px;font-weight:700;line-height:1.5;white-space:pre-line}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{min-height:52px;width:100%;text-align:left;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:500;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt .n{flex:none;width:26px;height:26px;border-radius:13px;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opt .hj{font-size:22px}
+.opt.ok{border-color:var(--ok);background:var(--okS)}
+.opt.bad{border-color:var(--bad);background:var(--badS)}
+.exp{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:15px}
+.exp.ok{background:var(--okS)}.exp.bad{background:var(--badS)}
+.exp b{font-size:16px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .2s}
+.big{font-size:clamp(44px,11vw,68px);font-weight:900;line-height:1.1}
+.fc{width:100%;min-height:290px;border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:24px 18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.fc .hj{font-size:clamp(52px,13vw,92px);line-height:1.15;overflow-wrap:anywhere}
+.fc .rd{font-size:24px}
+.fc .mn{font-size:18px;font-weight:500}
+.fc .tip{grid-column:auto;max-width:520px}
+.zg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.zb{min-height:72px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:30px;padding:4px}
+.zb small{display:block;font-size:13px;font-weight:500;color:var(--mut);font-family:'Noto Sans KR',sans-serif}
+.zb.ok{border-color:var(--ok);background:var(--okS)}.zb.bad{border-color:var(--bad);background:var(--badS)}
+.zb.done{opacity:.3}
+.zp{text-align:center;font-size:72px;line-height:1.2}
+.zp .nm{font-size:20px;font-weight:700}
+.inp{width:100%;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:700;padding:0 14px;font-family:inherit}
+.steps{margin:10px 0 0;padding-left:20px}.steps li{margin-bottom:4px}
+.stat{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.stat b{color:var(--ink);font-size:18px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--priS);color:var(--priT);margin-right:6px;vertical-align:2px}
+.tipd{grid-column:2;margin-top:2px}
+.tipd summary{cursor:pointer;font-size:13px;color:var(--warn);font-weight:700;list-style:none;display:inline-block;padding:2px 10px;border-radius:6px;background:var(--warnS)}
+.tipd summary::-webkit-details-marker{display:none}
+.tipd .tip{margin-top:4px}
+.ch .tipd{margin-top:6px;text-align:left}
+.acc{width:100%;display:flex;align-items:center;gap:10px;min-height:52px;padding:12px 16px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;text-align:left;margin-bottom:8px}
+.acc .cnt{margin-left:auto;color:var(--mut);font-size:14px;font-weight:500;flex:none}
+.acc.on{background:var(--priS);color:var(--priT);margin-bottom:0;border-radius:16px 16px 0 0}
+.accb>.card{border-radius:0 0 16px 16px}
+.sum{background:var(--pri);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.sum h3{color:#fff;margin:0}.sum ol{margin:8px 0 0;padding-left:20px}.sum li{margin-bottom:4px;font-weight:500}
+.mnem{font-size:15px;color:var(--priT);background:var(--priS);border-radius:8px;padding:6px 10px;margin-top:6px;text-align:left}
+.lc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.lc>.hj{font-size:56px;line-height:1.1;grid-row:span 3}
+.lc .lb{font-size:20px;font-weight:900}
+.rg{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-bottom:8px}
+.rg .one{flex:1 1 92px;text-align:center;background:var(--priS);border-radius:12px;padding:8px 6px}
+.rg .one .hj{font-size:34px;line-height:1.2}
+.rg .one .l{font-size:14px;font-weight:700;display:inline-block;min-width:3em}
+.story ol{margin:8px 0 0;padding-left:22px}.story li{margin-bottom:6px}
+.story .mean{margin-top:8px;font-weight:700;background:var(--okS);border-radius:10px;padding:8px 12px}
+.flash{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.flash .hj{font-size:clamp(100px,28vw,170px);line-height:1.1}
+.exl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.exi{background:var(--card);border-radius:10px;padding:8px 10px;border-left:4px solid var(--ok);font-size:15px}
+.exi.r{border-left-color:var(--bad)}
+.exi .fix{color:var(--ok);font-weight:700;margin-top:2px}
+.rule{margin-top:10px;background:var(--warnS);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:14px}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:12px;align-items:start}
+.gwrap aside{position:sticky;top:70px}
+@media(max-width:760px){.gwrap{grid-template-columns:minmax(0,1fr)}.gwrap aside{position:static}}
+.opt.sel{border-color:var(--pri);background:var(--priS)}
+.opt u,.card u{text-decoration-thickness:2px;text-underline-offset:3px}
+.concept table td{font-size:15px}
+.pop{animation:pop .18s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
+@media(max-width:520px){.w{grid-template-columns:1fr}.w>.hj{grid-row:auto}.tip,.tipd{grid-column:1}.lc>.hj{font-size:46px}.zg{grid-template-columns:repeat(3,minmax(0,1fr))}.q{font-size:18px}}
+
+.fig{display:flex;justify-content:center;margin:12px 0;overflow-x:auto}
+.fig svg{height:auto}
+.home{display:inline-block;margin-bottom:10px;color:var(--priT);font-weight:700;text-decoration:none;font-size:15px}
+.home:hover{text-decoration:underline}
+.opt svg{flex:none}
+.concept td svg{display:block}
+th{background:var(--priS);color:var(--priT)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../">← 과목 선택</a>
+  <h1>국어 문법 문제은행</h1>
+  <div class="sub">형태소 · 단어의 짜임(단일어·합성어·파생어) · 접사</div>
+</header>
+<nav class="tabs" aria-label="메뉴"><div class="in" id="tabs"></div></nav>
+<main id="main"></main>
+<script>
+{
+/* ===== 공통 엔진 (과목 파일에서 SUBJ를 먼저 정의) ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/__(.+?)__/g,'<u>$1</u>').replace(/\^2/g,'²').replace(/\^3/g,'³');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const W=(s,why,fix,r)=>({s,ok:false,why,fix,r});
+const R=(s,why,r)=>({s,ok:true,why,r});
+function fromItems(q,items,ansFn,type,extra){const its=shuf(items);return Object.assign({q,o:its.map(x=>x.s),ex:its,type},ansFn(its),extra||{})}
+function single(q,correct,wrongs,type,extra){return fromItems(q,[correct,...wrongs],()=>({a:correct.s}),type,extra)}
+/* 숫자 보기: 정답 + 후보(오답)에서 서로 다른 것 4개, 부족하면 근처 값 */
+function numQ(q,ans,cands,unit,type,extra){
+ const f=v=>`${v}${unit||''}`;const set=new Set([f(ans)]);const wr=[];
+ for(const c of shuf(cands)){const t=f(c);if(!set.has(t)&&c!==undefined&&c!==null&&!Number.isNaN(c)){set.add(t);wr.push(t)}if(wr.length>=4)break}
+ let k=1;while(wr.length<4){for(const d of [k,-k]){const v=typeof ans==='number'?ans+d*(Math.abs(ans)>=20?Math.round(Math.abs(ans)/10)||1:1):null;if(v===null)break;const t=f(v);if(!set.has(t)&&wr.length<4){set.add(t);wr.push(t)}}k++;if(k>50)break}
+ return single(q,R(f(ans),extra&&extra.why||''),wr.map(t=>W(t,'')),type,extra);
+}
+function numIn(q,ans,cands,unit,type,extra){ /* 절반은 직접 입력 */
+ if(Math.random()<0.5){const sh=`${ans}${unit||''}`;return Object.assign({q,input:true,a:String(ans),accept:[String(ans),...((extra&&extra.alt)||[])],ashow:sh,ex:[],type,inputMode:/π/.test(String(ans))?'text':'decimal',ph:/π/.test(String(ans))?'예: 12π, 16-4π (π는 파이로 써도 돼요)':'답 입력',unitHint:unit?`단위(${unit.trim()})는 빼고 숫자만 써도 돼요`:''},extra||{})}
+ return numQ(q,ans,cands,unit,type,extra)}
+const LET='ⓐⓑⓒⓓⓔⓕ'.split('');
+const TIPS={test:t=>`<div class="tip"><b>Test Point</b> ${t}</div>`,plus:t=>`<div class="tip" style="background:var(--priS);color:var(--priT)"><b>Plus Point</b> ${t}</div>`,top:t=>`<div class="tip" style="background:var(--okS);color:var(--ink)"><b>꼭 기억</b> ${t}</div>`};
+
+
+/* ===== 국어 문법: 형태소 · 단어의 짜임 · 접사 ===== */
+const KL='ㄱㄴㄷㄹㅁㅂ'.split('');
+/* 형태소: [형태, 종류] 종류: n 자립·실질(명사·부사·관형사 등), j 조사, s 어간(의존·실질), e 어미 */
+const SEN=[
+ ['하늘이 매우 맑다',[['하늘','n','명사'],['이','j','조사'],['매우','n','부사'],['맑-','s','어간'],['-다','e','어미']]],
+ ['철수가 책을 읽었다',[['철수','n','명사'],['가','j','조사'],['책','n','명사'],['을','j','조사'],['읽-','s','어간'],['-었-','e','어미'],['-다','e','어미']]],
+ ['꽃이 예쁘게 피었다',[['꽃','n','명사'],['이','j','조사'],['예쁘-','s','어간'],['-게','e','어미'],['피-','s','어간'],['-었-','e','어미'],['-다','e','어미']]],
+ ['새 옷을 입었다',[['새','n','관형사'],['옷','n','명사'],['을','j','조사'],['입-','s','어간'],['-었-','e','어미'],['-다','e','어미']]],
+ ['아기가 웃었다',[['아기','n','명사'],['가','j','조사'],['웃-','s','어간'],['-었-','e','어미'],['-다','e','어미']]],
+ ['엄마가 빵을 샀다',[['엄마','n','명사'],['가','j','조사'],['빵','n','명사'],['을','j','조사'],['사-','s','어간'],['-았-','e','어미'],['-다','e','어미']]],
+ ['강아지가 집으로 왔다',[['강아지','n','명사'],['가','j','조사'],['집','n','명사'],['으로','j','조사'],['오-','s','어간'],['-았-','e','어미'],['-다','e','어미']]],
+ ['저 산이 높다',[['저','n','관형사'],['산','n','명사'],['이','j','조사'],['높-','s','어간'],['-다','e','어미']]],
+ ['친구와 공을 찼다',[['친구','n','명사'],['와','j','조사'],['공','n','명사'],['을','j','조사'],['차-','s','어간'],['-았-','e','어미'],['-다','e','어미']]],
+ ['나무가 아주 크다',[['나무','n','명사'],['가','j','조사'],['아주','n','부사'],['크-','s','어간'],['-다','e','어미']]],
+ ['우리는 학교에 갔다',[['우리','n','대명사'],['는','j','조사'],['학교','n','명사'],['에','j','조사'],['가-','s','어간'],['-았-','e','어미'],['-다','e','어미']]],
+ ['동생이 물을 마셨다',[['동생','n','명사'],['이','j','조사'],['물','n','명사'],['을','j','조사'],['마시-','s','어간'],['-었-','e','어미'],['-다','e','어미']]],
+ ['바다가 정말 넓다',[['바다','n','명사'],['가','j','조사'],['정말','n','부사'],['넓-','s','어간'],['-다','e','어미']]],
+ ['누나가 편지를 썼다',[['누나','n','명사'],['가','j','조사'],['편지','n','명사'],['를','j','조사'],['쓰-','s','어간'],['-었-','e','어미'],['-다','e','어미']]]];
+const MK={n:{ja:'자립',si:'실질'},j:{ja:'의존',si:'형식'},s:{ja:'의존',si:'실질'},e:{ja:'의존',si:'형식'}};
+/* 단어: [단어, 짜임 d단일 h합성 p파생, 분석, 접사, 접사종류 pre/suf, 접사 뜻] */
+const WD=[
+ ['하늘','d','하늘'],['바다','d','바다'],['나무','d','나무'],['사람','d','사람'],['구름','d','구름'],['어머니','d','어머니'],['학교','d','학교'],['꽃','d','꽃'],['먹다','d','먹- + -다 (어미는 단어의 짜임에서 따지지 않아요)'],['높다','d','높- + -다'],['맑다','d','맑- + -다'],['매우','d','매우'],['강','d','강'],['아주','d','아주'],
+ ['밤낮','h','밤 + 낮'],['손발','h','손 + 발'],['돌다리','h','돌 + 다리'],['눈물','h','눈 + 물'],['작은집','h','작은 + 집'],['큰아버지','h','큰 + 아버지'],['산나물','h','산 + 나물'],['책가방','h','책 + 가방'],['손목','h','손 + 목'],['봄비','h','봄 + 비'],['돌아가다','h','돌아 + 가다'],['앞뒤','h','앞 + 뒤'],['논밭','h','논 + 밭'],['늦잠','h','늦(다) + 잠'],['덮밥','h','덮(다) + 밥'],['새해','h','새 + 해'],['김밥','h','김 + 밥'],['꽃집','h','꽃 + 집'],['밤하늘','h','밤 + 하늘'],['뛰어가다','h','뛰어 + 가다'],['오가다','h','오(다) + 가다'],['눈사람','h','눈 + 사람'],['고무신','h','고무 + 신'],['물고기','h','물 + 고기'],
+ ['맨손','p','맨- + 손','맨-','pre','다른 것이 없는'],['맨발','p','맨- + 발','맨-','pre','다른 것이 없는'],['풋사과','p','풋- + 사과','풋-','pre','덜 익은'],['풋고추','p','풋- + 고추','풋-','pre','덜 익은'],['군말','p','군- + 말','군-','pre','쓸데없는'],['군침','p','군- + 침','군-','pre','쓸데없는'],['헛기침','p','헛- + 기침','헛-','pre','보람 없는, 거짓의'],['헛소리','p','헛- + 소리','헛-','pre','보람 없는, 거짓의'],['덧신','p','덧- + 신','덧-','pre','거듭된, 겹쳐 신는'],['햇과일','p','햇- + 과일','햇-','pre','그해에 처음 난'],['햅쌀','p','햅- + 쌀','햅-','pre','그해에 처음 난'],['한겨울','p','한- + 겨울','한-','pre','한창인'],['치솟다','p','치- + 솟다','치-','pre','위로 향하게'],['짓밟다','p','짓- + 밟다','짓-','pre','마구, 함부로'],['새빨갛다','p','새- + 빨갛다','새-','pre','매우 짙고 선명하게'],['시퍼렇다','p','시- + 퍼렇다','시-','pre','매우 짙고 선명하게'],['날고기','p','날- + 고기','날-','pre','익히지 않은'],['맏아들','p','맏- + 아들','맏-','pre','맏이'],['들볶다','p','들- + 볶다','들-','pre','몹시, 마구'],
+ ['지우개','p','지우- + -개','-개','suf','도구'],['덮개','p','덮- + -개','-개','suf','도구'],['날개','p','날- + -개','-개','suf','도구'],['먹이','p','먹- + -이','-이','suf','명사로 만듦'],['놀이','p','놀- + -이','-이','suf','명사로 만듦'],['높이','p','높- + -이','-이','suf','명사로 만듦'],['넓이','p','넓- + -이','-이','suf','명사로 만듦'],['웃음','p','웃- + -음','-음','suf','명사로 만듦'],['울음','p','울- + -음','-음','suf','명사로 만듦'],['믿음','p','믿- + -음','-음','suf','명사로 만듦'],['기쁨','p','기쁘- + -ㅁ','-ㅁ','suf','명사로 만듦'],['가위질','p','가위 + -질','-질','suf','그 도구로 하는 일'],['선생님','p','선생 + -님','-님','suf','높임'],['욕심쟁이','p','욕심 + -쟁이','-쟁이','suf','그런 성질을 가진 사람'],['멋쟁이','p','멋 + -쟁이','-쟁이','suf','그런 성질을 가진 사람'],['장난꾸러기','p','장난 + -꾸러기','-꾸러기','suf','그런 일이 심한 사람'],['잠꾸러기','p','잠 + -꾸러기','-꾸러기','suf','그런 일이 심한 사람'],['사냥꾼','p','사냥 + -꾼','-꾼','suf','그 일을 잘하거나 즐겨 하는 사람'],['일꾼','p','일 + -꾼','-꾼','suf','그 일을 잘하거나 즐겨 하는 사람'],['나무꾼','p','나무 + -꾼','-꾼','suf','그 일을 잘하거나 즐겨 하는 사람'],['울보','p','울- + -보','-보','suf','그런 행동을 잘하는 사람'],['공부하다','p','공부 + -하다','-하다','suf','동사로 만듦'],['슬기롭다','p','슬기 + -롭다','-롭다','suf','형용사로 만듦'],['향기롭다','p','향기 + -롭다','-롭다','suf','형용사로 만듦'],['어른스럽다','p','어른 + -스럽다','-스럽다','suf','형용사로 만듦'],['정답다','p','정 + -답다','-답다','suf','형용사로 만듦'],['집게','p','집- + -게','-게','suf','도구']];
+const KN={d:'단일어',h:'합성어',p:'파생어'};
+const KWHY={d:'더 쪼개면 뜻을 잃는 하나의 어근으로 된 단어',h:'어근 + 어근',p:'어근 + 접사'};
+const wOf=k=>WD.filter(w=>w[1]===k);
+
+/* ---------- 개념 ---------- */
+const tbl=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const NOTE=[
+{l:'morph',t:'형태소',sum:['형태소 = 뜻을 가진 가장 작은 말의 단위','자립 형태소(혼자 쓰임: 명사·대명사·수사·관형사·부사·감탄사) ↔ 의존 형태소(조사·어간·어미·접사)','실질 형태소(실제 뜻: 자립 형태소 + 용언의 어간) ↔ 형식 형태소(문법적 뜻: 조사·어미·접사)'],
+ body:`<h3>나누는 방법</h3><p>① 띄어쓰기로 어절을 나누고 ② 조사를 떼고 ③ 용언(동사·형용사)은 어간과 어미로, 어미도 더 나눌 수 있으면(-었-, -다) 나눠요.</p>
+ <p><b>예) 철수가 책을 읽었다</b> → 철수 / 가 / 책 / 을 / 읽- / -었- / -다 (7개)</p>
+ ${tbl(['','자립','의존'],[['실질','하늘, 책, 매우, 새(관형사)','<b>읽-, 맑-</b> (용언 어간)'],['형식','—','이/가/을(조사), -었-/-다(어미), 접사']])}
+ ${TIPS.top('용언의 어간은 <b>의존</b>이지만 <b>실질</b> 형태소! 시험 단골')}
+ <h3>형태소 · 단어 · 어절</h3><p>• 어절: 띄어 쓴 덩어리 (하늘이 / 매우 / 맑다 → 3개)<br>• 단어: 자립할 수 있는 말 + <b>조사</b> (하늘, 이, 매우, 맑다 → 4개) — 조사는 단어로 쳐요, 어미는 단어가 아니에요<br>• 형태소: 하늘/이/매우/맑-/-다 → 5개</p>`},
+{l:'word',t:'단어의 짜임',sum:['어근 = 단어에서 실질적인 뜻을 가진 중심 부분, 접사 = 어근에 붙어 뜻을 더하는 부분','단일어 = 어근 하나 / 복합어 = 합성어 + 파생어','합성어 = 어근 + 어근 (손발, 돌다리) / 파생어 = 어근 + 접사 (맨손, 지우개)'],
+ body:`<h3>단어의 짜임</h3>${tbl(['종류','짜임','예'],[['단일어','어근 하나','하늘, 바다, 나무, 먹다, 높다'],['합성어','어근 + 어근','밤낮, 손발, 돌다리, 눈물, 작은집, 돌아가다, 늦잠'],['파생어','접사 + 어근 / 어근 + 접사','맨손, 풋사과, 헛기침 / 지우개, 웃음, 선생님']])}
+ <p>• ‘먹다’의 ‘-다’는 <b>어미</b>예요. 단어의 짜임을 따질 때 어미는 빼고 봐요 → 먹다는 단일어<br>• ‘덮밥(덮- + 밥)’, ‘늦잠(늦- + 잠)’처럼 용언 어간이 바로 명사에 붙어도 <b>합성어</b>예요 (어간 = 어근)</p>
+ ${TIPS.top('헷갈리면 “앞뒤 부분이 각각 혼자서도 뜻이 있는 말인가?” → 둘 다 뜻이 있으면 합성어, 하나가 뜻만 더해 주면 파생어')}`},
+{l:'affix',t:'접사',sum:['접두사: 어근 앞에서 뜻을 더해요 (맨-, 풋-, 헛-, 군-, 덧-, 햇-, 치-, 짓-, 새-/시-)','접미사: 어근 뒤에서 뜻을 더하거나 품사를 바꿔요 (-개, -이, -음, -꾼, -쟁이, -질, -님, -하다)','접두사는 품사를 바꾸지 않고, 접미사는 품사를 바꿀 수 있어요 (먹다 → 먹이)'],
+ body:`<h3>접두사</h3>${tbl(['접두사','뜻','예'],[['맨-','다른 것이 없는','맨손, 맨발'],['풋-','덜 익은, 미숙한','풋사과, 풋고추'],['헛-','보람 없는, 거짓의','헛기침, 헛소리'],['군-','쓸데없는','군말, 군침'],['덧-','거듭된, 겹쳐','덧신'],['햇-/햅-','그해에 처음 난','햇과일, 햅쌀'],['한-','한창인','한겨울'],['날-','익히지 않은','날고기'],['치-','위로 향하게','치솟다'],['짓-','마구, 함부로','짓밟다'],['새-/시-','매우 짙고 선명하게','새빨갛다, 시퍼렇다']])}
+ <h3>접미사</h3>${tbl(['접미사','뜻·기능','예'],[['-개','도구','지우개, 덮개, 날개'],['-이, -음/-ㅁ','명사로 만듦','먹이, 놀이, 높이 / 웃음, 믿음, 기쁨'],['-꾼','그 일을 잘하는 사람','사냥꾼, 일꾼, 나무꾼'],['-쟁이','그런 성질을 가진 사람','욕심쟁이, 멋쟁이'],['-꾸러기','그런 일이 심한 사람','장난꾸러기, 잠꾸러기'],['-질','그 도구로 하는 일','가위질'],['-님','높임','선생님'],['-하다, -롭다, -스럽다','동사·형용사로 만듦','공부하다, 슬기롭다, 어른스럽다']])}
+ ${TIPS.top('접미사가 품사를 바꾼 예: 먹다(동사) → 먹이(명사), 높다(형용사) → 높이(명사), 공부(명사) → 공부하다(동사)')}`}];
+
+/* ---------- 빠른 게임 ---------- */
+const GAMES=[
+ {id:'kind',label:'단일어·합성어·파생어',desc:'단어를 보고 짜임을 빠르게 골라요.',
+  intro:'<p>• 단일어: 어근 하나 (하늘, 먹다)</p><p>• 합성어: 어근 + 어근 (손발, 돌다리)</p><p>• 파생어: 접사가 붙음 (맨손, 지우개)</p>',
+  opts:[['d','단일어'],['h','합성어'],['p','파생어']],pool:()=>WD.map(w=>({p:w[0],big:1,a:w[1],why:`${w[2]} → ${KN[w[1]]}`}))},
+ {id:'pos',label:'접두사? 접미사?',desc:'파생어의 접사가 앞에 붙었는지 뒤에 붙었는지 골라요.',
+  intro:'<p>어근 앞에 붙으면 접두사, 뒤에 붙으면 접미사예요.</p>',
+  opts:[['pre','접두사'],['suf','접미사']],pool:()=>wOf('p').map(w=>({p:w[0],big:1,a:w[4],why:`${w[2]} (${w[3]}: ${w[5]})`}))},
+ {id:'morph',label:'자립? 의존?',desc:'문장 속 형태소가 자립 형태소인지 의존 형태소인지 골라요.',
+  intro:'<p>혼자 쓸 수 있으면 자립(명사·부사·관형사 등), 다른 말에 기대야 하면 의존(조사·어간·어미)</p>',
+  opts:[['자립','자립 형태소'],['의존','의존 형태소']],pool:()=>SEN.flatMap(([s,m])=>m.map(x=>({p:`${s}\n→ ‘${x[0]}’`,a:MK[x[1]].ja,why:`${x[0]}: ${x[2]} → ${MK[x[1]].ja}·${MK[x[1]].si} 형태소`})))},
+ {id:'sil',label:'실질? 형식?',desc:'형태소가 실질 형태소인지 형식 형태소인지 골라요.',
+  intro:'<p>실제 뜻(대상·움직임·상태)이 있으면 실질 — 어간도 실질! 조사·어미처럼 문법적 관계만 나타내면 형식</p>',
+  opts:[['실질','실질 형태소'],['형식','형식 형태소']],pool:()=>SEN.flatMap(([s,m])=>m.map(x=>({p:`${s}\n→ ‘${x[0]}’`,a:MK[x[1]].si,why:`${x[0]}: ${x[2]} → ${MK[x[1]].ja}·${MK[x[1]].si} 형태소`})))}];
+
+/* ---------- 문제 생성기 ---------- */
+const GEN={};
+const ml=m=>m.map(x=>x[0]).join(' / ');
+GEN.mcount=()=>{const [s,m]=pick(SEN);const k=rint(0,4);
+ const cnt={all:m.length,ja:m.filter(x=>MK[x[1]].ja==='자립').length,ui:m.filter(x=>MK[x[1]].ja==='의존').length,si:m.filter(x=>MK[x[1]].si==='실질').length,hy:m.filter(x=>MK[x[1]].si==='형식').length};
+ const key=['all','ja','ui','si','hy'][k];const nm={all:'형태소',ja:'자립 형태소',ui:'의존 형태소',si:'실질 형태소',hy:'형식 형태소'}[key];
+ const list=key==='all'?m:m.filter(x=>key==='ja'?MK[x[1]].ja==='자립':key==='ui'?MK[x[1]].ja==='의존':key==='si'?MK[x[1]].si==='실질':MK[x[1]].si==='형식');
+ return numQ(`‘${s}’에서 ${nm}의 개수는?`,cnt[key],[cnt.all,cnt.ja,cnt.ui,cnt.si,cnt.hy,cnt[key]+1,cnt[key]-1].filter(x=>x>0),'개','mcount',{steps:[`형태소로 나누면: ${ml(m)}`,`${nm}: ${list.map(x=>x[0]).join(', ')} → ${list.length}개`],rules:['자립: 명사·대명사·부사·관형사 / 의존: 조사·어간·어미','실질: 자립 형태소 + 어간 / 형식: 조사·어미']})};
+GEN.msplit=()=>{const [s,m]=pick(SEN);const right=ml(m);
+ const wr=[];const st=m.findIndex(x=>x[1]==='s');
+ wr.push([m.map((x,i)=>i===st?x[0].replace('-','')+(m[i+1]?m[i+1][0].replace(/-/g,''):''):x[0]).filter((x,i)=>i!==st+1).join(' / '),'어간과 어미를 나눠야 해요']);
+ const j=m.findIndex(x=>x[1]==='j');wr.push([m.map((x,i)=>i===j-1?x[0]+m[j][0]:x[0]).filter((x,i)=>i!==j).join(' / '),'조사도 하나의 형태소예요']);
+ const last=m.length-1;if(m[last-1][0].startsWith('-')&&m[last-1][1]==='e')wr.push([m.map((x,i)=>i===last-1?x[0].replace(/-$/,'')+m[last][0].replace('-',''):x[0]).filter((x,i)=>i!==last).join(' / '),'어미 -었-/-았-과 -다는 따로 나눠요']);
+ wr.push([s.split(' ').join(' / '),'어절로 나눈 거예요 (형태소 아님)']);
+ const uniq=wr.filter((w,i)=>w[0]!==right&&wr.findIndex(v=>v[0]===w[0])===i);
+ return single(`‘${s}’를 형태소로 바르게 나눈 것은?`,R(right,`${m.length}개`),uniq.slice(0,4).map(([x,w])=>W(x,w)),'msplit',{rules:['조사 떼기 → 어간·어미 나누기 → 어미도 -었-, -다로 나누기']})};
+GEN.mkind=()=>{const [s,m]=pick(SEN);const x=pick(m);const i=MK[x[1]];const ans=`${i.ja} 형태소이면서 ${i.si} 형태소`;
+ const all=['자립 형태소이면서 실질 형태소','의존 형태소이면서 실질 형태소','의존 형태소이면서 형식 형태소','자립 형태소이면서 형식 형태소'];
+ return single(`‘${s}’에서 ‘${x[0]}’에 대한 설명으로 옳은 것은?`,R(ans,`${x[0]}는 ${x[2]} → ${i.ja}·${i.si}`),all.filter(a=>a!==ans).map(a=>W(a,a.startsWith('자립 형태소이면서 형식')?'이런 형태소는 없어요':'')),'mkind',{rules:['어간(맑-, 읽-) = 의존 + 실질','조사·어미 = 의존 + 형식','명사·부사·관형사 = 자립 + 실질']})};
+GEN.mfind=()=>{const [s,m]=pick(SEN.filter(x=>x[1].some(y=>y[1]==='s')));const st=m.filter(x=>x[1]==='s');const ans=pick(st);
+ return single(`‘${s}’에서 의존 형태소이면서 실질 형태소인 것은?`,R(ans[0],'용언의 어간 → 혼자 못 쓰지만 실제 뜻이 있어요'),m.filter(x=>x[1]!=='s').slice(0,6).sort(()=>Math.random()-.5).slice(0,4).map(x=>W(x[0],`${x[2]} → ${MK[x[1]].ja}·${MK[x[1]].si}`)),'mfind')};
+GEN.wcount=()=>{const [s,m]=pick(SEN);const eo=s.split(' ').length;const words=m.filter(x=>x[1]!=='e').length;const k=rint(0,1);
+ if(k)return numQ(`‘${s}’의 단어의 개수는?`,words,[m.length,eo,words+1,words-1],'개','wcount',{steps:[`자립하는 말 + 조사: ${m.filter(x=>x[1]!=='e').map((x,i)=>x[1]==='s'?x[0].replace('-','')+'다':x[0]).join(', ')}`,`→ ${words}개 (용언은 어간+어미를 합쳐 한 단어)`],rules:['조사는 단어 ⭕, 어미는 단어 ❌']});
+ return single(`‘${s}’의 어절, 단어, 형태소의 개수를 바르게 짝지은 것은?`,R(`${eo}개 / ${words}개 / ${m.length}개`,'어절 = 띄어쓰기, 단어 = 자립어 + 조사, 형태소 = 가장 작은 뜻 단위'),[[eo,m.length,words],[words,eo,m.length],[eo,words+1,m.length],[eo,words,m.length-1],[eo,eo,m.length],[eo,words-1,m.length],[eo,words,m.length+1]].map(([a,b,c])=>`${a}개 / ${b}개 / ${c}개`).filter((x,i,a)=>x!==`${eo}개 / ${words}개 / ${m.length}개`&&a.indexOf(x)===i).slice(0,4).map(x=>W(x,'')),'wcount')};
+GEN.wkind=()=>{const k=pick(['d','h','p']);const m=rint(0,1);
+ if(m)return single(`다음 중 ${KN[k]}인 것은?`,(w=>R(w[0],`${w[2]} → ${KWHY[k]}`))(pick(wOf(k))),shuf(WD.filter(w=>w[1]!==k)).slice(0,4).map(w=>W(w[0],`${w[2]} → ${KN[w[1]]}`)),'wkind',{rules:['단일어: 어근 하나','합성어: 어근 + 어근','파생어: 어근 + 접사']});
+ const same=shuf(wOf(k)).slice(0,4);const o=pick(['d','h','p'].filter(x=>x!==k));const odd=pick(wOf(o));
+ return single('단어의 짜임이 나머지 넷과 다른 것은?',R(odd[0],`${odd[2]} → ${KN[o]} (나머지는 ${KN[k]})`),same.map(w=>W(w[0],`${w[2]} → ${KN[k]}`)),'wkind')};
+GEN.wboki=()=>{const k=pick(['h','p']);const c=rint(2,3);const Y=shuf(wOf(k)).slice(0,c),N=shuf(WD.filter(w=>w[1]!==k)).slice(0,5-c);
+ const its=shuf([...Y.map(w=>({s:w[0],ok:true,why:`${w[2]} → ${KN[k]}`})),...N.map(w=>({s:w[0],ok:false,why:`${w[2]} → ${KN[w[1]]}`}))]);its.forEach((x,i)=>x.lab=KL[i]);const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');
+ const labs=its.map(x=>x.lab);const all=[right];while(all.length<5){const cc=shuf(labs).slice(0,rint(2,4)).sort((a,b)=>labs.indexOf(a)-labs.indexOf(b)).join(', ');if(!all.includes(cc))all.push(cc)}
+ return {q:`<보기>에서 ${KN[k]}만을 있는 대로 고른 것은?`,ctx:'<보기>\n'+its.map(x=>`${x.lab}. ${x.s}`).join('\n'),o:shuf(all),a:right,ex:its,type:'wboki'}};
+GEN.asplit=()=>{const w=pick(wOf('p'));const [a,b]=w[2].split(' + ');const right=w[2];
+ const wr=[[`${a.replace(/-/g,'')} + ${b.replace(/-/g,'')}`,'접사는 붙임표(-)로 표시해요 → 어근+어근처럼 보면 합성어로 착각'],[`${w[0].slice(0,1)} + ${w[0].slice(1)}`,'뜻 단위로 나눠야 해요'],[`${w[0].slice(0,-1)} + ${w[0].slice(-1)}`,'뜻 단위로 나눠야 해요'],[`${w[0]} (나눌 수 없음)`,'접사가 붙은 파생어예요']].filter(x=>x[0]!==right&&x[0]!==`${a} + ${b}`);
+ const uniq=wr.filter((x,i)=>wr.findIndex(y=>y[0]===x[0])===i);
+ return single(`‘${w[0]}’를 어근과 접사로 바르게 나눈 것은?`,R(right,`${w[3]}: ${w[5]}`),uniq.slice(0,4).map(([x,y])=>W(x,y)),'asplit')};
+GEN.apos=()=>{const pos=pick(['pre','suf']);const nm={pre:'접두사',suf:'접미사'};const m=rint(0,1);
+ if(m)return single(`다음 중 ${nm[pos]}가 붙어 만들어진 단어는?`,(w=>R(w[0],`${w[2]}`))(pick(wOf('p').filter(w=>w[4]===pos))),[...shuf(wOf('p').filter(w=>w[4]!==pos)).slice(0,2).map(w=>W(w[0],`${w[2]} → ${nm[w[4]]}`)),...shuf(wOf('h')).slice(0,2).map(w=>W(w[0],`${w[2]} → 합성어`))],'apos');
+ const w=pick(wOf('p'));return single(`‘${w[0]}’에서 접사를 찾고, 종류를 바르게 말한 것은?`,R(`${w[3]} (${nm[w[4]]})`,`${w[2]}`),[W(`${w[3]} (${nm[w[4]==='pre'?'suf':'pre']})`,'붙은 위치를 보세요'),W(`${w[2].split(' + ')[w[4]==='pre'?1:0].replace(/-/g,'')} (${nm[w[4]]})`,'그건 어근이에요'),W('접사가 없어요','파생어예요'),W(`${w[3]} (어근)`,'접사는 어근이 아니에요')].filter((x,i,a)=>a.findIndex(y=>y.s===x.s)===i&&x.s!==`${w[3]} (${nm[w[4]]})`),'apos')};
+GEN.amean=()=>{const groups={};wOf('p').forEach(w=>{(groups[w[3]]||(groups[w[3]]=[])).push(w)});const keys=Object.keys(groups).filter(k=>!['-이','-음','-ㅁ','-하다','-롭다','-스럽다','-답다'].includes(k));const k=pick(keys);const g=groups[k];const m=rint(0,1);
+ if(m){const seen=new Set([g[0][5]]);const others=shuf(keys.filter(x=>x!==k)).filter(x=>{const v=groups[x][0][5];if(seen.has(v))return false;seen.add(v);return true}).slice(0,4);return single(`‘${g.map(w=>w[0]).join(', ')}’에 공통으로 쓰인 접사의 뜻은?`,R(g[0][5],`${k}: ${g[0][5]}`),others.map(o=>W(groups[o][0][5],`${o}의 뜻`)),'amean')}
+ const ans=pick(g);const oth=shuf(wOf('p').filter(w=>w[3]!==k&&w[5]!==g[0][5])).slice(0,4);
+ return single(`‘${k}’이(가) ‘${g[0][5]}’의 뜻으로 쓰인 단어는?`,R(ans[0],ans[2]),oth.map(w=>W(w[0],`${w[3]}: ${w[5]}`)),'amean')};
+GEN.apum=()=>{const T=[['먹이','먹다(동사) → 먹이(명사)'],['높이','높다(형용사) → 높이(명사)'],['웃음','웃다(동사) → 웃음(명사)'],['공부하다','공부(명사) → 공부하다(동사)'],['슬기롭다','슬기(명사) → 슬기롭다(형용사)'],['지우개','지우다(동사) → 지우개(명사)'],['기쁨','기쁘다(형용사) → 기쁨(명사)']];
+ const F=[['맨손','손도 맨손도 명사 (접두사는 품사를 안 바꿔요)'],['풋사과','사과·풋사과 모두 명사'],['치솟다','솟다·치솟다 모두 동사'],['새빨갛다','빨갛다·새빨갛다 모두 형용사'],['선생님','선생·선생님 모두 명사'],['욕심쟁이','욕심·욕심쟁이 모두 명사'],['헛기침','기침·헛기침 모두 명사']];
+ if(rint(0,1)){const t=pick(T);return single('접사가 붙으면서 품사가 바뀐 단어는?',R(t[0],t[1]),shuf(F).slice(0,4).map(([s,w])=>W(s,w)),'apum',{rules:['접두사는 품사를 바꾸지 않아요','접미사는 품사를 바꾸기도 해요']})}
+ const S=['접두사는 어근의 뜻을 제한해요','접미사는 품사를 바꾸기도 해요','파생어는 어근에 접사가 붙은 단어예요','합성어는 두 개 이상의 어근이 결합한 단어예요','접사는 혼자 쓰일 수 없어요'];const X=[['접두사는 단어의 품사를 바꿔요','접두사는 품사를 바꾸지 않아요'],['접사는 혼자서도 단어가 될 수 있어요','접사는 의존 형태소예요'],['‘먹다’의 ‘-다’는 접사예요','어미예요'],['합성어는 어근과 접사가 결합한 단어예요','그건 파생어'],['단일어는 두 개의 어근으로 되어 있어요','어근 하나']];
+ const x=pick(X);return single('단어의 짜임에 대한 설명으로 옳지 않은 것은?',{s:x[0],ok:true,why:'틀린 설명 → '+x[1],tag:'정답'},shuf(S).slice(0,4).map(s=>({s,ok:false,why:'옳은 설명',tag:'옳음'})),'apum')};
+
+const TYPES=[['msplit','형태소로 나누기','morph'],['mcount','형태소 개수','morph'],['mkind','형태소 종류','morph'],['mfind','의존·실질 찾기','morph'],['wcount','어절·단어·형태소','morph'],
+ ['wkind','단어의 짜임','word'],['wboki','보기 고르기','word'],
+ ['asplit','어근·접사 나누기','affix'],['apos','접두사·접미사','affix'],['amean','접사의 뜻','affix'],['apum','품사 변화·개념','affix']];
+const SUBJ={key:'kor',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
+ topics:[['morph','형태소'],['word','단어의 짜임'],['affix','접사']],NOTE,GAMES,GEN,TYPES,
+ bankSub:'중1 문법 기본 범위로 만들었어요. 학교 교과서·학습지를 보내 주면 거기에 맞춰 더 채울 수 있어요.'};
+
+
+const st={tab:SUBJ.tabs[0][0],open:0,topic:SUBJ.topics[0][0],
+ bank:{view:'setup',topics:new Set(SUBJ.topics.map(t=>t[0])),types:new Set(SUBJ.TYPES.map(t=>t[0])),lv:new Set(['1','2','3']),n:20,list:[],i:0,score:0,done:0,wrong:[],ans:null,sel:new Set(),inp:'',fromNote:false},
+ game:{mode:SUBJ.GAMES.length?SUBJ.GAMES[0].id:'',queue:[],cur:null,ans:null,ok:0,bad:0,total:0,run:false,intro:false,inf:true},x:{}};
+let wrongNote=store.get(SUBJ.key+'_wrong',[]);let solved=store.get(SUBJ.key+'_solved',0);
+
+function renderTabs(){$('#tabs').innerHTML=SUBJ.tabs.map(([id,l])=>`<button class="tab${st.tab===id?' on':''}" data-tab="${id}">${l}</button>`).join('')}
+function go(t){st.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}renderTabs();render();window.scrollTo(0,0)}
+function render(){const f={note:rNote,game:rGame,bank:rBank,...(SUBJ.extraTabs||{})}[st.tab];$('#main').innerHTML=f();if(SUBJ.after)SUBJ.after();
+ const inp=$('#binp');if(inp)try{inp.focus({preventScroll:true})}catch(_){}}
+
+/* 개념 정리 */
+function rNote(){
+ const list=SUBJ.NOTE.map((n,i)=>[n,i]).filter(([n])=>n.l===st.topic);
+ return `<div class="card"><h2>개념 정리</h2><div class="mut">${SUBJ.noteSub||'핵심 3줄을 먼저 보고, 자세히를 눌러 펼쳐 보세요.'}</div>
+ <div class="chips" style="margin-top:10px">${SUBJ.topics.map(([id,l])=>`<button class="chip${st.topic===id?' on':''}" data-nt="${id}">${l}</button>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-tab="bank">바로 문제 풀기</button>${SUBJ.GAMES.length?'<button class="btn ghost" data-tab="game">빠른 게임</button>':''}</div></div>
+ ${list.map(([n,i])=>`<section class="sum"><h3>${n.t} 핵심 3줄</h3><ol>${n.sum.map(x=>`<li>${x}</li>`).join('')}</ol></section>
+ <button class="acc${st.open===i?' on':''}" data-acc="${i}"><span>${n.t} 자세히</span><span class="cnt">${st.open===i?'▲':'▼'}</span></button>${st.open===i?`<div class="accb pop"><section class="card concept">${n.body}</section></div>`:''}`).join('')}`;
+}
+
+/* 빠른 게임 */
+function gameDef(){return SUBJ.GAMES.find(g=>g.id===st.game.mode)}
+function gStart(){const G=st.game;G.queue=shuf(gameDef().pool());G.total=G.queue.length;G.ok=0;G.bad=0;G.run=true;G.intro=false;G.cur=G.queue.shift();G.ans=null}
+function gNext(){const G=st.game;if(!G.queue.length&&G.inf){let q=shuf(gameDef().pool());if(G.cur&&q.length>1&&q[0].p===G.cur.p)q.push(q.shift());G.queue=q}G.cur=G.queue.shift()||null;G.ans=null}
+function rGame(){
+ const G=st.game,gd=gameDef();
+ const head=`<div class="card"><h2>빠른 게임</h2><div class="mut">눈에 익을 때까지 빠르게 반복해요. 틀린 건 조금 뒤에 다시 나와요.</div>
+  <div class="chips" style="margin-top:10px">${SUBJ.GAMES.map(g=>`<button class="chip${G.mode===g.id?' on':''}" data-gm="${g.id}">${g.label}</button>`).join('')}</div>
+  <div class="chips" style="margin-top:8px"><button class="chip${!G.inf?' on':''}" data-ginf="0">한 바퀴</button><button class="chip${G.inf?' on':''}" data-ginf="1">무한 (그만할 때까지)</button></div></div>`;
+ if(!G.run&&G.intro)return head+`<div class="card pop"><h3>이렇게 풀어요</h3>${gd.intro}<button class="btn" data-gstart="1" style="width:100%;margin-top:14px">알겠어요, 시작</button></div>`;
+ if(!G.run)return head+`<div class="card" style="text-align:center"><div class="mut" style="margin-bottom:12px">${gd.desc}</div><button class="btn" data-gintro="1" style="width:100%">시작</button></div>`;
+ if(!G.cur)return head+`<div class="card pop" style="text-align:center"><div class="big">${G.ok+G.bad}개 완료!</div><div style="font-weight:700;margin:6px 0 14px">맞힘 ${G.ok}번 · 틀림 ${G.bad}번</div><button class="btn" data-gstart="1" style="width:100%">다시 하기</button></div>`;
+ const c=G.cur,done=G.ans!==null,left=G.queue.length+(done?0:1);
+ return head+`<div class="card pop"><div class="stat">${G.inf?`<span>푼 문제 <b>${G.ok+G.bad}</b></span>`:`<span>남은 <b>${left}</b></span>`}<span>맞힘 <b>${G.ok}</b></span><span>틀림 <b>${G.bad}</b></span><button class="chip" style="margin-left:auto" data-gquit="1">그만하기</button></div>
+  ${G.inf?'<div style="height:12px"></div>':`<div class="bar"><i style="width:${((G.total-left)/G.total*100).toFixed(1)}%"></i></div>`}
+  ${c.fig?`<div class="fig">${c.fig}</div>`:''}
+  <div style="text-align:center;font-size:${c.big?'clamp(34px,9vw,52px)':'20px'};font-weight:900;margin:14px 0;line-height:1.4;white-space:pre-line">${fmt(c.p)}</div>
+  <div class="opts">${gd.opts.map(([v,l],i)=>{let cl='';if(done){if(v===c.a)cl=' ok';else if(v===G.ans)cl=' bad'}return `<button class="opt${cl}" data-go="${v}"${done?' disabled':''}><span class="n">${i+1}</span><span>${l}</span></button>`}).join('')}</div>
+  ${done?`<div class="exp ${G.ans===c.a?'ok':'bad'}"><b>${G.ans===c.a?'정답!':'아쉬워요 · 정답: '+esc((gd.opts.find(o=>o[0]===c.a)||['',''])[1])}</b><div>${esc(c.why||'')}</div></div><button class="btn" data-gnext="1" style="width:100%;margin-top:12px">다음</button>`:''}</div>`;
+}
+
+/* 문제은행 */
+const LVN={'1':'기본','2':'중','3':'상 (고난도)'};
+const visTypes=()=>SUBJ.TYPES.filter(t=>st.bank.topics.has(t[2]));
+const actTypes=()=>visTypes().filter(t=>st.bank.types.has(t[0])&&(!t[3]||st.bank.lv.has(String(t[3])))).map(t=>t[0]);
+function genQ(types){const t=pick(types);const q=SUBJ.GEN[t]();q.type=q.type||t;const td=SUBJ.TYPES.find(x=>x[0]===t);if(td&&td[3])q.lv=q.lv||td[3];return q}
+function bankStart(list){const B=st.bank;B.list=list;B.i=0;B.score=0;B.done=0;B.wrong=[];B.ans=null;B.sel=new Set();B.inp='';B.view='play';render();window.scrollTo(0,0)}
+function curQ(){const B=st.bank;if(B.n===0&&!B.fromNote&&B.i>=B.list.length)B.list.push(genQ(actTypes()));return B.list[B.i]}
+function expHTML(q){
+ if(!q.ex)return `<div style="white-space:pre-line;margin-top:4px">${esc(q.e||'')}</div>`;
+ const tagOf=x=>x.tag||(x.ok?'⭕':'❌');
+ const showEx=q.ex.filter(x=>x.why||x.fix);
+ return `${q.head?`<div style="margin-top:6px;font-weight:700">${fmt(q.head)}</div>`:''}
+ ${q.exfig?`<div class="fig">${q.exfig}</div>`:''}
+ ${q.steps?`<ol class="steps" style="margin-top:8px">${q.steps.map(s=>`<li>${fmt(s)}</li>`).join('')}</ol>`:''}
+ ${showEx.length?`<div class="exl">${showEx.map(x=>`<div class="exi ${x.ok?'g':'r'}"><div><span class="tag">${esc(tagOf(x))}</span>${x.lab?esc(x.lab)+' ':''}<b>${fmt(x.s)}</b></div>${x.why?`<div>→ ${fmt(x.why)}</div>`:''}${x.fix?`<div class="fix">✏️ ${fmt(x.fix)}</div>`:''}</div>`).join('')}</div>`:''}
+ ${q.rules&&q.rules.length?`<div class="rule"><b>핵심</b>${q.rules.map(r=>`<div>• ${r}</div>`).join('')}</div>`:''}`;
+}
+const normNum=s=>String(s).toLowerCase().replace(/\s/g,'').replace(/파이|pi/g,'π').replace(/cm²|cm³|cm|㎠|㎤|°|도|개|번|명|시간|분|ml|기압|n\/m²/g,'').replace(/^\+/,'');
+function rBank(){
+ const B=st.bank;
+ if(B.view==='setup'){
+  const hasLv=SUBJ.TYPES.some(t=>t[3]);
+  return `<div class="card"><h2>문제은행</h2><div class="mut">${SUBJ.bankSub||'문제가 계속 새로 만들어져요. 많이 풀수록 늘어요.'}</div>
+  <div class="stat" style="margin-top:8px"><span>지금까지 푼 문제 <b>${solved}</b></span><span>오답 노트 <b>${wrongNote.length}</b></span></div></div>
+  <div class="card"><h3>범위</h3><div class="chips">${SUBJ.topics.map(([id,l])=>`<button class="chip${B.topics.has(id)?' on':''}" data-bto="${id}">${l}</button>`).join('')}</div>
+  ${hasLv?`<h3 style="margin-top:16px">난이도</h3><div class="chips">${['1','2','3'].map(l=>`<button class="chip${B.lv.has(l)?' on':''}" data-blv="${l}">${LVN[l]}</button>`).join('')}</div>`:''}
+  <h3 style="margin-top:16px">유형</h3><div class="chips"><button class="chip" data-ball="1">전체 켜기 / 끄기</button></div>
+  ${SUBJ.topics.filter(([id])=>B.topics.has(id)).map(([id,l])=>`<div class="mut" style="margin:10px 0 6px">${l}</div><div class="chips">${SUBJ.TYPES.filter(t=>t[2]===id&&(!t[3]||B.lv.has(String(t[3])))).map(t=>`<button class="chip${B.types.has(t[0])?' on':''}" data-bt="${t[0]}">${t[1]}${t[3]?` <span class="mut">${LVN[t[3]].slice(0,2)}</span>`:''}</button>`).join('')}</div>`).join('')}
+  <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[50,'50문제'],[0,'무한 (그만할 때까지)']].map(([n,l])=>`<button class="chip${B.n===n?' on':''}" data-bn="${n}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="btn" data-bstart="1"${actTypes().length?'':' disabled'}>시작하기 (${actTypes().length}개 유형)</button><button class="btn ghost" data-bwrong="1"${wrongNote.length?'':' disabled'}>오답 노트 풀기 (${wrongNote.length})</button></div>
+  ${wrongNote.length?'<button class="chip" style="margin-top:10px" data-bclear="1">오답 노트 비우기</button>':''}</div>`;
+ }
+ if(B.view==='play'){
+  const q=curQ();const done=B.ans!==null;const tot=B.n===0&&!B.fromNote?'∞':B.list.length;
+  const isA=o=>q.multi?q.a.includes(o):o===q.a;
+  let body;
+  if(q.input){body=done?`<div class="opt ${B.right?'ok':'bad'}" style="margin-top:14px;cursor:default">내 답: ${esc(B.ans)}</div>`:`<form id="bform" class="row" style="margin-top:14px"><input class="inp" id="binp" autocomplete="off" inputmode="${q.inputMode||'decimal'}" placeholder="${esc(q.ph||'답 입력')}" style="flex:2 1 160px"><button class="btn" type="submit" style="flex:1 1 90px">확인</button></form>${q.unitHint?`<div class="mut" style="margin-top:6px">${esc(q.unitHint)}</div>`:''}<button class="chip" data-bskip="1" style="margin-top:8px">모르겠어요</button>`}
+  else body=`<div class="opts">${q.o.map((o,i)=>{let cl='';if(done){if(isA(o))cl=' ok';else if(q.multi?B.ans.includes(o):o===B.ans)cl=' bad'}else if(q.multi&&B.sel.has(i))cl=' sel';
+    return `<button class="opt${cl}" data-bo="${i}"${done?' disabled':''}><span class="n">${q.multi&&!done&&B.sel.has(i)?'✓':i+1}</span>${q.oh?`<span>${q.oh[i]}</span>`:`<span>${fmt(o)}</span>`}</button>`}).join('')}</div>
+   ${q.multi&&!done?`<button class="btn" data-bsub="1" style="width:100%;margin-top:12px"${B.sel.size?'':' disabled'}>제출 (${B.sel.size}개 고름)</button>`:''}`;
+  return `<div class="card pop"><div class="stat"><span>${B.i+1} / ${tot}</span><span>맞힘 <b>${B.score}</b></span><span>${esc((SUBJ.TYPES.find(t=>t[0]===q.type)||['',''])[1])}${q.lv?` · ${LVN[q.lv]}`:''}</span><button class="chip" style="margin-left:auto" data-bquit="1">그만하기</button></div>
+   ${tot!=='∞'?`<div class="bar"><i style="width:${(B.i/B.list.length*100).toFixed(1)}%"></i></div>`:'<div style="height:12px"></div>'}
+   <div class="q">${fmt(q.q)}${q.multi?' <span class="tag">모두 고르기</span>':''}</div>
+   ${q.fig?`<div class="fig">${q.fig}</div>`:''}
+   ${q.ctx?`<div class="card" style="margin:12px 0 0;border:1px solid var(--line);white-space:pre-line;font-size:17px;line-height:1.7">${fmt(q.ctx)}</div>`:''}
+   ${body}
+   ${done?`<div class="exp ${B.right?'ok':'bad'}"><b>${B.right?'정답이에요!':'아쉬워요'}</b>${!B.right?`<div>정답: ${q.multi?q.a.map(fmt).join(' / '):fmt(q.input?q.ashow||q.a:q.a)}</div>`:''}${expHTML(q)}</div>
+   <button class="btn" style="width:100%;margin-top:12px" data-bnext="1">${B.n===0&&!B.fromNote||B.i+1<B.list.length?'다음 문제':'결과 보기'}</button>`:''}</div>`;
+ }
+ const tot=B.done,p=tot?Math.round(B.score/tot*100):0;
+ return `<div class="card pop" style="text-align:center"><div class="mut">결과</div><div class="big">${B.score} / ${tot}</div><div style="font-size:18px;font-weight:700;margin-top:6px">${p>=90?'완벽해요!':p>=70?'좋아요! 틀린 것만 다시 보면 끝.':'괜찮아요. 많이 풀수록 늘어요.'}</div></div>
+ <div class="row">${B.wrong.length?'<button class="btn" data-bretry="1">틀린 문제만 다시 풀기</button>':''}<button class="btn ghost" data-bnew="1">새로 풀기</button></div>`;
+}
+function bankAnswer(v){
+ const B=st.bank;const q=curQ();if(B.ans!==null)return;let ok;
+ if(q.input){B.ans=v;const acc=(q.accept||[q.a]).map(normNum);ok=acc.includes(normNum(v))}
+ else if(q.multi){B.ans=[...B.sel].map(i=>q.o[i]);ok=B.ans.length===q.a.length&&B.ans.every(x=>q.a.includes(x))}
+ else{B.ans=v;ok=v===q.a}
+ B.right=ok;B.done++;solved++;store.set(SUBJ.key+'_solved',solved);
+ const key=JSON.stringify([q.q,q.ctx||'',q.a,q.fig?q.fig.length:0]);
+ const kOf=w=>JSON.stringify([w.q,w.ctx||'',w.a,w.fig?w.fig.length:0]);
+ if(ok){B.score++;if(B.fromNote){wrongNote=wrongNote.filter(w=>kOf(w)!==key);store.set(SUBJ.key+'_wrong',wrongNote)}}
+ else{B.wrong.push(q);if(!wrongNote.some(w=>kOf(w)===key)){wrongNote.push(q);if(wrongNote.length>150)wrongNote.shift();store.set(SUBJ.key+'_wrong',wrongNote)}}
+ render();
+}
+const reshuf=q=>(q.fixed||q.keep||q.input||q.oh)?q:{...q,o:shuf(q.o)};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab){go(d.tab);return}
+ if(d.nt){st.topic=d.nt;st.open=-1;render();return}
+ if(d.acc!==undefined){st.open=st.open===+d.acc?-1:+d.acc;render();return}
+ if(SUBJ.onClick&&SUBJ.onClick(d,b))return;
+ const G=st.game;
+ if(d.gm){G.mode=d.gm;G.run=false;G.intro=false;render();return}
+ if(d.ginf!==undefined){G.inf=d.ginf==='1';render();return}
+ if(d.gintro){G.intro=true;render();return}
+ if(d.gstart){gStart();render();return}
+ if(d.go!==undefined){if(G.ans!==null)return;G.ans=d.go;if(G.ans===G.cur.a)G.ok++;else{G.bad++;G.queue.splice(Math.min(3,G.queue.length),0,G.cur)}render();return}
+ if(d.gnext){gNext();render();return}
+ if(d.gquit){if(G.ok+G.bad>0){G.cur=null;G.queue=[]}else G.run=false;render();return}
+ const B=st.bank;
+ if(d.bto){if(B.topics.has(d.bto)){if(B.topics.size>1)B.topics.delete(d.bto)}else B.topics.add(d.bto);render();return}
+ if(d.blv){if(B.lv.has(d.blv)){if(B.lv.size>1)B.lv.delete(d.blv)}else B.lv.add(d.blv);render();return}
+ if(d.ball){const v=visTypes().map(t=>t[0]);if(v.every(id=>B.types.has(id)))v.forEach(id=>B.types.delete(id));else v.forEach(id=>B.types.add(id));render();return}
+ if(d.bt){B.types.has(d.bt)?B.types.delete(d.bt):B.types.add(d.bt);render();return}
+ if(d.bn!==undefined){B.n=+d.bn;render();return}
+ if(d.bstart){B.fromNote=false;const ts=actTypes();if(!ts.length)return;bankStart(B.n===0?[genQ(ts)]:Array.from({length:B.n},()=>genQ(ts)));return}
+ if(d.bwrong){B.fromNote=true;bankStart(shuf(wrongNote).map(reshuf));return}
+ if(d.bclear){wrongNote=[];store.set(SUBJ.key+'_wrong',[]);render();return}
+ if(d.bo!==undefined){const q=curQ();if(B.ans!==null)return;const i=+d.bo;if(q.multi){B.sel.has(i)?B.sel.delete(i):B.sel.add(i);render()}else bankAnswer(q.o[i]);return}
+ if(d.bsub){bankAnswer();return}
+ if(d.bskip){bankAnswer('');return}
+ if(d.bnext){B.ans=null;B.sel=new Set();B.i++;if(!(B.n===0&&!B.fromNote)&&B.i>=B.list.length)B.view='end';render();window.scrollTo(0,0);return}
+ if(d.bquit){if(B.ans===null&&B.done===0)B.view='setup';else B.view='end';render();return}
+ if(d.bretry){B.fromNote=false;if(B.n===0)B.n=20;bankStart(shuf(B.wrong.map(reshuf)));return}
+ if(d.bnew){B.view='setup';render();return}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='bform'){e.preventDefault();const v=($('#binp')?.value||'').trim();if(v)bankAnswer(v)}});
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input'))return;
+ if(st.tab==='bank'&&st.bank.view==='play'){const B=st.bank;const q=curQ();
+  if(B.ans===null&&!q.input&&/^[1-5]$/.test(e.key))$(`[data-bo="${+e.key-1}"]`)?.click();
+  else if(e.key==='Enter')($('[data-bnext]')||$('[data-bsub]:not([disabled])'))?.click();}
+ if(st.tab==='game'&&st.game.run&&st.game.cur){if(st.game.ans===null&&/^[1-6]$/.test(e.key)){const o=gameDef().opts[+e.key-1];if(o)$(`[data-go="${o[0]}"]`)?.click()}else if(e.key==='Enter')$('[data-gnext]')?.click()}
+ if(SUBJ.onKey)SUBJ.onKey(e);
+});
+const h0=location.hash.slice(1);if(SUBJ.tabs.some(t=>t[0]===h0))st.tab=h0;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SUBJ.tabs.some(t=>t[0]===h)&&h!==st.tab){st.tab=h;renderTabs();render()}});
+renderTabs();render();
+window.__S={SUBJ,genQ,st};
+
+}
+</script>
+</body>
+</html>

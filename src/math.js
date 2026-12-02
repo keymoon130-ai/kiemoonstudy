@@ -1,0 +1,360 @@
+/* ===== 수학: 평면도형 · 입체도형 · 단면 · 전개도와 꼬인 위치 ===== */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const KL='ㄱㄴㄷㄹㅁㅂㅅㅇ'.split('');
+const CIR='①②③④⑤⑥'.split('');
+const NUMK=['','','','삼','사','오','육','칠','팔','구','십','십일','십이'];
+const nk=n=>NUMK[n]||String(n);
+/* π 식 문자열: a·π + b */
+function piStr(a,b){a=+a;b=+b;const A=a===1?'π':a===-1?'-π':`${a}π`;if(a===0)return String(b);if(!b)return A;if(a<0)return `${b}-${a===-1?'':-a}π`;return b>0?`${A}+${b}`:`${A}-${-b}`}
+function piAlt(a,b){const T=a===1?'π':a===-1?'-π':`${a}π`,T1=`${a}π`;const o=new Set([piStr(a,b)]);for(const tt of [T,T1]){if(!b)o.add(tt);else{o.add(tt+(b>0?'+':'')+b);o.add(b+(a>0?'+':'')+tt)}}return [...o]}
+function sqrtStr(n){if(n===0)return '0';let o=1,r=n;for(let k=2;k*k<=r;k++)while(r%(k*k)===0){r/=k*k;o*=k}return r===1?String(o):(o===1?`√${r}`:`${o}√${r}`)}
+/* ---------- 3D ---------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.sqrt(dot(a,a));
+const EPS=1e-7,isZ=v=>len(v)<1e-6;
+/* 직선 관계: 'same','par','meet','skew' */
+function lineRel(p1,q1,p2,q2){const d1=sub(q1,p1),d2=sub(q2,p2);const c=cross(d1,d2);
+ if(isZ(c)){return isZ(cross(d1,sub(p2,p1)))?'same':'par'}
+ return Math.abs(dot(sub(p2,p1),c))<1e-6?'meet':'skew'}
+/* 입체 만들기: P {이름:[x,y,z]}, F [[이름...]] */
+function mkSolid(name,P,F){const E=[];const key=(a,b)=>[a,b].sort().join('');const seen={};
+ F.forEach((f,fi)=>f.forEach((a,i)=>{const b=f[(i+1)%f.length],k=key(a,b);if(!seen[k]){seen[k]={a,b,faces:[]};E.push(seen[k])}seen[k].faces.push(fi)}));
+ const cen=mul(Object.values(P).reduce(add,[0,0,0]),1/Object.keys(P).length);
+ const N=F.map(f=>{let n=cross(sub(P[f[1]],P[f[0]]),sub(P[f[2]],P[f[0]]));if(dot(n,sub(P[f[0]],cen))<0)n=mul(n,-1);return n});
+ return {name,P,F,E,N}}
+const PRJ={k:0.5,c:Math.cos(Math.PI/5),s:Math.sin(Math.PI/5)};
+const proj=p=>[p[0]+PRJ.k*p[1]*PRJ.c,-(p[2]+PRJ.k*p[1]*PRJ.s)];
+const VIEW=[-PRJ.k*PRJ.c,1,-PRJ.k*PRJ.s]; /* 보는 방향(앞→뒤) */
+function drawSolid(S,o){o=o||{};const pts=Object.fromEntries(Object.entries(S.P).map(([k,p])=>[k,proj(p)]));
+ const xs=Object.values(pts).map(p=>p[0]),ys=Object.values(pts).map(p=>p[1]);
+ const mx=Math.min(...xs),Mx=Math.max(...xs),my=Math.min(...ys),My=Math.max(...ys);const sc=(o.w||240)/Math.max(Mx-mx,My-my);const pad=30;
+ const T=p=>[(p[0]-mx)*sc+pad,(p[1]-my)*sc+pad];const W=(Mx-mx)*sc+pad*2,H=(My-my)*sc+pad*2;
+ const vis=S.N.map(n=>dot(n,VIEW)<-1e-9);
+ let s=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="100%" style="max-width:${Math.round(W*1.15)}px" role="img" aria-label="${S.name} 그림">`;
+ if(o.poly){const pp=o.poly.map(p=>T(proj(p)));s+=`<path d="M${pp.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="var(--pri)" fill-opacity=".25" stroke="var(--pri)" stroke-width="2"/>`}
+ for(const e of S.E){const h=!e.faces.some(fi=>vis[fi]);const[a,b]=[T(pts[e.a]),T(pts[e.b])];const hl=o.hi&&o.hi.includes(e.a+e.b)||o.hi&&o.hi.includes(e.b+e.a);
+  s+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${hl?'var(--bad)':'var(--ink)'}" stroke-width="${hl?3.2:1.8}" ${h?'stroke-dasharray="5 4" opacity=".7"':''}/>`}
+ const c2=T(proj(mul(Object.values(S.P).reduce(add,[0,0,0]),1/Object.keys(S.P).length)));
+ if(!o.nolabel)for(const[k,p0]of Object.entries(pts)){const p=T(p0);let d=[p[0]-c2[0],p[1]-c2[1]];const L=Math.hypot(...d)||1;d=[d[0]/L,d[1]/L];
+  s+=`<text x="${(p[0]+d[0]*15).toFixed(1)}" y="${(p[1]+d[1]*15+5).toFixed(1)}" font-size="15" font-weight="700" text-anchor="middle" fill="var(--ink)">${k}</text>`}
+ for(const m of o.marks||[]){const p=T(proj(m.p));s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="var(--bad)"/><text x="${(p[0]+9).toFixed(1)}" y="${(p[1]-7).toFixed(1)}" font-size="15" font-weight="900" fill="var(--bad)">${m.l}</text>`}
+ return s+'</svg>'}
+/* 기본 입체들 */
+function prism(n,lab){const L=lab||'ABCDEFGHIJKL'.slice(0,2*n).split('');const P={};const rr=1.3;
+ for(let i=0;i<n;i++){const t=(n===4?Math.PI/4:-Math.PI/2+Math.PI/n)+2*Math.PI*i/n;const x=rr*Math.cos(t),y=rr*Math.sin(t);P[L[i]]=[x,y,2.2];P[L[n+i]]=[x,y,0]}
+ const top=L.slice(0,n),bot=L.slice(n);const F=[top.slice().reverse(),bot];for(let i=0;i<n;i++)F.push([top[i],top[(i+1)%n],bot[(i+1)%n],bot[i]]);
+ return mkSolid(n===4?'직육면체':nk(n)+'각기둥',P,F)}
+function cuboid(){const P={A:[0,0,2],B:[3,0,2],C:[3,2,2],D:[0,2,2],E:[0,0,0],F:[3,0,0],G:[3,2,0],H:[0,2,0]};
+ return mkSolid('직육면체',P,[['A','B','C','D'],['E','F','G','H'],['A','B','F','E'],['B','C','G','F'],['C','D','H','G'],['D','A','E','H']])}
+function cube(){const P={A:[0,0,2],B:[2,0,2],C:[2,2,2],D:[0,2,2],E:[0,0,0],F:[2,0,0],G:[2,2,0],H:[0,2,0]};
+ return mkSolid('정육면체',P,[['A','B','C','D'],['E','F','G','H'],['A','B','F','E'],['B','C','G','F'],['C','D','H','G'],['D','A','E','H']])}
+function triPrism(){const P={A:[0,0,2.2],B:[2.6,0,2.2],C:[0.9,1.8,2.2],D:[0,0,0],E:[2.6,0,0],F:[0.9,1.8,0]};
+ return mkSolid('삼각기둥',P,[['A','B','C'],['D','E','F'],['A','B','E','D'],['B','C','F','E'],['C','A','D','F']])}
+function pyramid(n){const L='ABCDEF'.slice(0,n).split('');const P={O:[0,0,2.4]};const rr=1.4;
+ for(let i=0;i<n;i++){const t=(n===4?Math.PI/4+Math.PI:-Math.PI/2+Math.PI/n)+2*Math.PI*i/n;P[L[i]]=[rr*Math.cos(t),rr*Math.sin(t),0]}
+ const F=[L];for(let i=0;i<n;i++)F.push(['O',L[i],L[(i+1)%n]]);return mkSolid(nk(n)+'각뿔',P,F)}
+function frustum(n){const L='ABCDEFGHIJKL'.slice(0,2*n).split('');const P={};
+ for(let i=0;i<n;i++){const t=(n===4?Math.PI/4:-Math.PI/2+Math.PI/n)+2*Math.PI*i/n;P[L[i]]=[0.7*Math.cos(t),0.7*Math.sin(t),1.6];P[L[n+i]]=[1.5*Math.cos(t),1.5*Math.sin(t),0]}
+ const top=L.slice(0,n),bot=L.slice(n);const F=[top.slice().reverse(),bot];for(let i=0;i<n;i++)F.push([top[i],top[(i+1)%n],bot[(i+1)%n],bot[i]]);
+ return mkSolid(nk(n)+'각뿔대',P,F)}
+const SOLIDS=[{f:cuboid,lv:2},{f:triPrism,lv:2},{f:()=>prism(5),lv:3},{f:()=>prism(6),lv:3},{f:()=>pyramid(4),lv:2},{f:()=>pyramid(3),lv:2},{f:()=>frustum(4),lv:3},{f:()=>frustum(3),lv:3}];
+function relsOf(S,e){const r={same:[],par:[],meet:[],skew:[]};for(const g of S.E){if(g===e)continue;r[lineRel(S.P[e.a],S.P[e.b],S.P[g.a],S.P[g.b])].push(g)}return r}
+const en=e=>`모서리 ${e.a}${e.b}`;
+
+/* ---------- 정육면체 단면 ---------- */
+const CU=cube();
+const CPTS=(()=>{const L=[];for(const[k,p]of Object.entries(CU.P))L.push({n:`꼭짓점 ${k}`,s:k,p});for(const e of CU.E)L.push({n:`모서리 ${e.a}${e.b}의 중점`,s:'mid',e:e.a+e.b,p:mul(add(CU.P[e.a],CU.P[e.b]),0.5)});return L})();
+function cubeSection(p1,p2,p3){const n=cross(sub(p2,p1),sub(p3,p1));if(isZ(n))return null;const d=dot(n,p1);
+ /* 면과 같은 평면이면 제외 */
+ const nz=n.filter(v=>Math.abs(v)>1e-9).length;if(nz===1){const ax=n.findIndex(v=>Math.abs(v)>1e-9);const off=d/n[ax];if(Math.abs(off)<1e-9||Math.abs(off-2)<1e-9)return null}
+ const pts=[];const addP=p=>{if(!pts.some(q=>len(sub(p,q))<1e-6))pts.push(p)};
+ for(const e of CU.E){const A=CU.P[e.a],B=CU.P[e.b];const sa=dot(n,A)-d,sb=dot(n,B)-d;if(Math.abs(sa)<1e-9)addP(A);if(Math.abs(sb)<1e-9)addP(B);if(sa*sb<-1e-12){const t=sa/(sa-sb);addP(add(A,mul(sub(B,A),t)))}}
+ if(pts.length<3)return null;const c=mul(pts.reduce(add,[0,0,0]),1/pts.length);const u=sub(pts[0],c),un=mul(u,1/len(u)),vn=cross(mul(n,1/len(n)),un);
+ pts.sort((a,b)=>Math.atan2(dot(sub(a,c),vn),dot(sub(a,c),un))-Math.atan2(dot(sub(b,c),vn),dot(sub(b,c),un)));
+ return pts}
+function classify(P){const n=P.length;const sides=P.map((p,i)=>sub(P[(i+1)%n],p));const L2=sides.map(v=>Math.round(dot(v,v)*1e6)/1e6);
+ const par=(a,b)=>isZ(cross(a,b));const eqL=(a,b)=>Math.abs(a-b)<1e-6;const right=(a,b)=>Math.abs(dot(a,b))<1e-6;
+ const T={};
+ if(n===3){const allEq=eqL(L2[0],L2[1])&&eqL(L2[1],L2[2]);const iso=eqL(L2[0],L2[1])||eqL(L2[1],L2[2])||eqL(L2[0],L2[2]);
+  const ang=[0,1,2].map(i=>dot(mul(sides[(i+2)%3],-1),sides[i]));const rightT=ang.some(a=>Math.abs(a)<1e-6),obt=ang.some(a=>a< -1e-6);
+  T['정삼각형']=allEq;T['이등변삼각형']=iso;T['직각삼각형']=rightT;T['둔각삼각형']=obt;T['예각삼각형']=!rightT&&!obt;
+  T.best=allEq?'정삼각형':iso?'이등변삼각형':'예각삼각형'}
+ if(n===4){const p1=par(sides[0],sides[2]),p2=par(sides[1],sides[3]);const trap=p1||p2,pg=p1&&p2;const rh=pg&&eqL(L2[0],L2[1]);const rc=pg&&right(sides[0],sides[1]);
+  T['사다리꼴']=trap;T['평행사변형']=pg;T['마름모']=rh;T['직사각형']=rc;T['정사각형']=rh&&rc;T['평행한 변이 없는 사각형']=!trap;
+  T.best=rh&&rc?'정사각형':rc?'직사각형':rh?'마름모':pg?'평행사변형':'사다리꼴'}
+ if(n===5){T['오각형']=true;T['정오각형']=false;T.best='오각형'}
+ if(n===6){const reg=L2.every(x=>eqL(x,L2[0]))&&sides.every((v,i)=>Math.abs(dot(v,sides[(i+1)%6])-dot(sides[0],sides[1]))<1e-6);T['육각형']=true;T['정육각형']=reg;T.best=reg?'정육각형':'육각형'}
+ T.L2=L2;T.n=n;return T}
+const SHAPES=['정삼각형','이등변삼각형','직각삼각형','둔각삼각형','정사각형','직사각형','마름모','평행사변형','사다리꼴','오각형','정오각형','정육각형','육각형'];
+function ptName(p){const k=Object.entries(CU.P).find(([,q])=>len(sub(p,q))<1e-6);if(k)return `꼭짓점 ${k[0]}`;const m=CPTS.find(c=>c.s==='mid'&&len(sub(c.p,p))<1e-6);if(m)return m.n;
+ const e=CU.E.find(e=>{const A=CU.P[e.a],B=CU.P[e.b];return isZ(cross(sub(B,A),sub(p,A)))&&dot(sub(p,A),sub(p,B))<0});return e?`모서리 ${e.a}${e.b} 위의 점`:'점'}
+
+/* ---------- 정육면체 전개도 접기 ---------- */
+const NETS=[["X...","XXXX","X..."],["X...","XXXX",".X.."],["X...","XXXX","..X."],["X...","XXXX","...X"],[".X..","XXXX",".X.."],[".X..","XXXX","..X."],
+ ["XX..",".XXX",".X.."],["XX..",".XXX","..X."],["XX..",".XXX","...X"],["XX..",".XX.","..XX"],["XXX..","..XXX"]];
+function foldNet(rows){const cells=[];rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='X')cells.push([x,y])}));
+ const key=(x,y)=>x+','+y;const has=new Set(cells.map(c=>key(...c)));const fr={};const r0=cells[0];
+ fr[key(...r0)]={O:[0,0,0],U:[1,0,0],V:[0,1,0],N:[0,0,1]};const q=[r0];
+ while(q.length){const[x,y]=q.shift();const f=fr[key(x,y)];
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=key(x+dx,y+dy);if(!has.has(k)||fr[k])continue;let g;
+   if(dx===1)g={O:add(f.O,f.U),U:f.N,V:f.V,N:mul(f.U,-1)};
+   if(dx===-1)g={O:add(f.O,f.N),U:mul(f.N,-1),V:f.V,N:f.U};
+   if(dy===1)g={O:add(f.O,f.V),U:f.U,V:f.N,N:mul(f.V,-1)};
+   if(dy===-1)g={O:add(f.O,f.N),U:f.U,V:mul(f.N,-1),N:f.V};
+   fr[k]=g;q.push([x+dx,y+dy])}}
+ const P3={};const r=v=>v.map(a=>Math.round(a));
+ for(const[x,y]of cells){const f=fr[key(x,y)];for(const[u,v]of[[0,0],[1,0],[0,1],[1,1]]){const p=r(add(add(f.O,mul(f.U,u)),mul(f.V,v)));const gk=key(x+u,y+v);if(P3[gk]&&P3[gk].join()!==p.join())throw new Error('fold mismatch');P3[gk]=p}}
+ const faces=cells.map(([x,y])=>{const f=fr[key(x,y)];return {x,y,N:r(f.N),cen:add(add(f.O,mul(f.U,.5)),mul(f.V,.5))}});
+ /* 격자 점 이름 */
+ const gpts=Object.keys(P3).map(k=>k.split(',').map(Number)).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);const names={};gpts.forEach((g,i)=>names[key(...g)]='ABCDEFGHIJKLMN'[i]);
+ /* 선분(단위) */
+ const segs=[];const cnt={};for(const[x,y]of cells)for(const[a,b]of[[[x,y],[x+1,y]],[[x,y+1],[x+1,y+1]],[[x,y],[x,y+1]],[[x+1,y],[x+1,y+1]]]){const k=key(...a)+'|'+key(...b);cnt[k]=(cnt[k]||0)+1;if(cnt[k]===1)segs.push({a:key(...a),b:key(...b)})}
+ segs.forEach(s=>{s.bd=cnt[s.a+'|'+s.b]===1;s.p=P3[s.a];s.q=P3[s.b];s.na=names[s.a];s.nb=names[s.b];s.e3=[P3[s.a].join(),P3[s.b].join()].sort().join('|')});
+ return {rows,cells,P3,names,segs,faces}}
+const FOLDED=NETS.map(foldNet);
+function drawNet(F,o){o=o||{};const C=44,pad=22;const W=Math.max(...F.rows.map(r=>r.length))*C+pad*2,H=F.rows.length*C+pad*2;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W+40}px" role="img" aria-label="정육면체 전개도">`;
+ F.faces.forEach((f,i)=>{s+=`<rect x="${pad+f.x*C}" y="${pad+f.y*C}" width="${C}" height="${C}" fill="${o.faceHi&&o.faceHi.includes(i)?'var(--priS)':'var(--card)'}" stroke="var(--ink)" stroke-width="1.5"/>`;if(o.faceNum)s+=`<text x="${pad+f.x*C+C/2}" y="${pad+f.y*C+C/2+7}" font-size="19" font-weight="700" text-anchor="middle" fill="var(--priT)">${CIR[i]}</text>`});
+ for(const sg of o.segHi||[]){const[a,b]=[sg.a,sg.b].map(k=>k.split(',').map(Number));s+=`<line x1="${pad+a[0]*C}" y1="${pad+a[1]*C}" x2="${pad+b[0]*C}" y2="${pad+b[1]*C}" stroke="${sg.c||'var(--bad)'}" stroke-width="4"/>`}
+ if(!o.nolabel)for(const[k,nm]of Object.entries(F.names)){const[x,y]=k.split(',').map(Number);const hl=o.ptHi&&o.ptHi.includes(nm);
+  /* 바깥쪽으로 살짝 */let dx=0,dy=0;const cellAt=(cx,cy)=>F.cells.some(c=>c[0]===cx&&c[1]===cy);const around=[[x-1,y-1],[x,y-1],[x-1,y],[x,y]].map(c=>cellAt(...c));
+  if(!around[0]&&!around[2])dx-=1;if(!around[1]&&!around[3])dx+=1;if(!around[0]&&!around[1])dy-=1;if(!around[2]&&!around[3])dy+=1;if(!dx&&!dy){const q=[[-1,-1],[1,-1],[-1,1],[1,1]][around.findIndex(v=>!v)];dx=q[0];dy=q[1]}
+  s+=`<text x="${pad+x*C+dx*10}" y="${pad+y*C+dy*10+5}" font-size="13" font-weight="${hl?900:700}" text-anchor="middle" fill="${hl?'var(--bad)':'var(--mut)'}">${nm}</text>`}
+ return s+'</svg>'}
+
+/* ---------- 평면 그림 ---------- */
+function shadeFig(kind,a){const S=170,pad=20,W=S+pad*2;let s=`<svg viewBox="0 0 ${W} ${kind==='semi'?S/2+pad*2+10:W}" width="100%" style="max-width:230px" role="img" aria-label="색칠한 도형">`;const x0=pad,y0=pad,x1=pad+S,y1=pad+S;const sh='fill="var(--pri)" fill-opacity=".35"';
+ if(kind==='lens')s+=`<rect x="${x0}" y="${y0}" width="${S}" height="${S}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="M${x1} ${y0} A${S} ${S} 0 0 0 ${x0} ${y1} A${S} ${S} 0 0 0 ${x1} ${y0}Z" ${sh} stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(kind==='corner')s+=`<path d="M${x0} ${y0} H${x1} V${y1} H${x0}Z" ${sh} stroke="var(--ink)" stroke-width="1.5"/><path d="M${x0} ${y0} V${y1} H${x1} A${S} ${S} 0 0 0 ${x0} ${y0}Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(kind==='incircle')s+=`<rect x="${x0}" y="${y0}" width="${S}" height="${S}" ${sh} stroke="var(--ink)" stroke-width="1.5"/><circle cx="${x0+S/2}" cy="${y0+S/2}" r="${S/2}" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(kind==='semi'){const yb=pad+S/2+4;s+=`<path d="M${x0} ${yb} A${S/2} ${S/2} 0 0 1 ${x1} ${yb}Z" ${sh} stroke="var(--ink)" stroke-width="1.5"/><path d="M${x0} ${yb} A${S/4} ${S/4} 0 0 1 ${x0+S/2} ${yb} A${S/4} ${S/4} 0 0 1 ${x1} ${yb}Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`}
+ if(kind==='band'){const cx=x0+10,cy=y1-10,R1=70,R2=S-10;const t=a*Math.PI/180;const P=(r,t)=>`${(cx+r*Math.cos(t)).toFixed(1)} ${(cy-r*Math.sin(t)).toFixed(1)}`;
+  s+=`<path d="M${P(R1,0)} L${P(R2,0)} A${R2} ${R2} 0 0 0 ${P(R2,t)} L${P(R1,t)} A${R1} ${R1} 0 0 1 ${P(R1,0)}Z" ${sh} stroke="var(--ink)" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="3" fill="var(--ink)"/><text x="${cx+22}" y="${cy-8}" font-size="13" fill="var(--ink)">${a}°</text>`}
+ return s+'</svg>'}
+
+/* ---------- 개념 ---------- */
+const tbl=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const REG=[['정사면체','정삼각형',3,4,6,4],['정육면체','정사각형',3,6,12,8],['정팔면체','정삼각형',4,8,12,6],['정십이면체','정오각형',3,12,30,20],['정이십면체','정삼각형',5,20,30,12]];
+const CUTS={
+ '정육면체':{y:['정삼각형','이등변삼각형','정사각형','직사각형','사다리꼴','평행사변형','마름모','오각형','육각형','정육각형'],n:['직각삼각형','둔각삼각형','정오각형','칠각형','원','평행한 변이 없는 사각형'],
+  why:{'직각삼각형':'삼각형 단면은 항상 예각삼각형이에요 (한 꼭짓점 근처 세 면을 자르므로)','둔각삼각형':'삼각형 단면은 항상 예각삼각형','정오각형':'오각형 단면에는 평행한 변이 생겨서 정오각형이 될 수 없어요','칠각형':'면이 6개라 최대 육각형까지','원':'곡면이 없어요','평행한 변이 없는 사각형':'사각형 단면은 마주 보는 두 면을 꼭 지나서 평행한 변이 생겨요'}},
+ '원기둥':{y:['원','직사각형','정사각형','타원'],n:['삼각형','사다리꼴','오각형','정삼각형'],why:{'삼각형':'꼭짓점이 없어서 삼각형이 안 생겨요','사다리꼴':'회전축 포함 단면은 직사각형','오각형':'불가능','정삼각형':'불가능'}},
+ '원뿔':{y:['원','타원','이등변삼각형'],n:['직사각형','정사각형','사다리꼴','원기둥 모양'],why:{'직사각형':'원뿔 단면에 직사각형은 없어요','정사각형':'불가능','사다리꼴':'사다리꼴은 원뿔대의 단면','원기둥 모양':'단면은 평면도형'}},
+ '원뿔대':{y:['원','타원','사다리꼴'],n:['삼각형','직사각형','정사각형'],why:{'삼각형':'꼭짓점이 없어서 불가능 (원뿔과 달라요)','직사각형':'회전축 포함 단면은 사다리꼴','정사각형':'불가능'}},
+ '구':{y:['원'],n:['타원','반원','정사각형','삼각형'],why:{'타원':'구는 어느 방향으로 잘라도 항상 원','반원':'단면 전체는 원','정사각형':'불가능','삼각형':'불가능'}},
+ '정사면체':{y:['정삼각형','이등변삼각형','정사각형','직사각형','사다리꼴'],n:['오각형','육각형','원'],why:{'오각형':'면이 4개라 최대 사각형','육각형':'면이 4개라 최대 사각형','원':'곡면이 없어요'}}};
+const NOTE=[
+{l:'poly',t:'다각형',sum:['n각형의 대각선 개수 = n(n−3)/2 (한 꼭짓점에서 n−3개)','내각의 합 = 180°×(n−2), 외각의 합 = 항상 360°','정n각형 한 내각 = 180°×(n−2)/n, 한 외각 = 360°/n'],
+ body:`<h3>대각선</h3><p>한 꼭짓점에서 그을 수 있는 대각선 <b>n−3</b>개 → 삼각형 <b>n−2</b>개로 나뉨<br>대각선 총 개수 <b>n(n−3) ÷ 2</b> (한 대각선을 두 번 세었으니 ÷2)</p>
+ ${tbl(['n','3','4','5','6','7','8','9','10','12'],[['대각선',...[3,4,5,6,7,8,9,10,12].map(n=>n*(n-3)/2)],['내각의 합',...[3,4,5,6,7,8,9,10,12].map(n=>180*(n-2)+'°')]])}
+ <h3>내각과 외각</h3><p>• 한 꼭짓점에서 (내각) + (외각) = 180°<br>• 삼각형의 한 외각 = 이웃하지 않는 두 내각의 합<br>• 별 모양(오각별) 꼭짓점 다섯 각의 합 = 180°</p>
+ ${TIPS.top('외각의 합은 n에 상관없이 항상 360°! “한 외각”부터 구하면 계산이 쉬워요')}
+ <h3>고난도 단골</h3><p>• 대각선 개수 → n 거꾸로 구하기: n(n−3)=2×(개수)<br>• 원탁에 n명, 이웃 빼고 모두 악수 = n(n−3)/2, 모두와 악수(리그전) = n(n−1)/2<br>• 한 내각 : 한 외각 = a : b → 한 외각 = 180°×b/(a+b) → n = 360 ÷ 한 외각</p>`},
+{l:'circ',t:'원과 부채꼴',sum:['한 원에서 부채꼴의 호의 길이·넓이는 중심각의 크기에 정비례','현의 길이, 활꼴·삼각형 넓이는 중심각에 정비례하지 않아요','호 l = 2πr × x/360, 넓이 S = πr² × x/360 = ½rl'],
+ body:`<h3>중심각과 비례</h3>${tbl(['','중심각에 정비례?'],[['호의 길이','⭕'],['부채꼴의 넓이','⭕'],['현의 길이','❌ (중심각이 같으면 길이는 같아요)'],['활꼴의 넓이','❌'],['중심과 현으로 만든 삼각형 넓이','❌']])}
+ <h3>공식</h3><p>원: 둘레 2πr, 넓이 πr²<br>부채꼴(반지름 r, 중심각 x°): 호 <b>l = 2πr × x/360</b>, 넓이 <b>S = πr² × x/360</b><br>호의 길이를 알면 <b>S = ½ r l</b> · 부채꼴 둘레 = 2r + l</p>
+ <h3>색칠한 부분 단골</h3><div class="fig">${shadeFig('lens')}${shadeFig('corner')}</div>
+ <p>• 렌즈 모양(한 변 a 정사각형, 사분원 2개): 넓이 = (사분원 − 직각삼각형)×2 = a²(π/2 − 1), 둘레 = πa<br>• 정사각형 − 사분원: a² − πa²/4</p>`},
+{l:'solid',t:'다면체',sum:['각기둥: 면 n+2, 모서리 3n, 꼭짓점 2n (옆면 직사각형)','각뿔: 면 n+1, 모서리 2n, 꼭짓점 n+1 (옆면 삼각형) · 각뿔대: 면 n+2, 모서리 3n, 꼭짓점 2n (옆면 사다리꼴)','정다면체는 5가지뿐: 정사면체·정육면체·정팔면체·정십이면체·정이십면체'],
+ body:`<h3>각기둥·각뿔·각뿔대</h3>${tbl(['n각…','면','모서리','꼭짓점','옆면'],[['기둥','n+2','3n','2n','직사각형'],['뿔','n+1','2n','n+1','삼각형'],['뿔대','n+2','3n','2n','사다리꼴']])}
+ <p>오일러: <b>꼭짓점 − 모서리 + 면 = 2</b> (모든 다면체)<br>각기둥과 각뿔대는 면·모서리·꼭짓점 개수가 같아요 → 옆면 모양으로 구분!</p>
+ <h3>정다면체</h3>${tbl(['이름','면 모양','한 꼭짓점 면','면','모서리','꼭짓점'],REG)}
+ <p>• 5가지뿐인 이유: 한 꼭짓점에 3개 이상의 면이 모이고, 모인 각의 합이 360°보다 작아야 해요<br>• 면의 중심을 이으면: 정육면체 ↔ 정팔면체, 정십이면체 ↔ 정이십면체, 정사면체 → 정사면체<br>• 모서리 = (면 수 × 한 면의 변 수) ÷ 2, 꼭짓점 = (면 수 × 한 면의 변 수) ÷ (한 꼭짓점의 면 수)</p>
+ ${TIPS.top('면 모양이 정삼각형인 것은 3개(4·8·20면체) → 한 꼭짓점에 모이는 면 3·4·5개로 구분')}`},
+{l:'solid',t:'회전체',sum:['직사각형 → 원기둥, 직각삼각형 → 원뿔, 사다리꼴 → 원뿔대, 반원 → 구','회전축에 수직인 평면으로 자르면 단면은 항상 원','회전축을 포함하는 평면으로 자르면 선대칭도형 (원기둥 직사각형, 원뿔 이등변삼각형, 원뿔대 등변사다리꼴, 구 원)'],
+ body:`<h3>회전체</h3>${tbl(['회전시킨 도형','회전체','축 포함 단면','축 수직 단면'],[['직사각형 (한 변이 축)','원기둥','직사각형','원'],['직각삼각형 (직각을 낀 변이 축)','원뿔','이등변삼각형','원'],['사다리꼴 (두 밑변에 수직인 변이 축)','원뿔대','등변사다리꼴','원'],['반원 (지름이 축)','구','원','원']])}
+ <p>• 축 포함 단면은 회전시킨 도형을 축에 대해 <b>대칭으로 붙인</b> 모양 → 넓이 = 원래 도형 넓이 × 2<br>• 도형이 축에서 떨어져 있으면 가운데가 빈 회전체 (단면이 고리 모양)</p>`},
+{l:'sect',t:'단면 (평면으로 자르기)',sum:['정육면체 단면: 삼각형(예각만)·사각형·오각형·육각형 가능','정육면체로 안 되는 것: 직각·둔각삼각형, 정오각형, 칠각형 이상, 평행한 변이 없는 사각형','원뿔: 원·타원·이등변삼각형 / 원기둥: 원·타원·직사각형 / 구: 원만'],
+ body:`<h3>나올 수 있는 단면 vs 없는 단면</h3>${tbl(['입체','나올 수 있어요','나올 수 없어요'],Object.entries(CUTS).map(([k,v])=>[`<b>${k}</b>`,v.y.join(', '),v.n.join(', ')]))}
+ <h3>정육면체 단면의 원리</h3><p>• 자른 면 하나가 단면의 변 하나 → 면이 6개라 <b>최대 육각형</b><br>• 마주 보는 두 면을 자르면 두 변이 <b>평행</b> → 사각형 단면엔 평행한 변이 꼭 있음, 오각형엔 평행한 변 2쌍 → <b>정오각형 불가</b><br>• 삼각형 단면은 한 꼭짓점에 모인 세 면을 자른 것 → 항상 <b>예각삼각형</b> (직각·둔각 불가)</p>
+ <div class="fig">${(()=>{const p=[CU.P.B,CU.P.D,CU.P.G];return drawSolid(CU,{poly:cubeSection(...p),w:170})})()}${(()=>{const m=CPTS.filter(c=>['AB','BC','CG','GH','HE','EA'].includes(c.e)||['BA','CB','GC','HG','EH','AE'].includes(c.e));return drawSolid(CU,{poly:cubeSection(m[0].p,m[1].p,m[2].p),w:170})})()}</div>
+ <p class="mut" style="text-align:center">세 꼭짓점 B, D, G → 정삼각형 · 여섯 모서리의 중점 → 정육각형</p>`},
+{l:'net',t:'전개도와 꼬인 위치',sum:['전개도를 접으면 만나는 점 = 겹치는 점, 붙는 변 = 겹치는 모서리','꼬인 위치: 만나지도 않고 평행하지도 않은 두 직선 (공간에서만 생김)','모서리는 직선으로 연장해서 따져요 → 각뿔대의 옆 모서리끼리는 연장하면 만나요!'],
+ body:`<h3>전개도에서 겹치는 점</h3><p>• 정육면체 전개도 꼭짓점은 14개, 접으면 8개 → 여러 점이 한 꼭짓점으로 모여요<br>• 접는 선 끝에서 시작해 “직각으로 꺾인 곳의 두 변이 붙는다”를 따라가면 찾을 수 있어요<br>• 한 줄로 이어진 4개 면 중 1번째·3번째, 2번째·4번째가 마주 보는 면</p>
+ <div class="fig">${drawNet(FOLDED[0],{faceNum:1})}</div>
+ <h3>두 직선의 위치 관계 (공간)</h3>${tbl(['관계','뜻'],[['한 점에서 만난다','교점 1개'],['평행하다','한 평면 위, 만나지 않음'],['일치한다','같은 직선'],['꼬인 위치','만나지도 평행하지도 않음 → 한 평면 위에 있지 않음']])}
+ <p>• 직육면체 한 모서리와 꼬인 위치인 모서리: 항상 <b>4개</b><br>• 각뿔에서 옆 모서리와 꼬인 위치 = 그 모서리와 만나지 않는 밑면 모서리<br>• <b>각뿔대</b> 옆 모서리끼리는 연장하면 한 점(원래 뿔의 꼭짓점)에서 만나요 → 꼬인 위치 아님!</p>
+ <h3>직선과 평면</h3><p>• 모서리가 면과 평행 = 면 위에 있지 않고 면과 만나지 않음<br>• 모서리 ⊥ 면 = 면 위의 만나는 두 직선과 모두 수직</p>
+ ${TIPS.top('꼬인 위치를 셀 때: 만나는 것(같은 면·연장해서 만남)과 평행한 것을 지우고 남은 것')}`}
+];
+
+/* ---------- 빠른 게임 ---------- */
+const GAMES=[
+ {id:'cut',label:'단면이 될까?',desc:'입체도형을 한 평면으로 자를 때 그 단면이 나올 수 있는지 빠르게 판단해요.',
+  intro:`<p>• 정육면체: 삼각형은 <b>예각</b>만, 사각형엔 평행한 변이 꼭 있음, <b>정오각형·칠각형 불가</b>, 육각형까지</p><p>• 원기둥: 원·타원·직사각형 / 원뿔: 원·타원·이등변삼각형 / 원뿔대: 원·타원·사다리꼴 / 구: 원만</p><p>• 정사면체: 삼각형·사각형까지 (정사각형 가능!)</p>`,
+  opts:[['y','나올 수 있어요'],['n','나올 수 없어요']],
+  pool:()=>Object.entries(CUTS).flatMap(([k,v])=>[...v.y.map(s=>({p:`${k}의 단면 → ${s}`,a:'y',why:`${k}의 단면으로 ${s} 가능`})),...v.n.map(s=>({p:`${k}의 단면 → ${s}`,a:'n',why:(v.why[s]||`${k}로는 불가능`)}))])},
+ {id:'reg',label:'정다면체 맞히기',desc:'특징을 보고 어떤 정다면체인지 골라요.',
+  intro:`<p>${REG.map(r=>`${r[0]}: ${r[1]}, 한 꼭짓점 ${r[2]}면, 면 ${r[3]} · 모서리 ${r[4]} · 꼭짓점 ${r[5]}`).join('<br>')}</p>`,
+  opts:REG.map(r=>[r[0],r[0]]),
+  pool:()=>REG.flatMap(r=>[{p:`면이 ${r[3]}개`,a:r[0]},{p:`꼭짓점이 ${r[5]}개`,a:r[0]},{p:`면 모양 ${r[1]}, 한 꼭짓점에 ${r[2]}개의 면`,a:r[0]}].map(x=>({...x,why:`${r[0]}: ${r[1]}, 한 꼭짓점 ${r[2]}면, 면 ${r[3]}, 모서리 ${r[4]}, 꼭짓점 ${r[5]}`}))).concat([{p:'모서리가 30개이고 면이 정오각형',a:'정십이면체',why:'모서리 30개는 정십이면체·정이십면체'},{p:'모서리가 30개이고 면이 정삼각형',a:'정이십면체',why:'모서리 30개 중 정삼각형 면은 정이십면체'},{p:'모서리가 12개이고 면이 정삼각형',a:'정팔면체',why:'모서리 12개 중 정삼각형 면은 정팔면체'},{p:'모서리가 12개이고 면이 정사각형',a:'정육면체',why:'정육면체'}])},
+ {id:'kind',label:'기둥·뿔·뿔대',desc:'개수를 보고 어떤 입체인지 골라요. (n은 알아서!)',
+  intro:`<p>• 각기둥: 면 n+2, 모서리 3n, 꼭짓점 2n, 옆면 직사각형<br>• 각뿔: 면 n+1, 모서리 2n, 꼭짓점 n+1, 옆면 삼각형<br>• 각뿔대: 면 n+2, 모서리 3n, 꼭짓점 2n, 옆면 사다리꼴</p>`,
+  opts:[['p','각기둥'],['y','각뿔'],['f','각뿔대']],
+  pool:()=>{const o=[];for(let n=3;n<=8;n++){o.push({p:`꼭짓점 ${n+1}개, 모서리 ${2*n}개`,a:'y',why:`${nk(n)}각뿔: 꼭짓점 n+1, 모서리 2n`});o.push({p:`옆면이 사다리꼴, 모서리 ${3*n}개`,a:'f',why:`${nk(n)}각뿔대`});o.push({p:`옆면이 직사각형, 꼭짓점 ${2*n}개`,a:'p',why:`${nk(n)}각기둥`});o.push({p:`두 밑면이 합동이고 평행, 면 ${n+2}개`,a:'p',why:`${nk(n)}각기둥 (뿔대는 밑면 크기가 달라요)`})}return o}},
+ {id:'rot',label:'회전체 맞히기',desc:'평면도형을 회전시키면 어떤 입체가 되는지 골라요.',
+  intro:`<p>직사각형 → 원기둥, 직각삼각형 → 원뿔, 사다리꼴 → 원뿔대, 반원 → 구</p>`,
+  opts:[['c','원기둥'],['k','원뿔'],['t','원뿔대'],['s','구']],
+  pool:()=>[['직사각형을 한 변을 축으로','c'],['직각삼각형을 직각을 낀 한 변을 축으로','k'],['사다리꼴(두 밑변에 수직인 변이 있는)을 그 변을 축으로','t'],['반원을 지름을 축으로','s'],['회전축 포함 단면이 직사각형','c'],['회전축 포함 단면이 이등변삼각형','k'],['회전축 포함 단면이 등변사다리꼴','t'],['어느 방향으로 잘라도 단면이 원','s'],['이등변삼각형을 밑변의 수직이등분선을 축으로','k'],['원을 지름을 축으로','s']].map(([p,a])=>({p,a,why:{c:'원기둥',k:'원뿔',t:'원뿔대',s:'구'}[a]}))}
+];
+
+/* ---------- 문제 생성기 ---------- */
+const GEN={};
+/* 다각형 */
+GEN.diag=()=>{const n=rint(4,15);const m=rint(0,2);
+ if(m===0)return numIn(`${nk(n)}각형의 대각선의 총 개수는?`,n*(n-3)/2,[n*(n-3),n*(n-2)/2,(n-3),n*(n-1)/2],'개','diag',{steps:[`n(n−3) ÷ 2 = ${n}×${n-3} ÷ 2 = ${n*(n-3)/2}`],rules:['한 꼭짓점에서 n−3개, 두 번 세었으니 ÷2']});
+ if(m===1)return numIn(`${nk(n)}각형의 한 꼭짓점에서 그을 수 있는 대각선의 개수는?`,n-3,[n-2,n-1,n,n*(n-3)/2],'개','diag',{steps:[`자기 자신과 이웃한 두 꼭짓점을 빼면 ${n}−3 = ${n-3}`]});
+ return numIn(`${nk(n)}각형의 한 꼭짓점에서 대각선을 모두 그으면 몇 개의 삼각형으로 나뉠까요?`,n-2,[n-3,n-1,n,2*n],'개','diag',{steps:[`n−2 = ${n-2}`],rules:['삼각형 n−2개 → 내각의 합 180°×(n−2)']})};
+GEN.diagrev=()=>{const n=rint(6,20);const D=n*(n-3)/2;const m=rint(0,1);
+ if(m)return numIn(`대각선의 총 개수가 ${D}개인 다각형의 꼭짓점은 몇 개일까요?`,n,[n-1,n+1,D/n|0,n+3],'개','diagrev',{steps:[`n(n−3)/2 = ${D} → n(n−3) = ${2*D}`,`연속하지 않은 두 수의 곱: ${n} × ${n-3} = ${2*D}`,`n = ${n}`]});
+ return numIn(`대각선의 총 개수가 ${D}개인 다각형의 내각의 크기의 합은?`,180*(n-2),[180*n,180*(n-3),180*(n-1),360*(n-2)],'°','diagrev',{steps:[`n(n−3) = ${2*D} → n = ${n}`,`180° × (${n}−2) = ${180*(n-2)}°`]})};
+GEN.angsum=()=>{const n=rint(5,20);const m=rint(0,3);
+ if(m===0)return numIn(`${nk(n)}각형의 내각의 크기의 합은?`,180*(n-2),[180*n,180*(n-1),180*(n-3),360*n],'°','angsum',{steps:[`180° × (${n}−2) = ${180*(n-2)}°`]});
+ if(m===1)return numIn(`내각의 크기의 합이 ${180*(n-2)}°인 다각형은 몇 각형일까요?`,n,[n-2,n+2,n-1,n+1],'각형','angsum',{steps:[`180 × (n−2) = ${180*(n-2)} → n−2 = ${n-2} → n = ${n}`]});
+ if(m===2)return numIn(`${nk(n)}각형의 외각의 크기의 합은?`,360,[180*(n-2),180,360*n/2|0,180*n],'°','angsum',{steps:['외각의 합은 모든 다각형에서 360°'],rules:['n과 상관없이 360°']});
+ return numIn(`내각의 합과 외각의 합을 더했더니 ${180*n}°였어요. 이 다각형의 대각선은 몇 개일까요?`,n*(n-3)/2,[n*(n-3),(n-2)*(n-5)/2,n-3,(n+2)*(n-1)/2],'개','angsum',{lv:3,steps:[`180(n−2) + 360 = 180n = ${180*n} → n = ${n}`,`대각선 ${n}×${n-3}÷2 = ${n*(n-3)/2}`]})};
+GEN.regang=()=>{const n=pick([5,6,8,9,10,12,15,18,20,24,30,36]);const m=rint(0,2);
+ if(m===0)return numIn(`정${nk(n)}각형의 한 내각의 크기는?`,180*(n-2)/n,[360/n,180*(n-2),180-180/n,180*n/(n+2)].map(x=>Math.round(x)),'°','regang',{steps:[`한 외각 = 360° ÷ ${n} = ${360/n}°`,`한 내각 = 180° − ${360/n}° = ${180*(n-2)/n}°`]});
+ if(m===1)return numIn(`한 외각의 크기가 ${360/n}°인 정다각형은 몇 각형일까요?`,n,[n-2,n+2,180/(360/n)|0,n*2],'각형','regang',{steps:[`360° ÷ ${360/n}° = ${n}`]});
+ return numIn(`한 내각의 크기가 ${180*(n-2)/n}°인 정다각형의 대각선은 모두 몇 개일까요?`,n*(n-3)/2,[n*(n-3),n-3,(n-1)*(n-4)/2,n*(n-1)/2],'개','regang',{steps:[`한 외각 = 180° − ${180*(n-2)/n}° = ${360/n}°`,`n = 360 ÷ ${360/n} = ${n}`,`대각선 = ${n}×${n-3}÷2 = ${n*(n-3)/2}`]})};
+GEN.ratio=()=>{const n=pick([5,6,8,9,10,12,14,18,20]);const g=gcd(n-2,2);const a=(n-2)/g,b=2/g;const m=rint(0,1);
+ const st=[`한 외각 = 180° × ${b}/(${a}+${b}) = ${360/n}°`,`n = 360 ÷ ${360/n} = ${n}`];
+ if(m)return numIn(`한 내각과 한 외각의 크기의 비가 ${a} : ${b}인 정다각형의 대각선의 개수는?`,n*(n-3)/2,[n*(n-3),(n+1)*(n-2)/2,(n-1)*(n-4)/2,n],'개','ratio',{steps:[...st,`대각선 = ${n*(n-3)/2}`],rules:['내각 + 외각 = 180°를 비로 나누기']});
+ return numIn(`한 내각과 한 외각의 크기의 비가 ${a} : ${b}인 정다각형의 내각의 합은?`,180*(n-2),[180*n,180*(n-3),360*(n-2)],'°','ratio',{steps:[...st,`180° × ${n-2} = ${180*(n-2)}°`]})};
+GEN.hand=()=>{const n=rint(6,16);const m=rint(0,2);
+ if(m===0)return numIn(`${n}명이 원탁에 둘러앉아 양옆 사람을 제외한 모든 사람과 한 번씩 악수를 했어요. 악수는 모두 몇 번일까요?`,n*(n-3)/2,[n*(n-1)/2,n*(n-3),n*(n-2)/2,n*(n-1)],'번','hand',{steps:['사람 = 꼭짓점, 이웃 빼고 악수 = 대각선',`${n}각형의 대각선 = ${n}×${n-3}÷2 = ${n*(n-3)/2}`]});
+ if(m===1)return numIn(`${n}개 팀이 서로 한 번씩 경기(리그전)를 하면 경기는 모두 몇 번일까요?`,n*(n-1)/2,[n*(n-3)/2,n*(n-1),n*n/2|0,n*(n-2)/2],'번','hand',{steps:['변 + 대각선 = n(n−1)/2',`${n}×${n-1}÷2 = ${n*(n-1)/2}`]});
+ const k=rint(2,7);const N=2*k+3;return numIn(`대각선의 개수가 변의 개수의 ${k}배인 다각형의 내각의 합은?`,180*(N-2),[180*N,180*(N-3),180*(2*k)],'°','hand',{steps:[`n(n−3)/2 = ${k}n → n−3 = ${2*k} → n = ${N}`,`180° × ${N-2} = ${180*(N-2)}°`]})};
+GEN.star=()=>{const s=[rint(25,45),rint(25,45),rint(25,45),rint(25,45)];const x=180-s.reduce((a,b)=>a+b,0);if(x<15)return GEN.star();
+ const fig=`<svg viewBox="0 0 200 190" width="100%" style="max-width:220px" role="img" aria-label="별 모양"><path d="${[0,2,4,1,3].map((k,i)=>{const t=-Math.PI/2+k*2*Math.PI/5;return (i?'L':'M')+(100+88*Math.cos(t)).toFixed(1)+' '+(102+88*Math.sin(t)).toFixed(1)}).join('')}Z" fill="none" stroke="var(--ink)" stroke-width="1.8"/>${[0,1,2,3,4].map(k=>{const t=-Math.PI/2+k*2*Math.PI/5;return `<text x="${(100+70*Math.cos(t)).toFixed(1)}" y="${(106+70*Math.sin(t)).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="var(--priT)">${k===0?'x':s[k-1]+'°'}</text>`}).join('')}</svg>`;
+ return numIn('그림과 같은 별 모양에서 ∠x의 크기는?',x,[360-s.reduce((a,b)=>a+b,0),540-s.reduce((a,b)=>a+b,0)-x*0,x+36,x+20].map(v=>Math.max(1,v)),'°','star',{fig,steps:['별 모양 다섯 꼭짓점 각의 합 = 180°',`(삼각형의 외각 성질로 각을 한 삼각형에 모으면 180°)`,`x = 180° − (${s.join(' + ')})° = ${x}°`],rules:['삼각형의 한 외각 = 이웃하지 않는 두 내각의 합']})};
+GEN.ext=()=>{const A=rint(30,80),B=rint(30,80);const m=rint(0,1);
+ if(m)return numIn(`삼각형 ABC에서 ∠A = ${A}°, ∠B = ${B}°일 때, ∠C의 외각의 크기는?`,A+B,[180-A-B,180-A,180-B,360-A-B],'°','ext',{steps:[`한 외각 = 이웃하지 않는 두 내각의 합 = ${A}° + ${B}° = ${A+B}°`]});
+ return numIn(`삼각형 ABC에서 ∠C의 외각이 ${A+B}°, ∠A = ${A}°일 때 ∠B의 크기는?`,B,[180-A-B,A+B-90<1?B+10:A+B-90,180-(A+B),B+A].map(v=>Math.max(1,v)),'°','ext',{steps:[`외각 = ∠A + ∠B → ${A+B} = ${A} + ∠B → ∠B = ${B}°`]})};
+/* 원과 부채꼴 */
+function secNums(){for(let t=0;t<100;t++){const r=pick([2,3,4,5,6,8,9,10,12]);const x=pick([30,36,40,45,60,72,90,120,135,150,180,210,240,270,300]);const l=2*r*x/360,S=r*r*x/360;if(Number.isInteger(l)&&Number.isInteger(S))return{r,x,l,S}}return{r:6,x:60,l:2,S:6}}
+GEN.sec=()=>{const{r,x,l,S}=secNums();const m=rint(0,4);
+ if(m===0)return numIn(`반지름 ${r}cm, 중심각 ${x}°인 부채꼴의 호의 길이는?`,piStr(l,0),[piStr(S,0),piStr(2*l,0),piStr(l,2*r),piStr(r*x/90,0)],' cm','sec',{alt:piAlt(l,0),steps:[`2π × ${r} × ${x}/360 = ${piStr(l,0)} cm`]});
+ if(m===1)return numIn(`반지름 ${r}cm, 중심각 ${x}°인 부채꼴의 넓이는?`,piStr(S,0),[piStr(l,0),piStr(2*S,0),piStr(S*2+1,0),piStr(r*r,0)],' cm²','sec',{alt:piAlt(S,0),steps:[`π × ${r}² × ${x}/360 = ${piStr(S,0)} cm²`]});
+ if(m===2)return numIn(`반지름 ${r}cm, 중심각 ${x}°인 부채꼴의 둘레의 길이는?`,piStr(l,2*r),[piStr(l,0),piStr(l,r),piStr(2*l,2*r),piStr(S,2*r)],' cm','sec',{lv:2,alt:piAlt(l,2*r),steps:[`호 = ${piStr(l,0)}`,`둘레 = 호 + 반지름 2개 = ${piStr(l,2*r)} cm`],rules:['부채꼴 둘레 = 2r + l (반지름 두 개 빼먹지 않기!)']});
+ if(m===3)return numIn(`반지름이 ${r}cm이고 호의 길이가 ${piStr(l,0)}cm인 부채꼴의 중심각은?`,x,[x/2,x*2,180-x>0?180-x:x+30,x+30],'°','sec',{lv:2,steps:[`2π × ${r} × x/360 = ${l}π`,`x = ${l} × 360 ÷ ${2*r} = ${x}°`]});
+ return numIn(`반지름이 ${r}cm이고 호의 길이가 ${piStr(l,0)}cm인 부채꼴의 넓이는?`,piStr(S,0),[piStr(r*l,0),piStr(l,0),piStr(S*2,0),piStr(S+r,0)],' cm²','sec',{lv:2,alt:piAlt(S,0),steps:['S = ½ × r × l',`½ × ${r} × ${l}π = ${piStr(S,0)} cm²`]})};
+GEN.prop=()=>{const T=[['호의 길이','중심각에 정비례해요'],['부채꼴의 넓이','중심각에 정비례해요'],['중심각의 크기가 같은 두 부채꼴의 호의 길이','같아요'],['중심각의 크기가 같은 두 현의 길이','같아요']];const F=[['현의 길이','정비례하지 않아요 (중심각 2배여도 현은 2배보다 짧아요)'],['활꼴의 넓이','정비례하지 않아요'],['중심과 현의 양 끝을 이은 삼각형의 넓이','정비례하지 않아요'],['현의 길이와 호의 길이','정비례 관계가 아니에요']];
+ if(rint(0,1))return single('한 원에서 중심각의 크기에 정비례하는 것은?',R(pick(T.slice(0,2))[0],'중심각에 정비례'),shuf(F).slice(0,4).map(([s,w])=>W(s,w)),'prop',{rules:['정비례 ⭕: 호의 길이, 부채꼴 넓이','정비례 ❌: 현의 길이, 활꼴·삼각형 넓이']});
+ const xs=rint(2,4);const a=pick([20,30,40]);const L=pick([3,4,5,6]);
+ return numIn(`한 원에서 중심각이 ${a}°인 부채꼴의 호의 길이가 ${L}cm일 때, 중심각이 ${a*xs}°인 부채꼴의 호의 길이는?`,L*xs,[L*xs*xs,L+xs,L*(xs+1),L*2],' cm','prop',{steps:[`중심각이 ${xs}배 → 호의 길이도 ${xs}배`,`${L} × ${xs} = ${L*xs} cm`]})};
+GEN.shade=()=>{const k=pick(['lens','corner','incircle','semi','band']);let q,steps,ans,cands,alt,perim=rint(0,1),unit,farg=0;
+ if(k==='lens'){const a=pick([2,4,6,8,10]);if(perim){ans=piStr(a,0);cands=[piStr(2*a,0),piStr(a/2,0),piStr(a,2*a),piStr(a*a/2,0)];steps=[`호 1개 = 2π × ${a} × 90/360 = ${piStr(a/2,0)}`,`호 2개 = ${piStr(a,0)}`]}else{ans=piStr(a*a/2,-a*a);cands=[piStr(a*a/4,-a*a/2),piStr(a*a/2,0),piStr(a*a,-a*a),piStr(a*a/2,-a*a/2)];steps=[`사분원 넓이 = π×${a}²÷4 = ${piStr(a*a/4,0)}`,`직각삼각형 = ${a}×${a}÷2 = ${a*a/2}`,`(사분원 − 삼각형) × 2 = ${piStr(a*a/2,-a*a)}`]}
+  q=`그림은 한 변이 ${a}cm인 정사각형 안에 두 꼭짓점을 중심으로 하는 사분원을 그린 것이에요. 색칠한 부분의 ${perim?'둘레의 길이':'넓이'}는?`;alt=piAlt(...(perim?[a,0]:[a*a/2,-a*a]))}
+ if(k==='corner'){const a=pick([2,4,6,8,10]);if(perim){ans=piStr(a/2,2*a);cands=[piStr(a/2,4*a),piStr(a,2*a),piStr(a/2,a),piStr(a/4,2*a)];steps=[`호 = 2π×${a}×90/360 = ${piStr(a/2,0)}`,`정사각형의 두 변 ${a}+${a} = ${2*a}`,`둘레 = ${piStr(a/2,2*a)}`];alt=piAlt(a/2,2*a)}else{ans=piStr(-a*a/4,a*a);cands=[piStr(-a*a/2,a*a),piStr(a*a/4,0),piStr(a*a/4,-a*a),piStr(-a*a/4,a*a/2)];steps=[`정사각형 ${a*a} − 사분원 π×${a}²÷4 = ${a*a} − ${piStr(a*a/4,0)}`];alt=piAlt(-a*a/4,a*a)}
+  q=`그림은 한 변이 ${a}cm인 정사각형에서 한 꼭짓점을 중심으로 하는 사분원을 뺀 것이에요. 색칠한 부분의 ${perim?'둘레의 길이':'넓이'}는?`}
+ if(k==='incircle'){const a=pick([2,4,6,8,10,12]);perim=0;ans=piStr(-a*a/4,a*a);cands=[piStr(-a*a/2,2*a*a),piStr(-a*a/2,a*a),piStr(a*a/4,0),piStr(-a*a/4,2*a*a)];steps=[`정사각형 ${a*a}`,`원의 반지름 ${a/2} → 넓이 ${piStr(a*a/4,0)}`,`${a*a} − ${piStr(a*a/4,0)}`];alt=piAlt(-a*a/4,a*a);
+  q=`한 변이 ${a}cm인 정사각형 안에 꼭 맞는 원을 그렸어요. 색칠한 부분의 넓이는?`}
+ if(k==='semi'){const r=pick([2,4,6,8,10]);if(perim){ans=piStr(2*r,0);cands=[piStr(r,0),piStr(3*r,0),piStr(2*r,2*r),piStr(r*r,0)];steps=[`큰 반원 호 = π × ${r} = ${piStr(r,0)}`,`작은 반원 호 2개 = π × ${r/2} × 2 = ${piStr(r,0)}`,`합 = ${piStr(2*r,0)}`];alt=piAlt(2*r,0)}else{ans=piStr(r*r/4,0);cands=[piStr(r*r/2,0),piStr(r*r/8,0),piStr(r*r,0),piStr(3*r*r/8,0)];steps=[`큰 반원 = π×${r}²÷2 = ${piStr(r*r/2,0)}`,`작은 반원 2개 = π×${r/2}²÷2×2 = ${piStr(r*r/4,0)}`,`차 = ${piStr(r*r/4,0)}`];alt=piAlt(r*r/4,0)}
+  q=`그림은 반지름이 ${r}cm인 반원 안에 지름이 ${r}cm인 반원 2개를 그린 것이에요. 색칠한 부분의 ${perim?'둘레의 길이':'넓이'}는?`}
+ if(k==='band'){let r1,r2,x,Ar,L;for(;;){r1=pick([2,3,4,5,6]);r2=r1+pick([2,3,4,6]);x=pick([45,60,90,120]);Ar=(r2*r2-r1*r1)*x/360;L=(r1+r2)*2*x/360;if(Number.isInteger(Ar)&&Number.isInteger(L))break}farg=x;
+  if(perim){ans=piStr(L,2*(r2-r1));cands=[piStr(L,0),piStr(L,r2-r1),piStr(2*r2*x/360*1,2*(r2-r1)),piStr(L*2,2*(r2-r1))];steps=[`큰 호 2π×${r2}×${x}/360, 작은 호 2π×${r1}×${x}/360 → 합 ${piStr(L,0)}`,`직선 부분 (${r2}−${r1})×2 = ${2*(r2-r1)}`,`둘레 = ${piStr(L,2*(r2-r1))}`];alt=piAlt(L,2*(r2-r1))}
+  else{ans=piStr(Ar,0);cands=[piStr((r2-r1)**2*x/360||1,0),piStr(r2*r2*x/360,0),piStr(Ar*2,0),piStr(Ar+r1,0)];steps=[`큰 부채꼴 − 작은 부채꼴 = π(${r2}² − ${r1}²) × ${x}/360 = ${piStr(Ar,0)}`];alt=piAlt(Ar,0)}
+  q=`그림은 중심이 같고 반지름이 ${r1}cm, ${r2}cm인 두 부채꼴(중심각 ${x}°)로 만든 도형이에요. 색칠한 부분의 ${perim?'둘레의 길이':'넓이'}는?`}
+ unit=perim?' cm':' cm²';return numIn(q,ans,cands,unit,'shade',{fig:shadeFig(k,farg),alt,steps});
+};
+/* 입체 */
+const KINDS={p:['각기둥',n=>[n+2,3*n,2*n],'직사각형'],y:['각뿔',n=>[n+1,2*n,n+1],'삼각형'],f:['각뿔대',n=>[n+2,3*n,2*n],'사다리꼴']};
+const WH=['면','모서리','꼭짓점'];
+GEN.count=()=>{const k=pick(['p','y','f']);const n=rint(3,10);const w=rint(0,2);const v=KINDS[k][1](n)[w];
+ return numIn(`${nk(n)}${KINDS[k][0]}의 ${WH[w]}의 개수는?`,v,['p','y','f'].map(o=>KINDS[o][1](n)[w]).concat(KINDS[k][1](n)),'개','count',{steps:[`${KINDS[k][0]}: 면 ${k==='y'?'n+1':'n+2'}, 모서리 ${k==='y'?'2n':'3n'}, 꼭짓점 ${k==='p'||k==='f'?'2n':'n+1'}`,`n = ${n} → ${WH[w]} ${v}개`]})};
+GEN.polyid=()=>{const k=pick(['p','y','f']);const n=rint(3,9);const c=KINDS[k][1](n);const ws=shuf([0,1,2]).slice(0,2).sort();
+ const txt=ws.map(w=>`${WH[w]} ${c[w]}개`).join(', ');const side=k==='y'?'':`, 옆면이 ${KINDS[k][2]}`;
+ const ans=`${nk(n)}${KINDS[k][0]}`;const wr=[];for(const o of ['p','y','f'])for(const m of [n-1,n,n+1]){const s=`${nk(m)}${KINDS[o][0]}`;if(s!==ans&&m>=3){const cc=KINDS[o][1](m);const ok=ws.every(w=>cc[w]===c[w])&&(k==='y'||o===k||o==='y');if(!ok)wr.push(W(s,`${WH.map((h,i)=>`${h} ${cc[i]}`).join(', ')}`))}}
+ return single(`${txt}${side}인 입체도형은?`,R(ans,`${WH.map((h,i)=>`${h} ${c[i]}`).join(', ')}`),shuf(wr).slice(0,4),'polyid',{rules:['각기둥과 각뿔대는 개수가 같아요 → 옆면 모양으로 구분']})};
+GEN.combo=()=>{const m=rint(0,3);
+ if(m===0){const n=rint(4,10);return numIn(`모서리의 개수와 꼭짓점의 개수의 합이 ${5*n}인 각뿔대의 면의 개수는?`,n+2,[n,n+1,n+3,5*n-2],'개','combo',{steps:[`n각뿔대: 모서리 3n + 꼭짓점 2n = 5n = ${5*n} → n = ${n}`,`면 = n + 2 = ${n+2}`]})}
+ if(m===1){const n=rint(4,10);return numIn(`면의 개수가 ${n+1}개인 각뿔의 모서리의 개수와 꼭짓점의 개수의 합은?`,3*n+1,[3*n,3*n+2,2*n+n+3,5*n],'개','combo',{steps:[`각뿔 면 n+1 = ${n+1} → n = ${n}`,`모서리 2n + 꼭짓점 n+1 = ${2*n} + ${n+1} = ${3*n+1}`]})}
+ if(m===2){const a=rint(4,8),b=rint(4,8);return numIn(`꼭짓점이 ${2*a}개인 각기둥의 모서리 수를 x, 면이 ${b+1}개인 각뿔의 꼭짓점 수를 y라 할 때 x + y는?`,3*a+b+1,[3*a+b,2*a+b+1,3*a+2*b,3*a+b+2],'','combo',{steps:[`각기둥 2n = ${2*a} → n=${a}, 모서리 ${3*a}`,`각뿔 n+1 = ${b+1} → n=${b}, 꼭짓점 ${b+1}`,`x+y = ${3*a+b+1}`]})}
+ const n=rint(4,9);return numIn(`어떤 각기둥의 모서리 수와 면의 수의 차가 ${2*n-2}일 때, 이 각기둥의 꼭짓점의 개수는?`,2*n,[n,2*n+2,3*n,2*n-2],'개','combo',{steps:[`모서리 3n − 면 (n+2) = 2n − 2 = ${2*n-2} → n = ${n}`,`꼭짓점 2n = ${2*n}`]})};
+GEN.euler=()=>{const k=pick(['p','y','f']);const n=rint(3,12);const c=KINDS[k][1](n);const miss=rint(0,2);const w=[0,1,2].filter(i=>i!==miss);
+ const ans=c[miss];return numIn(`어떤 다면체의 ${WH[w[0]]}이 ${c[w[0]]}개, ${WH[w[1]]}이 ${c[w[1]]}개일 때 ${WH[miss]}의 개수는? (오일러 공식 이용)`,ans,[ans+2,ans-2,ans+1,c[w[0]]+c[w[1]]],'개','euler',{steps:['꼭짓점 − 모서리 + 면 = 2',`${miss===2?'v':c[2]} − ${miss===1?'e':c[1]} + ${miss===0?'f':c[0]} = 2 → ${ans}`]})};
+GEN.reg=()=>{const r=pick(REG);const m=rint(0,3);
+ if(m===0){const w=pick([[3,'면'],[4,'모서리'],[5,'꼭짓점']]);return numIn(`${r[0]}의 ${w[1]}의 개수는?`,r[w[0]],REG.map(x=>x[w[0]]).concat([r[3],r[4],r[5]]),'개','reg',{steps:[REG.map(x=>`${x[0]}: 면 ${x[3]}, 모서리 ${x[4]}, 꼭짓점 ${x[5]}`).join(' / ')]})}
+ if(m===1)return single(`면의 모양이 ${r[1]}이고, 한 꼭짓점에 모인 면이 ${r[2]}개인 정다면체는?`,R(r[0],''),REG.filter(x=>x!==r).map(x=>W(x[0],`${x[1]}, 한 꼭짓점 ${x[2]}면`)),'reg');
+ if(m===2){const T=['정다면체는 5가지뿐이에요','정다면체의 면은 모두 합동인 정다각형이에요','면의 모양이 정삼각형인 정다면체는 3가지예요','정육면체와 정팔면체의 모서리 수는 같아요','정십이면체와 정이십면체의 모서리 수는 같아요'];const F=[['면의 모양이 정육각형인 정다면체가 있어요','정육각형 3개만 모여도 360° → 꼭짓점이 안 만들어져요'],['정팔면체의 한 꼭짓점에 모인 면은 3개예요','4개예요'],['정이십면체의 꼭짓점은 20개예요','12개예요 (면이 20개)'],['정다면체는 6가지예요','5가지뿐'],['정십이면체의 면은 정삼각형이에요','정오각형']];
+  if(rint(0,1)){const f=pick(F);return single('정다면체에 대한 설명으로 옳지 않은 것은?',{s:f[0],ok:true,why:'틀린 설명 → '+f[1],tag:'정답'},shuf(T).slice(0,4).map(t=>({s:t,ok:false,why:'옳은 설명',tag:'옳음'})),'reg')}
+  return single('정다면체에 대한 설명으로 옳은 것은?',R(pick(T),'옳은 설명'),shuf(F).slice(0,4).map(f=>W(f[0],f[1])),'reg')}
+ const w=pick(REG);return numIn(`${w[0]}의 (꼭짓점의 개수) − (모서리의 개수) + (면의 개수)는?`,2,[0,1,4,w[4]],'','reg',{steps:['오일러 공식: v − e + f = 2',`${w[5]} − ${w[4]} + ${w[3]} = 2`]})};
+GEN.regx=()=>{const m=rint(0,3);
+ if(m===0){const it=pick([['정육면체','정팔면체'],['정팔면체','정육면체'],['정사면체','정사면체'],['정십이면체','정이십면체'],['정이십면체','정십이면체']]);
+  return single(`${it[0]}의 각 면의 한가운데 점을 꼭짓점으로 하여 만든 입체도형은?`,R(it[1],`면의 수 ↔ 꼭짓점의 수가 바뀌어요 (${it[0]} 면 ${REG.find(r=>r[0]===it[0])[3]}개 → 새 입체 꼭짓점 ${REG.find(r=>r[0]===it[0])[3]}개)`),REG.filter(r=>r[0]!==it[1]).map(r=>W(r[0],`꼭짓점이 ${r[5]}개라 맞지 않아요`)),'regx',{rules:['정육면체 ↔ 정팔면체, 정십이면체 ↔ 정이십면체, 정사면체 → 정사면체']})}
+ if(m===1){const base=pick([['정육면체',8,12,6,3],['정사면체',4,6,4,3],['정팔면체',6,12,8,4]]);const[nm,v,e,f,k]=base;const w=rint(0,2);const res=[f+v,e+v*k,v*k];
+  return numIn(`${nm}의 각 꼭짓점 부근을 한 번씩 잘라 내어(꼭짓점에 모인 모서리들의 한가운데보다 가까운 곳에서) 새로운 입체도형을 만들었어요. 이 입체의 ${WH[w]}의 개수는?`,res[w],[res[(w+1)%3],res[(w+2)%3],[f,e,v][w],res[w]+v],'개','regx',{steps:[`꼭짓점 ${v}개마다 새 면 1개(${k}각형) → 면 ${f}+${v} = ${f+v}`,`잘린 꼭짓점마다 새 모서리 ${k}개 → 모서리 ${e}+${v*k} = ${e+v*k}`,`꼭짓점 1개가 ${k}개로 → 꼭짓점 ${v*k}`,`확인: ${v*k} − ${e+v*k} + ${f+v} = 2`]})}
+ if(m===2){const r=pick(REG);const sides={정삼각형:3,정사각형:4,정오각형:5}[r[1]];
+  return numIn(`${r[0]}의 면은 ${r[1]} ${r[3]}개이고 한 꼭짓점에 ${r[2]}개의 면이 모여요. 꼭짓점의 개수를 계산하면?`,r[5],[r[4],r[3],r[3]*sides,r[5]*2],'개','regx',{steps:[`꼭짓점 = (면 수 × 한 면의 꼭짓점 수) ÷ (한 꼭짓점에 모인 면 수)`,`${r[3]} × ${sides} ÷ ${r[2]} = ${r[5]}`],rules:[`모서리 = ${r[3]} × ${sides} ÷ 2 = ${r[4]}`]})}
+ return single('정다면체가 다섯 가지뿐인 이유로 가장 알맞은 것은?',R('한 꼭짓점에 3개 이상의 면이 모이고, 그 각의 합이 360°보다 작아야 하기 때문','정삼각형 3·4·5개, 정사각형 3개, 정오각형 3개만 가능'),[W('면의 개수가 짝수여야 하기 때문','정다면체 조건이 아니에요'),W('모서리의 개수가 30개를 넘을 수 없기 때문','결과일 뿐 이유가 아니에요'),W('한 꼭짓점에 2개의 면만 모여도 되기 때문','2개로는 입체가 안 돼요'),W('정육각형으로도 만들 수 있기 때문','정육각형 3개는 360° → 평면')],'regx')};
+GEN.rot=()=>{const it=pick([['직사각형을 한 변을 회전축으로','원기둥'],['직각삼각형을 직각을 낀 한 변을 회전축으로','원뿔'],['두 밑변에 수직인 변이 있는 사다리꼴을 그 변을 회전축으로','원뿔대'],['반원을 지름을 회전축으로','구']]);
+ if(rint(0,1))return single(`${it[0]} 1회전 시킬 때 생기는 입체도형은?`,R(it[1],''),['원기둥','원뿔','원뿔대','구','각뿔'].filter(x=>x!==it[1]).map(x=>W(x,x==='각뿔'?'회전체가 아니에요':'')),'rot');
+ return single('다음 중 회전체가 아닌 것은?',R(pick(['삼각뿔','사각기둥','정육면체','오각뿔대','정팔면체']),'다면체예요 (평면도형을 회전해서 만들 수 없어요)'),shuf(['원기둥','원뿔','원뿔대','구','반구']).slice(0,4).map(x=>W(x,'회전체예요')),'rot')};
+GEN.rotsec=()=>{const m=rint(0,4);
+ if(m===0){const a=rint(2,7),b=rint(3,9);return numIn(`가로 ${a}cm, 세로 ${b}cm인 직사각형을 세로를 회전축으로 1회전 시켰어요. 회전축을 포함하는 평면으로 자른 단면의 넓이는?`,2*a*b,[a*b,4*a*b,2*a+2*b],' cm²','rotsec',{steps:[`단면 = 가로 ${2*a}cm(반지름×2), 세로 ${b}cm 직사각형`,`${2*a} × ${b} = ${2*a*b}`]})}
+ if(m===1){const a=rint(2,8),b=rint(3,9);return numIn(`밑변 ${a}cm, 높이 ${b}cm인 직각삼각형을 높이를 회전축으로 1회전 시켰어요. 회전축을 포함하는 평면으로 자른 단면의 넓이는?`,a*b,[a*b/2,2*a*b,a*b*3/2],' cm²','rotsec',{steps:[`단면 = 밑변 ${2*a}cm, 높이 ${b}cm인 이등변삼각형`,`${2*a} × ${b} ÷ 2 = ${a*b}`]})}
+ if(m===2){const a=rint(2,5),c=a+rint(1,4),h=rint(3,8);return numIn(`윗변 ${a}cm, 아랫변 ${c}cm, 높이 ${h}cm인 사다리꼴을 두 밑변에 수직인 변을 회전축으로 1회전 시켰어요. 회전축을 포함하는 평면으로 자른 단면의 넓이는?`,(a+c)*h,[(a+c)*h/2,2*(a+c)*h,a*c*h/2],' cm²','rotsec',{steps:[`단면 = 윗변 ${2*a}, 아랫변 ${2*c}, 높이 ${h}인 사다리꼴`,`(${2*a}+${2*c}) × ${h} ÷ 2 = ${(a+c)*h}`]})}
+ if(m===3){const r=rint(2,9);return numIn(`반지름이 ${r}cm인 구를 한 평면으로 자를 때, 생기는 단면 중 가장 큰 단면의 넓이는?`,piStr(r*r,0),[piStr(2*r,0),piStr(r*r*2,0),piStr(r*r/2||1,0),piStr(4*r*r,0)],' cm²','rotsec',{alt:piAlt(r*r,0),steps:['중심을 지나도록 자를 때 단면이 가장 커요',`π × ${r}² = ${piStr(r*r,0)}`]})}
+ const d=rint(1,3),a=rint(2,4),b=rint(2,6);return numIn(`가로 ${a}cm, 세로 ${b}cm인 직사각형을 회전축에서 ${d}cm 떨어진 곳에(세로가 축과 평행하게) 놓고 1회전 시켰어요. 회전축에 수직인 평면으로 자른 단면의 넓이는?`,piStr((d+a)**2-d*d,0),[piStr((d+a)**2,0),piStr(a*a,0),piStr(2*a*b,0),piStr((d+a)**2+d*d,0)],' cm²','rotsec',{lv:3,alt:piAlt((d+a)**2-d*d,0),steps:[`단면 = 큰 원(반지름 ${d+a}) − 작은 원(반지름 ${d}) 모양의 고리`,`π(${(d+a)**2} − ${d*d}) = ${piStr((d+a)**2-d*d,0)}`]})};
+/* 단면 */
+GEN.cutok=()=>{const ks=Object.keys(CUTS);const k=pick(ks);const c=CUTS[k];const neg=rint(0,1);
+ if(neg){if(c.y.length<4)return GEN.cutok();const bad=pick(c.n);return single(`${k}를 한 평면으로 자를 때 생기는 단면이 될 수 <b>없는</b> 것은?`.replace(/<\/?b>/g,'__'),{s:bad,ok:true,why:c.why[bad]||'불가능',tag:'정답'},shuf(c.y).slice(0,4).map(s=>({s,ok:false,why:'나올 수 있어요',tag:'가능'})),'cutok',{rules:[`${k} 단면 가능: ${c.y.join(', ')}`,`불가능: ${c.n.join(', ')}`]})}
+ const good=pick(c.y);return single(`${k}를 한 평면으로 자를 때 생기는 단면이 될 수 있는 것은?`,R(good,'나올 수 있어요'),shuf(c.n).slice(0,4).map(s=>W(s,c.why[s]||'불가능')),'cutok',{rules:[`${k} 단면 가능: ${c.y.join(', ')}`]})};
+GEN.cutmulti=()=>{const c=CUTS['정육면체'];const k=rint(2,3);const Y=shuf(c.y).slice(0,k),N=shuf(c.n.filter(x=>x!=='원')).slice(0,5-k);
+ const its=shuf([...Y.map(s=>({s,ok:true,why:'가능'})),...N.map(s=>({s,ok:false,why:c.why[s]}))]);its.forEach((x,i)=>x.lab=KL[i]);const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');
+ const labs=its.map(x=>x.lab);const all=[right];while(all.length<5){const cc=shuf(labs).slice(0,rint(2,4)).sort((a,b)=>labs.indexOf(a)-labs.indexOf(b)).join(', ');if(!all.includes(cc))all.push(cc)}
+ return {q:'정육면체를 한 평면으로 자를 때 생길 수 있는 단면의 모양만을 <보기>에서 있는 대로 고른 것은?',ctx:'<보기>\n'+its.map(x=>`${x.lab}. ${x.s}`).join('\n'),o:shuf(all),a:right,ex:its,type:'cutmulti',rules:['삼각형은 예각만, 사각형은 평행한 변 필수, 오각형(정오각형 X), 육각형까지']}};
+GEN.cutaxis=()=>{const it=pick([['원기둥','직사각형'],['원뿔','이등변삼각형'],['원뿔대','사다리꼴'],['구','원']]);const perp=rint(0,1);
+ const ans=perp?'원':it[1];return single(`${it[0]}를 회전축${perp?'에 수직인':'을 포함하는'} 평면으로 자를 때 생기는 단면의 모양은?`,R(ans,perp?'회전축에 수직이면 항상 원':'회전시킨 도형을 축에 대칭으로 붙인 모양'),['원','직사각형','이등변삼각형','사다리꼴','정사각형','직각삼각형'].filter(x=>x!==ans&&(perp||x!==it[1])).slice(0,4).map(x=>W(x,'')),'cutaxis')};
+GEN.cubecut=()=>{for(let t=0;t<200;t++){const pts=shuf(CPTS).slice(0,3);const ps=pts.map(x=>x.p);const sec=cubeSection(...ps);if(!sec)continue;const T=classify(sec);if(!T.best)continue;
+  if(T.n===3&&!T['정삼각형']&&!T['이등변삼각형']&&Math.random()<0.7)continue;
+  const lb=['P','Q','R'];const desc=pts.map((x,i)=>x.s==='mid'?`${lb[i]}: ${x.n}`:`${lb[i]}: ${x.n}`).join('\n');
+  const wrong=SHAPES.filter(s=>s!==T.best&&!T[s]);
+  const fWrong=shuf(wrong.filter(s=>s!==T.best&&!T[s])).slice(0,4);if(fWrong.length<4)continue;
+  const named=sec.map(ptName);const L2=T.L2;
+  const steps=[`세 점을 지나는 평면이 정육면체와 만나는 점을 모두 찾으면 ${sec.length}개 → ${['','','','삼각형','사각형','오각형','육각형'][sec.length]}`,`꼭짓점: ${named.join(', ')}`,`변의 길이 (한 모서리를 2로 보면): ${L2.map(x=>Math.abs(x-Math.round(x))<1e-6?sqrtStr(Math.round(x)):'약 '+Math.sqrt(x).toFixed(2)).join(', ')}`];
+  if(T.n===4){steps.push(T['평행사변형']?'마주 보는 두 쌍의 변이 각각 평행 (마주 보는 면을 자름)':'한 쌍의 변만 평행')}
+  steps.push(`→ ${T.best}`);
+  return single('정육면체를 세 점 P, Q, R을 지나는 평면으로 자를 때 생기는 단면의 모양은?',R(T.best,'아래 풀이 참고'),fWrong.map(s=>W(s,s==='직각삼각형'||s==='둔각삼각형'?'정육면체 단면 삼각형은 항상 예각':s==='정오각형'?'정오각형은 불가능':'')),'cubecut',{ctx:desc,fig:drawSolid(CU,{marks:pts.map((x,i)=>({p:x.p,l:lb[i]})),w:200}),exfig:drawSolid(CU,{poly:sec,marks:pts.map((x,i)=>({p:x.p,l:lb[i]})),w:200}),steps})}
+ return GEN.cutok()};
+/* 꼬인 위치 */
+GEN.skewcnt=()=>{const S=pick(SOLIDS).f();const e=pick(S.E);const r=relsOf(S,e);const m=rint(0,2);const fig=drawSolid(S,{hi:[e.a+e.b],w:200});
+ if(m===0)return numIn(`그림의 ${S.name}에서 모서리 ${e.a}${e.b}와 꼬인 위치에 있는 모서리의 개수는?`,r.skew.length,[r.skew.length+1,r.skew.length+2,r.par.length,r.meet.length,Math.max(0,r.skew.length-1)],'개','skewcnt',{fig,steps:[`만나는 모서리 (연장 포함): ${r.meet.map(g=>g.a+g.b).join(', ')||'없음'}`,`평행한 모서리: ${r.par.map(g=>g.a+g.b).join(', ')||'없음'}`,`꼬인 위치: ${r.skew.map(g=>g.a+g.b).join(', ')||'없음'} → ${r.skew.length}개`],rules:S.name.includes('뿔대')?['각뿔대의 옆 모서리는 연장하면 한 점에서 만나요 → 꼬인 위치 아님']:['꼬인 위치 = 만나지도 평행하지도 않은 것']});
+ if(m===1)return numIn(`그림의 ${S.name}에서 모서리 ${e.a}${e.b}와 평행한 모서리의 개수는?`,r.par.length,[r.par.length+1,r.skew.length,r.meet.length,r.par.length+2],'개','skewcnt',{fig,steps:[`평행한 모서리: ${r.par.map(g=>g.a+g.b).join(', ')||'없음'}`]});
+ if(!r.skew.length)return GEN.skewcnt();const ans=pick(r.skew);const ws=shuf([...r.meet,...r.par]).slice(0,4);if(ws.length<3)return GEN.skewcnt();
+ return single(`그림의 ${S.name}에서 모서리 ${e.a}${e.b}와 꼬인 위치에 있는 모서리는?`,R(en(ans),'만나지도 않고 평행하지도 않아요'),ws.map(g=>W(en(g),r.par.includes(g)?'평행해요':S.name.includes('뿔대')&&!(g.a===e.a||g.a===e.b||g.b===e.a||g.b===e.b)?'연장하면 만나요':'만나요')),'skewcnt',{fig})};
+GEN.facepar=()=>{const S=pick(SOLIDS.filter(s=>s.lv===2)).f();const fi=rint(0,S.F.length-1);const f=S.F[fi];const n=S.N[fi];const fname=`면 ${f.join('')}`;
+ const parE=S.E.filter(e=>{const d=sub(S.P[e.b],S.P[e.a]);return Math.abs(dot(d,n))<1e-6&&Math.abs(dot(sub(S.P[e.a],S.P[f[0]]),n))>1e-6});
+ const perpE=S.E.filter(e=>isZ(cross(sub(S.P[e.b],S.P[e.a]),n)));const m=rint(0,1);const fig=drawSolid(S,{w:200});
+ if(m||!perpE.length)return numIn(`그림의 ${S.name}에서 ${fname}과 평행한 모서리의 개수는?`,parE.length,[parE.length+1,parE.length+2,Math.max(0,parE.length-1),f.length],'개','facepar',{fig,steps:[`면 위에 있지 않고 면과 만나지 않는 모서리: ${parE.map(e=>e.a+e.b).join(', ')||'없음'}`]});
+ return numIn(`그림의 ${S.name}에서 ${fname}과 수직인 모서리의 개수는?`,perpE.length,[perpE.length+1,perpE.length+2,parE.length,f.length],'개','facepar',{fig,steps:[`수직인 모서리: ${perpE.map(e=>e.a+e.b).join(', ')}`]})};
+/* 전개도 */
+GEN.netpt=()=>{const F=pick(FOLDED);const groups={};for(const[k,p]of Object.entries(F.P3)){(groups[p.join()]||(groups[p.join()]=[])).push(F.names[k])}
+ const multi=Object.values(groups).filter(g=>g.length>=2);const g=pick(multi);const me=pick(g);const ans=g.filter(x=>x!==me);
+ const others=shuf(Object.values(F.names).filter(x=>!g.includes(x))).slice(0,5-ans.length);
+ const opts=shuf([...ans,...others]);const ex=opts.map(x=>({s:`점 ${x}`,ok:ans.includes(x),why:ans.includes(x)?'접으면 같은 꼭짓점':'다른 꼭짓점이 돼요'}));
+ return {q:`전개도로 정육면체를 만들 때, 점 ${me}와 겹치는 점을 ${ans.length>1?'모두 ':''}고르면?`,o:opts.map(x=>`점 ${x}`),a:ans.length>1?ans.map(x=>`점 ${x}`):`점 ${ans[0]}`,multi:ans.length>1,ex,type:'netpt',fig:drawNet(F),exfig:drawNet(F,{ptHi:g}),steps:[`접으면 ${g.join(', ')}가 한 꼭짓점에서 만나요`],rules:['직각으로 꺾인 곳의 두 변이 붙어요 → 그 끝점끼리 겹쳐요','정육면체 한 꼭짓점에는 최대 3개의 점이 모여요']}};
+GEN.netedge=()=>{const F=pick(FOLDED);const bd=F.segs.filter(s=>s.bd);const s0=pick(bd);const mate=bd.find(s=>s!==s0&&s.e3===s0.e3);
+ const nm=s=>{/* 겹치는 순서대로 이름 */return s.na+s.nb};const ord=(s,m)=>{const pa=F.P3[s.a].join();return F.P3[m.a].join()===pa?m.na+m.nb:m.nb+m.na};
+ const ans=`모서리 ${ord(s0,mate)}`;const wr=shuf(bd.filter(s=>s!==s0&&s!==mate)).slice(0,4).map(s=>W(`모서리 ${nm(s)}`,'붙는 모서리가 아니에요'));
+ return single(`전개도로 정육면체를 만들 때, 모서리 ${s0.na}${s0.nb}와 겹치는 모서리는? (${s0.na}와 겹치는 점부터 써요)`,R(ans,`접으면 ${s0.na}${s0.nb}와 ${ord(s0,mate)}가 붙어요`),wr,'netedge',{fig:drawNet(F),exfig:drawNet(F,{segHi:[s0,mate]})})};
+GEN.netface=()=>{const F=pick(FOLDED);const i=rint(0,5);const fi=F.faces[i];const j=F.faces.findIndex(f=>f.N.every((v,k)=>v===-fi.N[k]));
+ return single(`전개도로 정육면체를 만들 때, 면 ${CIR[i]}과 마주 보는(평행한) 면은?`,R(`면 ${CIR[j]}`,'접으면 서로 마주 봐요'),F.faces.map((_,k)=>k).filter(k=>k!==i&&k!==j).map(k=>W(`면 ${CIR[k]}`,`면 ${CIR[i]}과 이웃해요 (수직)`)),'netface',{fig:drawNet(F,{faceNum:1,nolabel:1}),exfig:drawNet(F,{faceNum:1,nolabel:1,faceHi:[i,j]}),rules:['일렬로 붙은 면은 하나 건너 마주 봐요']})};
+GEN.netskew=()=>{const F=pick(FOLDED);const sg=F.segs;const s0=pick(sg);const uniq={};sg.forEach(s=>{(uniq[s.e3]||(uniq[s.e3]=[])).push(s)});
+ const rel=s=>{if(s.e3===s0.e3)return 'same';return lineRel(s0.p,s0.q,s.p,s.q)};
+ const cand=Object.values(uniq).map(a=>pick(a));const skew=cand.filter(s=>rel(s)==='skew'),non=cand.filter(s=>rel(s)==='meet'||rel(s)==='par');
+ if(!skew.length||non.length<4)return GEN.netskew();const neg=rint(0,1);
+ if(neg){const ans=pick(non);return single(`전개도로 정육면체를 만들 때, 모서리 ${s0.na}${s0.nb}와 꼬인 위치에 있지 <b>않은</b> 모서리는?`.replace(/<\/?b>/g,'__'),{s:`모서리 ${ans.na}${ans.nb}`,ok:true,why:rel(ans)==='par'?'평행해요':'만나요',tag:'정답'},shuf(skew).slice(0,4).map(s=>({s:`모서리 ${s.na}${s.nb}`,ok:false,why:'꼬인 위치',tag:'꼬인 위치'})),'netskew',{fig:drawNet(F),exfig:drawNet(F,{segHi:[s0,{...ans,c:'var(--ok)'}]}),rules:['정육면체 한 모서리와 꼬인 위치인 모서리는 4개']})}
+ const ans=pick(skew);return single(`전개도로 정육면체를 만들 때, 모서리 ${s0.na}${s0.nb}와 꼬인 위치에 있는 모서리는?`,R(`모서리 ${ans.na}${ans.nb}`,'만나지도 평행하지도 않아요'),shuf(non).slice(0,4).map(s=>W(`모서리 ${s.na}${s.nb}`,rel(s)==='par'?'평행해요':'만나요')),'netskew',{fig:drawNet(F),exfig:drawNet(F,{segHi:[s0,{...ans,c:'var(--ok)'}]}),steps:['전개도를 머릿속으로 접어서 두 모서리가 정육면체의 어디에 오는지 확인해요','같은 면에 있거나 한 꼭짓점에서 만나면 ❌, 평행하면 ❌'],rules:['정육면체 한 모서리와 꼬인 위치인 모서리는 4개']})};
+
+const TYPES=[['diag','대각선',"poly",1],['angsum','내각·외각의 합',"poly",1],['regang','정다각형의 각',"poly",1],['ext','삼각형 외각',"poly",1],['diagrev','대각선 개수로 거꾸로',"poly",2],['hand','악수·리그전·배수 조건',"poly",3],['ratio','내각:외각 비',"poly",3],['star','별 모양 각',"poly",3],
+ ['prop','중심각과 비례',"circ",1],['sec','부채꼴 호·넓이',"circ",2],['shade','색칠한 부분',"circ",3],
+ ['count','면·모서리·꼭짓점',"solid",1],['reg','정다면체',"solid",1],['rot','회전체',"solid",1],['polyid','입체 찾기',"solid",2],['euler','오일러 공식',"solid",2],['rotsec','회전체 단면 넓이',"solid",2],['combo','개수 조건 (고난도)',"solid",3],['regx','정다면체 응용',"solid",3],
+ ['cutaxis','회전축과 단면',"sect",1],['cutok','나올 수 없는 단면',"sect",2],['cutmulti','단면 보기 고르기',"sect",3],['cubecut','세 점 지나는 단면',"sect",3],
+ ['netface','마주 보는 면',"net",1],['netpt','겹치는 점',"net",2],['netedge','겹치는 모서리',"net",2],['facepar','면과 모서리',"net",2],['skewcnt','꼬인 위치 (입체 그림)',"net",3],['netskew','전개도 꼬인 위치',"net",3]];
+const SUBJ={key:'math',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
+ topics:[['poly','다각형'],['circ','원과 부채꼴'],['solid','다면체·회전체'],['sect','단면'],['net','전개도·꼬인 위치']],NOTE,GAMES,GEN,TYPES,
+ bankSub:'난이도 기본·중·상을 골라 풀어요. 상은 쎈 C단계 수준이에요. 숫자 문제는 절반쯤 직접 입력이에요.',
+ figs:{drawSolid,drawNet,shadeFig,FOLDED,CU,cubeSection,classify,SOLIDS,relsOf,lineRel,CPTS}};
