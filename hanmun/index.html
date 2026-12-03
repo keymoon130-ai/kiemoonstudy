@@ -880,17 +880,17 @@ const GJG={
  exam(){
   const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   const EV=[[1592,'임진왜란'],[1597,'정유재란'],[1636,'병자호란'],[1866,'병인양요'],[1871,'신미양요'],[1882,'임오군란'],[1884,'갑신정변'],[1894,'갑오개혁'],[1895,'을미사변'],[1905,'을사늑약'],[1910,'경술국치'],[1919,'기미독립선언(3·1 운동)']];
-  const nm=(g,j)=>GAN[(g%10+10)%10]+JI[(j%12+12)%12];const hj=(g,j)=>GANH[(g%10+10)%10]+JIH[(j%12+12)%12];
+  const FM=Math.random()<.5?'k':'h';const nm=(g,j)=>FM==='k'?GAN[(g%10+10)%10]+JI[(j%12+12)%12]:GANH[(g%10+10)%10]+JIH[(j%12+12)%12];const yn=y=>nm(gIdx(y),jIdx(y));const yk=y=>FM==='k'?gname(y):GANH[gIdx(y)]+JIH[jIdx(y)];const hj=(g,j)=>GANH[(g%10+10)%10]+JIH[(j%12+12)%12];
   const near=(g,j,ans)=>{const s=new Set([ans]);for(const[a,b]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[2,0],[0,2],[0,6],[5,0]])){s.add(nm(g+a,j+b));if(s.size>=5)break}return shuf([...s])};
   const calc=y=>`끝자리 ${((y%10)+10)%10} → ${GANH[gIdx(y)]}(${GAN[gIdx(y)]}) · ${y} ÷ 12 = ${Math.floor(y/12)} … ${((y%12)+12)%12} → ${JIH[jIdx(y)]}(${JI[jIdx(y)]})`;
   const t=rint(0,9);
-  if(t===0){const[y,e]=pick(EV);const a=gname(y);return{p:`${y}년, ${e}! 이 해의 간지는?`,o:near(gIdx(y),jIdx(y),a),a,why:`${calc(y)} → ${a}년. 그래서 사건 이름이 ‘${e.slice(0,2)}’로 시작해요.`}}
-  if(t===1){const y=rint(1950,2090);const a=`${gname(y)}년 (${ANI[jIdx(y)]}띠)`;const s=new Set([a]);for(const[d1,d2]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[2,0]])){s.add(`${nm(gIdx(y)+d1,jIdx(y)+d2)}년 (${ANI[((jIdx(y)+d2)%12+12)%12]}띠)`);if(s.size>=5)break}
+  if(t===0){const[y,e]=pick(EV);const a=yn(y);return{p:`${y}년, ${e}! 이 해의 간지는?`,o:near(gIdx(y),jIdx(y),a),a,why:`${calc(y)} → ${a}년. 그래서 사건 이름이 ‘${e.slice(0,2)}’로 시작해요.`}}
+  if(t===1){const y=rint(1950,2090);const a=`${yn(y)}년 (${ANI[jIdx(y)]}띠)`;const s=new Set([a]);for(const[d1,d2]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[2,0]])){s.add(`${nm(gIdx(y)+d1,jIdx(y)+d2)}년 (${ANI[((jIdx(y)+d2)%12+12)%12]}띠)`);if(s.size>=5)break}
    return{p:`${y}년은 무슨 해일까요?`,o:shuf([...s]),a,why:`${calc(y)} → ${gname(y)}년, ${JIH[jIdx(y)]} = ${ANI[jIdx(y)]}`}}
   if(t===2){const y=rint(1900,2090);const a=`${y}년`;const s=new Set([a]);for(const d of shuf([1,-1,2,10,-10,12,-12,6,30])){s.add(`${y+d}년`);if(s.size>=5)break}
-   return{p:`다음 중 ${gname(y)}년(${GANH[gIdx(y)]}${JIH[jIdx(y)]}年)인 것은?`,o:shuf([...s]),a,why:`${calc(y)} → ${gname(y)}. 같은 간지는 60년마다 돌아와요.`}}
-  if(t===3){const y=rint(1950,2080);const n=pick([1,1,2,10,12,60]);const y2=y+n;const a=gname(y2);
-   return{p:`올해가 ${gname(y)}년(${GANH[gIdx(y)]}${JIH[jIdx(y)]}年)이라면 ${n}년 뒤는 무슨 해일까요?`,o:near(gIdx(y2),jIdx(y2),a),a,why:n===60?'60년 뒤엔 같은 간지가 다시 와요 (환갑).':`천간은 ${n}칸, 지지도 ${n}칸 뒤로 → ${GANH[gIdx(y)]}→${GANH[gIdx(y2)]}, ${JIH[jIdx(y)]}→${JIH[jIdx(y2)]} → ${a}`}}
+   return{p:`다음 중 ${yk(y)}년인 것은?`,o:shuf([...s]),a,why:`${calc(y)} → ${gname(y)}. 같은 간지는 60년마다 돌아와요.`}}
+  if(t===3){const y=rint(1950,2080);const n=pick([1,1,2,10,12,60]);const y2=y+n;const a=yn(y2);
+   return{p:`올해가 ${yk(y)}년이라면 ${n}년 뒤는 무슨 해일까요?`,o:near(gIdx(y2),jIdx(y2),a),a,why:n===60?'60년 뒤엔 같은 간지가 다시 와요 (환갑).':`천간은 ${n}칸, 지지도 ${n}칸 뒤로 → ${GANH[gIdx(y)]}→${GANH[gIdx(y2)]}, ${JIH[jIdx(y)]}→${JIH[jIdx(y2)]} → ${a}`}}
   if(t===4){const y=rint(1900,2090);const g=gIdx(y),j=jIdx(y);const a=`${g+1}번째 천간 · ${j+1}번째 지지`;const s=new Set([a]);for(const[d1,d2]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[0,2],[-1,-1],[-2,0],[0,-2],[2,2]])){const g2=g+d1,j2=j+d2;if(g2<0||g2>9||j2<0||j2>11)continue;s.add(`${g2+1}번째 천간 · ${j2+1}번째 지지`);if(s.size>=5)break}
    return{p:`${GANH[g]}${JIH[j]}년(${gname(y)}년)의 ${GANH[g]}과 ${JIH[j]}는 각각 몇 번째일까요?`,o:shuf([...s]),a,why:`천간 ${GAN.map((x,i)=>`${i+1}${x}`).join(' ')} / 지지 ${JI.map((x,i)=>`${i+1}${x}`).join(' ')}`}}
   if(t===5){const TR={'戊':'술','戌':'무','己':'사','巳':'기','申':'갑','甲':'신','午':'우','未':'말','壬':'왕','辛':'행','丙':'내'};let y,g,j;for(let k=0;k<50;k++){y=rint(1900,2090);g=gIdx(y);j=jIdx(y);if(TR[GANH[g]]||TR[JIH[j]])break}
