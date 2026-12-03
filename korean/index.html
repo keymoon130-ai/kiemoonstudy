@@ -176,7 +176,7 @@ function numQ(q,ans,cands,unit,type,extra){
  return single(q,R(f(ans),extra&&extra.why||''),wr.map(t=>W(t,'')),type,extra);
 }
 function numIn(q,ans,cands,unit,type,extra){ /* 절반은 직접 입력 */
- if(Math.random()<0.5){const sh=`${ans}${unit||''}`;return Object.assign({q,input:true,a:String(ans),accept:[String(ans),...((extra&&extra.alt)||[])],ashow:sh,ex:[],type,inputMode:/π/.test(String(ans))?'text':'decimal',ph:/π/.test(String(ans))?'예: 12π, 16-4π (π는 파이로 써도 돼요)':'답 입력',unitHint:unit?`단위(${unit.trim()})는 빼고 숫자만 써도 돼요`:''},extra||{})}
+ if(Math.random()<0.5){const u=(unit||'').trim();const sh=`${ans}${unit||''}`;return Object.assign({q,input:true,a:String(ans),unit:u,accept:[String(ans),...((extra&&extra.alt)||[])],ashow:sh,ex:[],type,ph:u?`답을 단위까지 입력 (예: 12π ${u})`:'답 입력',unitHint:u?`단위(${u})까지 써야 정답이에요. π·²·³·° 는 아래 버튼으로 넣어요.`:'π는 아래 버튼으로 넣어요.'},extra||{})}
  return numQ(q,ans,cands,unit,type,extra)}
 const LET='ⓐⓑⓒⓓⓔⓕ'.split('');
 const TIPS={test:t=>`<div class="tip"><b>Test Point</b> ${t}</div>`,plus:t=>`<div class="tip" style="background:var(--priS);color:var(--priT)"><b>Plus Point</b> ${t}</div>`,top:t=>`<div class="tip" style="background:var(--okS);color:var(--ink)"><b>꼭 기억</b> ${t}</div>`};
@@ -302,7 +302,7 @@ const SUBJ={key:'kor',tabs:[['note','개념 정리'],['game','빠른 게임'],['
 
 
 const st={tab:SUBJ.tabs[0][0],open:0,topic:SUBJ.topics[0][0],
- bank:{view:'setup',topics:new Set(SUBJ.topics.map(t=>t[0])),types:new Set(SUBJ.TYPES.map(t=>t[0])),lv:new Set(['1','2','3']),n:20,list:[],i:0,score:0,done:0,wrong:[],ans:null,sel:new Set(),inp:'',fromNote:false},
+ bank:{view:'setup',topics:new Set(SUBJ.topics.map(t=>t[0])),types:new Set(SUBJ.TYPES.map(t=>t[0])),lv:new Set(['1','2','3','4']),n:20,list:[],i:0,score:0,done:0,wrong:[],ans:null,sel:new Set(),inp:'',fromNote:false},
  game:{mode:SUBJ.GAMES.length?SUBJ.GAMES[0].id:'',queue:[],cur:null,ans:null,ok:0,bad:0,total:0,run:false,intro:false,inf:true},x:{}};
 let wrongNote=store.get(SUBJ.key+'_wrong',[]);let solved=store.get(SUBJ.key+'_solved',0);
 
@@ -343,7 +343,7 @@ function rGame(){
 }
 
 /* 문제은행 */
-const LVN={'1':'기본','2':'중','3':'상 (고난도)'};
+const LVN={'1':'기본','2':'중','3':'상 (고난도)','4':'최상 (초고난도)'};
 const visTypes=()=>SUBJ.TYPES.filter(t=>st.bank.topics.has(t[2]));
 const actTypes=()=>visTypes().filter(t=>st.bank.types.has(t[0])&&(!t[3]||st.bank.lv.has(String(t[3])))).map(t=>t[0]);
 function genQ(types){const t=pick(types);const q=SUBJ.GEN[t]();q.type=q.type||t;const td=SUBJ.TYPES.find(x=>x[0]===t);if(td&&td[3])q.lv=q.lv||td[3];return q}
@@ -359,6 +359,7 @@ function expHTML(q){
  ${showEx.length?`<div class="exl">${showEx.map(x=>`<div class="exi ${x.ok?'g':'r'}"><div><span class="tag">${esc(tagOf(x))}</span>${x.lab?esc(x.lab)+' ':''}<b>${fmt(x.s)}</b></div>${x.why?`<div>→ ${fmt(x.why)}</div>`:''}${x.fix?`<div class="fix">✏️ ${fmt(x.fix)}</div>`:''}</div>`).join('')}</div>`:''}
  ${q.rules&&q.rules.length?`<div class="rule"><b>핵심</b>${q.rules.map(r=>`<div>• ${r}</div>`).join('')}</div>`:''}`;
 }
+const normU=s=>String(s).toLowerCase().replace(/\s/g,'').replace(/파이|pi/g,'π').replace(/㎠|cm\^2|cm2/g,'cm²').replace(/㎤|cm\^3|cm3/g,'cm³').replace(/도$/,'°').replace(/^\+/,'');
 const normNum=s=>String(s).toLowerCase().replace(/\s/g,'').replace(/파이|pi/g,'π').replace(/cm²|cm³|cm|㎠|㎤|°|도|개|번|명|시간|분|ml|기압|n\/m²/g,'').replace(/^\+/,'');
 function rBank(){
  const B=st.bank;
@@ -367,7 +368,7 @@ function rBank(){
   return `<div class="card"><h2>문제은행</h2><div class="mut">${SUBJ.bankSub||'문제가 계속 새로 만들어져요. 많이 풀수록 늘어요.'}</div>
   <div class="stat" style="margin-top:8px"><span>지금까지 푼 문제 <b>${solved}</b></span><span>오답 노트 <b>${wrongNote.length}</b></span></div></div>
   <div class="card"><h3>범위</h3><div class="chips">${SUBJ.topics.map(([id,l])=>`<button class="chip${B.topics.has(id)?' on':''}" data-bto="${id}">${l}</button>`).join('')}</div>
-  ${hasLv?`<h3 style="margin-top:16px">난이도</h3><div class="chips">${['1','2','3'].map(l=>`<button class="chip${B.lv.has(l)?' on':''}" data-blv="${l}">${LVN[l]}</button>`).join('')}</div>`:''}
+  ${hasLv?`<h3 style="margin-top:16px">난이도</h3><div class="chips">${['1','2','3','4'].filter(l=>SUBJ.TYPES.some(t=>String(t[3])===l)).map(l=>`<button class="chip${B.lv.has(l)?' on':''}" data-blv="${l}">${LVN[l]}</button>`).join('')}</div>`:''}
   <h3 style="margin-top:16px">유형</h3><div class="chips"><button class="chip" data-ball="1">전체 켜기 / 끄기</button></div>
   ${SUBJ.topics.filter(([id])=>B.topics.has(id)).map(([id,l])=>`<div class="mut" style="margin:10px 0 6px">${l}</div><div class="chips">${SUBJ.TYPES.filter(t=>t[2]===id&&(!t[3]||B.lv.has(String(t[3])))).map(t=>`<button class="chip${B.types.has(t[0])?' on':''}" data-bt="${t[0]}">${t[1]}${t[3]?` <span class="mut">${LVN[t[3]].slice(0,2)}</span>`:''}</button>`).join('')}</div>`).join('')}
   <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[50,'50문제'],[0,'무한 (그만할 때까지)']].map(([n,l])=>`<button class="chip${B.n===n?' on':''}" data-bn="${n}">${l}</button>`).join('')}</div>
@@ -378,7 +379,7 @@ function rBank(){
   const q=curQ();const done=B.ans!==null;const tot=B.n===0&&!B.fromNote?'∞':B.list.length;
   const isA=o=>q.multi?q.a.includes(o):o===q.a;
   let body;
-  if(q.input){body=done?`<div class="opt ${B.right?'ok':'bad'}" style="margin-top:14px;cursor:default">내 답: ${esc(B.ans)}</div>`:`<form id="bform" class="row" style="margin-top:14px"><input class="inp" id="binp" autocomplete="off" inputmode="${q.inputMode||'decimal'}" placeholder="${esc(q.ph||'답 입력')}" style="flex:2 1 160px"><button class="btn" type="submit" style="flex:1 1 90px">확인</button></form>${q.unitHint?`<div class="mut" style="margin-top:6px">${esc(q.unitHint)}</div>`:''}<button class="chip" data-bskip="1" style="margin-top:8px">모르겠어요</button>`}
+  if(q.input){body=done?`<div class="opt ${B.right?'ok':'bad'}" style="margin-top:14px;cursor:default">내 답: ${esc(B.ans)}</div>`:`<form id="bform" class="row" style="margin-top:14px"><input class="inp" id="binp" autocomplete="off" inputmode="text" placeholder="${esc(q.ph||'답 입력')}" style="flex:2 1 160px"><button class="btn" type="submit" style="flex:1 1 90px">확인</button><div class="chips" style="flex-basis:100%">${['π','²','³','°'].map(s=>`<button type="button" class="chip" data-ins="${s}" style="min-width:52px;font-size:18px;font-weight:700">${s}</button>`).join('')}</div></form>${q.unitHint?`<div class="mut" style="margin-top:6px">${esc(q.unitHint)}</div>`:''}<button class="chip" data-bskip="1" style="margin-top:8px">모르겠어요</button>`}
   else body=`<div class="opts">${q.o.map((o,i)=>{let cl='';if(done){if(isA(o))cl=' ok';else if(q.multi?B.ans.includes(o):o===B.ans)cl=' bad'}else if(q.multi&&B.sel.has(i))cl=' sel';
     return `<button class="opt${cl}" data-bo="${i}"${done?' disabled':''}><span class="n">${q.multi&&!done&&B.sel.has(i)?'✓':i+1}</span>${q.oh?`<span>${q.oh[i]}</span>`:`<span>${fmt(o)}</span>`}</button>`}).join('')}</div>
    ${q.multi&&!done?`<button class="btn" data-bsub="1" style="width:100%;margin-top:12px"${B.sel.size?'':' disabled'}>제출 (${B.sel.size}개 고름)</button>`:''}`;
@@ -388,7 +389,7 @@ function rBank(){
    ${q.fig?`<div class="fig">${q.fig}</div>`:''}
    ${q.ctx?`<div class="card" style="margin:12px 0 0;border:1px solid var(--line);white-space:pre-line;font-size:17px;line-height:1.7">${fmt(q.ctx)}</div>`:''}
    ${body}
-   ${done?`<div class="exp ${B.right?'ok':'bad'}"><b>${B.right?'정답이에요!':'아쉬워요'}</b>${!B.right?`<div>정답: ${q.multi?q.a.map(fmt).join(' / '):fmt(q.input?q.ashow||q.a:q.a)}</div>`:''}${expHTML(q)}</div>
+   ${done?`<div class="exp ${B.right?'ok':'bad'}"><b>${B.right?'정답이에요!':'아쉬워요'}</b>${!B.right?`${B.unitMiss?'<div><b>숫자는 맞았는데 단위가 빠졌거나 틀렸어요!</b></div>':''}<div>정답: ${q.multi?q.a.map(fmt).join(' / '):fmt(q.input?q.ashow||q.a:q.a)}</div>`:''}${expHTML(q)}</div>
    <button class="btn" style="width:100%;margin-top:12px" data-bnext="1">${B.n===0&&!B.fromNote||B.i+1<B.list.length?'다음 문제':'결과 보기'}</button>`:''}</div>`;
  }
  const tot=B.done,p=tot?Math.round(B.score/tot*100):0;
@@ -397,7 +398,7 @@ function rBank(){
 }
 function bankAnswer(v){
  const B=st.bank;const q=curQ();if(B.ans!==null)return;let ok;
- if(q.input){B.ans=v;const acc=(q.accept||[q.a]).map(normNum);ok=acc.includes(normNum(v))}
+ if(q.input){B.ans=v;const acc=(q.accept||[q.a]).map(normU);let x=normU(v),uok=true;const un=q.unit?normU(q.unit):'';if(un){if(x.endsWith(un))x=x.slice(0,-un.length);else uok=false}const nok=acc.includes(x)||acc.includes(normNum(x));ok=nok&&uok;B.unitMiss=nok&&!uok}
  else if(q.multi){B.ans=[...B.sel].map(i=>q.o[i]);ok=B.ans.length===q.a.length&&B.ans.every(x=>q.a.includes(x))}
  else{B.ans=v;ok=v===q.a}
  B.right=ok;B.done++;solved++;store.set(SUBJ.key+'_solved',solved);
@@ -414,6 +415,7 @@ document.addEventListener('click',e=>{
  if(d.tab){go(d.tab);return}
  if(d.nt){st.topic=d.nt;st.open=-1;render();return}
  if(d.acc!==undefined){st.open=st.open===+d.acc?-1:+d.acc;render();return}
+ if(d.ins){const i=$('#binp');if(!i)return;const s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+d.ins+i.value.slice(en);i.focus();try{i.setSelectionRange(s+d.ins.length,s+d.ins.length)}catch(_){}return}
  if(SUBJ.onClick&&SUBJ.onClick(d,b))return;
  const G=st.game;
  if(d.gm){G.mode=d.gm;G.run=false;G.intro=false;render();return}
@@ -435,7 +437,7 @@ document.addEventListener('click',e=>{
  if(d.bo!==undefined){const q=curQ();if(B.ans!==null)return;const i=+d.bo;if(q.multi){B.sel.has(i)?B.sel.delete(i):B.sel.add(i);render()}else bankAnswer(q.o[i]);return}
  if(d.bsub){bankAnswer();return}
  if(d.bskip){bankAnswer('');return}
- if(d.bnext){B.ans=null;B.sel=new Set();B.i++;if(!(B.n===0&&!B.fromNote)&&B.i>=B.list.length)B.view='end';render();window.scrollTo(0,0);return}
+ if(d.bnext){B.ans=null;B.unitMiss=false;B.sel=new Set();B.i++;if(!(B.n===0&&!B.fromNote)&&B.i>=B.list.length)B.view='end';render();window.scrollTo(0,0);return}
  if(d.bquit){if(B.ans===null&&B.done===0)B.view='setup';else B.view='end';render();return}
  if(d.bretry){B.fromNote=false;if(B.n===0)B.n=20;bankStart(shuf(B.wrong.map(reshuf)));return}
  if(d.bnew){B.view='setup';render();return}
