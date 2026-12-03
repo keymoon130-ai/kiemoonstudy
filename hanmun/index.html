@@ -900,7 +900,8 @@ const GJG={
    const F=[['천간과 지지를 짝지으면 모두 120개의 간지가 생긴다','10 × 12 = 120이 아니라 홀수끼리·짝수끼리만 짝지어서 60개'],['甲丑년은 甲子년 바로 다음 해이다','甲은 홀수 번째, 丑은 짝수 번째라 甲丑년은 없어요. 甲子 다음은 乙丑'],['같은 간지는 12년마다 돌아온다','띠는 12년마다지만 간지는 60년마다'],['천간은 12개, 지지는 10개이다','천간 10개, 지지 12개'],['戌은 ‘무’라고 읽는다','戌은 술(개), 무는 戊'],['午는 소를 나타낸다','午는 말, 소는 丑'],['환갑은 태어난 지 50년이 되는 해이다','태어난 해의 간지가 다시 오는 60년']];
    const f=pick(F);return{p:'간지에 대한 설명으로 옳지 않은 것은?',o:shuf([f[0],...shuf(T).slice(0,4)]),a:f[0],why:f[1]}}
   if(t===7){const bad=(()=>{for(;;){const g=rint(0,9),j=rint(0,11);if(g%2!==j%2)return GANH[g]+JIH[j]+`(${GAN[g]}${JI[j]})`}})();const s=new Set([bad]);while(s.size<5){const y=rint(1,60);s.add(GANH[gIdx(y)]+JIH[jIdx(y)]+`(${gname(y)})`)}
-   return{p:'다음 중 실제로 있을 수 없는 간지는?',o:shuf([...s]),a:bad,why:`천간과 지지는 홀수 번째끼리, 짝수 번째끼리만 짝지어요. ${bad}는 ${bad[0]}이 ${GANH.indexOf(bad[0])+1}번째, ${bad[1]}가 ${JIH.indexOf(bad[1])+1}번째라 짝이 안 맞아요.`}}
+   const odd=(s)=>{const g=GANH.indexOf(s[0]),j=JIH.indexOf(s[1]);return `${s.slice(0,2)}: ${s[0]} ${g+1}번째(${(g+1)%2?'홀':'짝'}) · ${s[1]} ${j+1}번째(${(j+1)%2?'홀':'짝'}) → ${(g%2)===(j%2)?'짝 맞음 ⭕':'짝 안 맞음 ❌'}`};
+   const os=shuf([...s]);return{p:'다음 중 실제로 있을 수 없는 간지는?',o:os,a:bad,why:`천간과 지지는 같이 한 칸씩 나가니까 홀수 번째는 홀수 번째끼리, 짝수 번째는 짝수 번째끼리만 만나요.\n천간 홀수: 甲丙戊庚壬 / 짝수: 乙丁己辛癸\n지지 홀수: 子寅辰午申戌 / 짝수: 丑卯巳未酉亥\n`+os.map(odd).join('\n')}}
   if(t===8){const y=rint(1930,1990);const a=`${y+60}년`;return{p:`${y}년(${gname(y)}년)에 태어난 사람이 환갑을 맞는 해는?`,o:shuf([a,`${y+50}년`,`${y+61}년`,`${y+12}년`,`${y+120}년`]),a,why:`환갑 = 태어난 해의 간지(${gname(y)})가 다시 돌아오는 해 = 60년 뒤`}}
   const y=pick([...EV.map(e=>e[0]),rint(1950,2090)]);const a=ANI[jIdx(y)];return{p:`${y}년(${gname(y)}년)에 태어난 사람의 띠는?`,o:gjOpt(ANI,a,5),a,why:`${calc(y)} → ${JIH[jIdx(y)]} = ${ANI[jIdx(y)]}`};
  },
@@ -934,7 +935,7 @@ function gjCard(){
   <div class="q" style="margin-top:10px">${esc(q.p)}</div>
   ${q.ctx?`<div class="hj" style="text-align:center;font-size:clamp(28px,8vw,44px);margin:10px 0;letter-spacing:2px">${esc(q.ctx)}</div>`:''}
   <div class="opts">${q.o.map((o,i)=>{let c='';if(done){if(o===q.a)c=' ok';else if(o===D.ans)c=' bad'}return `<button class="opt${c}" data-gjo="${i}"${done?' disabled':''}><span class="n">${i+1}</span><span>${esc(o)}</span></button>`}).join('')}</div>
-  ${done?`<div class="exp ${D.ans===q.a?'ok':'bad'}"><b>${D.ans===q.a?'정답!':'정답은 '+esc(q.a)}</b><div>${esc(q.why)}</div></div><button class="btn" style="width:100%;margin-top:12px" data-gjn="1">다음</button>`:''}
+  ${done?`<div class="exp ${D.ans===q.a?'ok':'bad'}"><b>${D.ans===q.a?'정답!':'정답은 '+esc(q.a)}</b><div style="white-space:pre-line">${esc(q.why)}</div></div><button class="btn" style="width:100%;margin-top:12px" data-gjn="1">다음</button>`:''}
  </div>`;
 }
 function rGanji(){
@@ -947,6 +948,9 @@ function rGanji(){
  <section class="card"><h3>간지 외우기 팁</h3>
  <p><b>천간 10</b>은 두 글자씩 리듬으로: <span class="hj">甲乙</span> 갑을 · <span class="hj">丙丁</span> 병정 · <span class="hj">戊己</span> 무기 · <span class="hj">庚辛</span> 경신 · <span class="hj">壬癸</span> 임계</p>
  <p><b>지지 12</b>는 띠랑 같이: <span class="hj">子丑</span> 쥐소 · <span class="hj">寅卯</span> 호토 · <span class="hj">辰巳</span> 용뱀 · <span class="hj">午未</span> 말양 · <span class="hj">申酉</span> 원닭 · <span class="hj">戌亥</span> 개돼</p>
+ <h3 style="margin-top:14px">있을 수 없는 간지 (홀짝 규칙)</h3>
+ <p>천간(10개)과 지지(12개)는 해마다 <b>함께 한 칸씩</b> 나가요. 甲子(1·1) → 乙丑(2·2) → 丙寅(3·3) … 천간이 끝나면 다시 甲부터: 甲戌(1·11), 乙亥(2·12), 丙子(3·1) …<br>10도 12도 짝수라서 <b>홀수 번째는 홀수 번째끼리, 짝수 번째는 짝수 번째끼리만</b> 만나요. 그래서 짝이 60개뿐이에요 (120개 ✗).</p>
+ <div class="mut" style="line-height:1.9"><b>천간</b> 홀수 <span class="hj">甲丙戊庚壬</span> (갑병무경임) / 짝수 <span class="hj">乙丁己辛癸</span> (을정기신계)<br><b>지지</b> 홀수 <span class="hj">子寅辰午申戌</span> (자인진오신술) / 짝수 <span class="hj">丑卯巳未酉亥</span> (축묘사미유해)<br>예) <span class="hj">辛申</span>: 辛 8번째(짝) + 申 9번째(홀) → 없는 간지 ❌ · <span class="hj">甲丑</span>도 같은 이유로 없어요</div>
  <h3 style="margin-top:14px">헷갈리는 생김새</h3>
  <div class="mut" style="line-height:1.9">
  <span class="hj">甲 · 申 · 由</span> 갑은 아래로만, 신은 위아래 다, 유(말미암을)는 위로만 뚫림<br>
