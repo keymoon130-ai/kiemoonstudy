@@ -615,7 +615,19 @@ const NOTE7=[
   ${TIPS.plus('① 의문사 when “언제”: When is his birthday?<br>② 기타 시간 접속사: while(~하는 동안), as(~하면서, ~할 때), before(~하기 전에), after(~한 후에), until(~할 때까지)<br>Before you ride a bike, you should wear a helmet. / Please wait here until I come back.')}`}
 ];
 /* ===== 상태 ===== */
-const TABS=[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']];
+
+/* ---------- 유형 목록 ---------- */
+const TGRP=[['07','Lesson 07 (비교급 · when · 의견/공감 대화)'],['08','Lesson 08 (수여동사 · that)'],['mix','공통 (어법 종합)']];
+const tyNo=id=>{const t=TYPES.find(x=>x[0]===id);if(!t)return '';const gi=TGRP.findIndex(g=>g[0]===t[2]);const k=TYPES.filter(x=>x[2]===t[2]).indexOf(t);return `${gi+1}-${String(k+1).padStart(2,'0')}`};
+const TYX={open:new Set(),ex:{}};
+function tyGen(id){const old=LES;LES=new Set(['07','08']);try{return GEN[id]()}finally{LES=old}}
+function tyAns(q){if(Array.isArray(q.a))return q.a.join(' / ');return q.a}
+function rTypes(){return `<div class="card"><h2>유형 목록</h2><div class="mut">시험에 나오는 유형을 Lesson별로 모았어요. 예시를 보고 ‘이 유형만 풀기’로 그 유형만 계속 풀 수 있어요.</div><div class="stat" style="margin-top:8px"><span>전체 <b>${TYPES.length}</b>개 유형</span></div></div>
+ ${TGRP.map(([g,gl],gi)=>{const ts=TYPES.filter(t=>t[2]===g);return `<section class="card"><h3>${gi+1}. ${esc(gl)} <span class="mut" style="font-weight:500">(${ts.length}종)</span></h3>${ts.map(t=>{const op=TYX.open.has(t[0]);const q=TYX.ex[t[0]];return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:10px"><b style="color:var(--priT);min-width:44px">${tyNo(t[0])}</b><div style="flex:1"><div style="font-weight:700">${esc(t[1])}</div>
+ <div class="chips" style="margin-top:8px"><button class="chip${op?' on':''}" data-tyx="${t[0]}">${op?'예시 닫기':'예시 보기'}</button>${op?`<button class="chip" data-tyn="${t[0]}">다른 예시</button>`:''}<button class="chip" data-tyo="${t[0]}" style="background:var(--pri);color:#fff;border-color:var(--pri)">이 유형만 풀기</button></div>
+ ${op&&q?`<div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)"><div style="font-weight:700">${esc(q.q)}</div>${q.ctx?`<div style="white-space:pre-line;margin-top:6px">${fmt(q.ctx)}</div>`:''}${q.o?`<ol style="margin:8px 0 0 18px;padding:0">${q.o.map(o=>{const ok=Array.isArray(q.a)?q.a.includes(o):o===q.a;return `<li${ok?' style="color:var(--ok);font-weight:700"':''}>${fmt(o)}</li>`}).join('')}</ol>`:''}<div style="margin-top:8px;font-weight:700;color:var(--ok)">정답: ${fmt(tyAns(q))}</div></div>`:''}</div></div></div>`}).join('')}</section>`}).join('')}`}
+
+const TABS=[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행'],['types','유형 목록']];
 const st={tab:'note',open:0,
  bank:{view:'setup',lessons:new Set(['07','08']),types:new Set(TYPES.map(t=>t[0])),n:20,list:[],i:0,score:0,done:0,wrong:[],ans:null,sel:new Set(),built:[],fromNote:false},
  game:{mode:'prep',queue:[],cur:null,ans:null,ok:0,bad:0,total:0,run:false}};
@@ -624,7 +636,7 @@ let wrongNote=store.get('eg_wrong',[]);let solved=store.get('eg_solved',0);
 /* ===== 렌더 ===== */
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([id,l])=>`<button class="tab${st.tab===id?' on':''}" data-tab="${id}">${l}</button>`).join('')}
 function go(t){st.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}renderTabs();render();window.scrollTo(0,0)}
-function render(){$('#main').innerHTML={note:rNote,game:rGame,bank:rBank}[st.tab]()}
+function render(){$('#main').innerHTML={note:rNote,game:rGame,bank:rBank,types:rTypes}[st.tab]()}
 
 function rNote(){
  const L=st.noteL||'07';const list=(L==='07'?NOTE7:NOTE).map((n,i)=>[n,i]);
@@ -742,7 +754,7 @@ function rBank(){
    ${q.multi&&!done?`<button class="btn" data-bsub="1" style="width:100%;margin-top:12px"${B.sel.size?'':' disabled'}>제출 (${B.sel.size}개 고름)</button>`:''}`;
   }
   const right=done&&B.right;
-  return `<div class="card pop"><div class="stat"><span>${B.i+1} / ${tot}</span><span>맞힘 <b>${B.score}</b></span><span>${esc((TYPES.find(t=>t[0]===q.type)||['',''])[1])}</span><button class="chip" style="margin-left:auto" data-bquit="1">그만하기</button></div>
+  return `<div class="card pop"><div class="stat"><span>${B.i+1} / ${tot}</span><span>맞힘 <b>${B.score}</b></span><span>${tyNo(q.type)} ${esc((TYPES.find(t=>t[0]===q.type)||['',''])[1])}</span><button class="chip" style="margin-left:auto" data-bquit="1">그만하기</button></div>
    ${tot!=='∞'?`<div class="bar"><i style="width:${(B.i/B.list.length*100).toFixed(1)}%"></i></div>`:'<div style="height:12px"></div>'}
    <div class="q">${esc(q.q)}${q.multi?' <span class="tag">모두 고르기</span>':''}</div>
    ${q.ctx?`<div class="card" style="margin:12px 0 0;border:1px solid var(--line);white-space:pre-line;font-size:17px;line-height:1.7">${fmt(q.ctx)}</div>`:''}
@@ -780,6 +792,9 @@ const reshuf=q=>q.order?{...q,words:shuf(q.words)}:(q.fixed||q.keep?q:{...q,o:sh
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.tab){go(d.tab);return}
+ if(d.tyx){if(TYX.open.has(d.tyx))TYX.open.delete(d.tyx);else{TYX.open.add(d.tyx);if(!TYX.ex[d.tyx])TYX.ex[d.tyx]=tyGen(d.tyx)}render();return}
+ if(d.tyn){TYX.ex[d.tyn]=tyGen(d.tyn);render();return}
+ if(d.tyo){const t=TYPES.find(x=>x[0]===d.tyo);const B=st.bank;if(t[2]!=='mix')B.lessons.add(t[2]);else B.lessons=new Set(['07','08']);B.types=new Set([t[0]]);B.n=0;B.fromNote=false;LES=new Set(B.lessons);st.tab='bank';try{history.replaceState(null,'','#bank')}catch(_){}renderTabs();bankStart([genQ([t[0]])]);return}
  if(d.nl){st.noteL=d.nl;st.open=0;render();return}
  if(d.acc!==undefined){st.open=st.open===+d.acc?-1:+d.acc;render();return}
  const G=st.game;

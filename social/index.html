@@ -381,6 +381,7 @@ const SUBJ={key:'soc',tabs:[['note','개념 정리'],['blank','빈칸 채우기'
   if(d.bso){BS.open.has(d.bso)?BS.open.delete(d.bso):BS.open.add(d.bso);render();return true}return false}};
 
 
+if(!SUBJ.tabs.some(t=>t[0]==='types'))SUBJ.tabs.push(['types','유형 목록']);
 const st={tab:SUBJ.tabs[0][0],open:0,topic:SUBJ.topics[0][0],
  bank:{view:'setup',topics:new Set(SUBJ.topics.map(t=>t[0])),types:new Set(SUBJ.TYPES.map(t=>t[0])),lv:new Set(['1','2','3','4']),n:20,list:[],i:0,score:0,done:0,wrong:[],ans:null,sel:new Set(),inp:'',fromNote:false},
  game:{mode:SUBJ.GAMES.length?SUBJ.GAMES[0].id:'',queue:[],cur:null,ans:null,ok:0,bad:0,total:0,run:false,intro:false,inf:true},x:{}};
@@ -388,7 +389,7 @@ let wrongNote=store.get(SUBJ.key+'_wrong',[]);let solved=store.get(SUBJ.key+'_so
 
 function renderTabs(){$('#tabs').innerHTML=SUBJ.tabs.map(([id,l])=>`<button class="tab${st.tab===id?' on':''}" data-tab="${id}">${l}</button>`).join('')}
 function go(t){st.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}renderTabs();render();window.scrollTo(0,0)}
-function render(){const f={note:rNote,game:rGame,bank:rBank,...(SUBJ.extraTabs||{})}[st.tab];$('#main').innerHTML=f();if(SUBJ.after)SUBJ.after();
+function render(){const f={note:rNote,game:rGame,bank:rBank,types:rTypes,...(SUBJ.extraTabs||{})}[st.tab];$('#main').innerHTML=f();if(SUBJ.after)SUBJ.after();
  const inp=$('#binp');if(inp)try{inp.focus({preventScroll:true})}catch(_){}}
 
 /* 개념 정리 */
@@ -421,6 +422,21 @@ function rGame(){
   <div class="opts">${gd.opts.map(([v,l],i)=>{let cl='';if(done){if(v===c.a)cl=' ok';else if(v===G.ans)cl=' bad'}return `<button class="opt${cl}" data-go="${v}"${done?' disabled':''}><span class="n">${i+1}</span><span>${l}</span></button>`}).join('')}</div>
   ${done?`<div class="exp ${G.ans===c.a?'ok':'bad'}"><b>${G.ans===c.a?'정답!':'아쉬워요 · 정답: '+esc((gd.opts.find(o=>o[0]===c.a)||['',''])[1])}</b><div>${esc(c.why||'')}</div></div><button class="btn" data-gnext="1" style="width:100%;margin-top:12px">다음</button>`:''}</div>`;
 }
+
+
+/* 유형 목록 */
+function typeNo(id){const t=SUBJ.TYPES.find(x=>x[0]===id);if(!t)return '';const ti=SUBJ.topics.findIndex(x=>x[0]===t[2]);const k=SUBJ.TYPES.filter(x=>x[2]===t[2]).indexOf(t);return `${ti+1}-${String(k+1).padStart(2,'0')}`}
+const TX={open:new Set(),ex:{}};
+function exHTML(q){const isA=o=>q.multi?q.a.includes(o):o===q.a;return `<div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)"><div style="font-weight:700">${fmt(q.q)}</div>${q.fig?`<div class="fig">${q.fig}</div>`:''}${q.ctx?`<div style="white-space:pre-line;margin-top:8px">${fmt(q.ctx)}</div>`:''}
+ ${q.o&&!q.input?`<ol style="margin:8px 0 0 18px;padding:0">${q.o.map((o,i)=>`<li${isA(o)?' style="color:var(--ok);font-weight:700"':''}>${q.oh?q.oh[i]:fmt(o)}</li>`).join('')}</ol>`:''}
+ <div style="margin-top:8px;font-weight:700;color:var(--ok)">정답: ${q.multi?q.a.map(fmt).join(', '):fmt(q.input?q.ashow||q.a:q.a)}</div></div>`}
+function rTypes(){
+ return `<div class="card"><h2>유형 목록</h2><div class="mut">시험에 나오는 유형을 단원별로 모았어요. 예시를 보고 ‘이 유형만 풀기’로 그 유형만 계속 풀 수 있어요.</div>
+ <div class="stat" style="margin-top:8px"><span>전체 <b>${SUBJ.TYPES.length}</b>개 유형</span></div></div>
+ ${SUBJ.topics.map(([tid,tl],ti)=>{const ts=SUBJ.TYPES.filter(t=>t[2]===tid);if(!ts.length)return '';return `<section class="card"><h3>${ti+1}. ${esc(tl)} <span class="mut" style="font-weight:500">(${ts.length}종)</span></h3>
+  ${ts.map(t=>{const no=typeNo(t[0]);const op=TX.open.has(t[0]);return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:10px;align-items:flex-start"><b style="color:var(--priT);min-width:44px">${no}</b><div style="flex:1"><div style="font-weight:700">${esc(t[1])}${t[3]?` <span class="tag">${LVN[t[3]]}</span>`:''}</div>${t[4]?`<div class="mut" style="font-size:14px;margin-top:2px">${esc(t[4])}</div>`:''}
+   <div class="chips" style="margin-top:8px"><button class="chip${op?' on':''}" data-tex="${t[0]}">${op?'예시 닫기':'예시 보기'}</button><button class="chip" data-tnew="${t[0]}"${op?'':' style="display:none"'}>다른 예시</button><button class="chip" data-tonly="${t[0]}" style="background:var(--pri);color:#fff;border-color:var(--pri)">이 유형만 풀기</button></div>
+   ${op?exHTML(TX.ex[t[0]]):''}</div></div></div>`}).join('')}</section>`}).join('')}`}
 
 /* 문제은행 */
 const LVN={'1':'기본','2':'중','3':'상 (고난도)','4':'최상 (초고난도)'};
@@ -463,7 +479,7 @@ function rBank(){
   else body=`<div class="opts">${q.o.map((o,i)=>{let cl='';if(done){if(isA(o))cl=' ok';else if(q.multi?B.ans.includes(o):o===B.ans)cl=' bad'}else if(q.multi&&B.sel.has(i))cl=' sel';
     return `<button class="opt${cl}" data-bo="${i}"${done?' disabled':''}><span class="n">${q.multi&&!done&&B.sel.has(i)?'✓':i+1}</span>${q.oh?`<span>${q.oh[i]}</span>`:`<span>${fmt(o)}</span>`}</button>`}).join('')}</div>
    ${q.multi&&!done?`<button class="btn" data-bsub="1" style="width:100%;margin-top:12px"${B.sel.size?'':' disabled'}>제출 (${B.sel.size}개 고름)</button>`:''}`;
-  return `<div class="card pop"><div class="stat"><span>${B.i+1} / ${tot}</span><span>맞힘 <b>${B.score}</b></span><span>${esc((SUBJ.TYPES.find(t=>t[0]===q.type)||['',''])[1])}${q.lv?` · ${LVN[q.lv]}`:''}</span><button class="chip" style="margin-left:auto" data-bquit="1">그만하기</button></div>
+  return `<div class="card pop"><div class="stat"><span>${B.i+1} / ${tot}</span><span>맞힘 <b>${B.score}</b></span><span>${typeNo(q.type)} ${esc((SUBJ.TYPES.find(t=>t[0]===q.type)||['',''])[1])}${q.lv?` · ${LVN[q.lv]}`:''}</span><button class="chip" style="margin-left:auto" data-bquit="1">그만하기</button></div>
    ${tot!=='∞'?`<div class="bar"><i style="width:${(B.i/B.list.length*100).toFixed(1)}%"></i></div>`:'<div style="height:12px"></div>'}
    <div class="q">${fmt(q.q)}${q.multi?' <span class="tag">모두 고르기</span>':''}</div>
    ${q.fig?`<div class="fig">${q.fig}</div>`:''}
@@ -497,6 +513,9 @@ document.addEventListener('click',e=>{
  if(d.acc!==undefined){st.open=st.open===+d.acc?-1:+d.acc;render();return}
  if(d.ins){const i=$('#binp');if(!i)return;const s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+d.ins+i.value.slice(en);i.focus();try{i.setSelectionRange(s+d.ins.length,s+d.ins.length)}catch(_){}return}
  if(SUBJ.onClick&&SUBJ.onClick(d,b))return;
+ if(d.tex){if(TX.open.has(d.tex))TX.open.delete(d.tex);else{TX.open.add(d.tex);if(!TX.ex[d.tex])TX.ex[d.tex]=genQ([d.tex])}render();return}
+ if(d.tnew){TX.ex[d.tnew]=genQ([d.tnew]);render();return}
+ if(d.tonly){const t=SUBJ.TYPES.find(x=>x[0]===d.tonly);const B=st.bank;B.topics.add(t[2]);B.types=new Set([t[0]]);if(t[3])B.lv.add(String(t[3]));B.n=0;B.fromNote=false;st.tab='bank';try{history.replaceState(null,'','#bank')}catch(e){}renderTabs();bankStart([genQ([t[0]])]);window.scrollTo(0,0);return}
  const G=st.game;
  if(d.gm){G.mode=d.gm;G.run=false;G.intro=false;render();return}
  if(d.ginf!==undefined){G.inf=d.ginf==='1';render();return}

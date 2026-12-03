@@ -500,7 +500,7 @@ const gIdx=y=>(((y-4)%10)+10)%10, jIdx=y=>(((y-4)%12)+12)%12;
 const gname=y=>GAN[gIdx(y)]+JI[jIdx(y)];
 
 /* ---------- 상태 ---------- */
-const TABS=[['note','암기 노트'],['learn','처음 외우기'],['key','시험 핵심'],['drill','한자 외우기'],['confuse','헷갈리는 한자'],['quiz','문제 풀기'],['review','전단원 복습'],['ganji','간지'],['zodiac','12지신 게임']];
+const TABS=[['note','암기 노트'],['learn','처음 외우기'],['key','시험 핵심'],['drill','한자 외우기'],['confuse','헷갈리는 한자'],['quiz','문제 풀기'],['review','전단원 복습'],['ganji','간지'],['zodiac','12지신 게임'],['types','유형 목록']];
 const DUNITS=[...UNITS.map(u=>[u.id,u.no==='+'?'학습지':u.no+'단원']),['x','성어 속 한자'],['gan','천간 (간지)'],['ji','지지 · 12지신']];
 const st={tab:'note',unit:0,hide:{h:0,r:0,m:0},open:{},
  ln:{mode:'set',units:new Set(DUNITS.map(u=>u[0])),key:false,si:-1,step:'see',rq:[],rev:false,qs:[],qi:0,qans:null,rgHide:false,story:0,
@@ -518,7 +518,7 @@ function renderTabs(){
 }
 function go(tab){st.tab=tab;try{if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab)}catch(e){}renderTabs();render();window.scrollTo(0,0)}
 function render(){
- const f={note:rNote,learn:rLearn,key:rKey,drill:rDrill,confuse:rConfuse,quiz:rQuiz,review:rReview,ganji:rGanji,zodiac:rZodiac}[st.tab];
+ const f={note:rNote,learn:rLearn,key:rKey,drill:rDrill,confuse:rConfuse,quiz:rQuiz,review:rReview,ganji:rGanji,zodiac:rZodiac,types:rTypes}[st.tab];
  $('#main').innerHTML=f();
  if(st.tab==='ganji')drawCalc();
  if(st.tab==='drill'){const n=$('#dinp')||$('[data-dnext]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
@@ -938,6 +938,27 @@ function gjCard(){
   ${done?`<div class="exp ${D.ans===q.a?'ok':'bad'}"><b>${D.ans===q.a?'정답!':'정답은 '+esc(q.a)}</b><div style="white-space:pre-line">${esc(q.why)}</div></div><button class="btn" style="width:100%;margin-top:12px" data-gjn="1">다음</button>`:''}
  </div>`;
 }
+
+/* ---------- 유형 목록 ---------- */
+const TL=(()=>{const L=[];
+ UNITS.forEach(u=>{const n=HQ.filter(q=>q[0]===u.id).length;if(!n)return;L.push({g:0,id:'q_'+u.id,l:`${u.no==='+'?'학습지':u.no+'단원'} ${u.name} 교과서형`,d:`${u.sub||''} · ${n}문제`,ex:()=>{const q=pick(hand(new Set([u.id])));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.units=new Set([u.id]);z.auto=false;z.key=false;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}})});
+ L.push({g:0,id:'q_key',l:'시험에 자주 나오는 문제 모음',d:'작년 기출과 출제 단골만',ex:()=>{const q=pick(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.key=true;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}});
+ const dr=(m,l,d,ex)=>L.push({g:1,id:'d_'+m,l,d,ex,go:()=>{const D=st.dr;D.mode=m;D.units=new Set(DUNITS.map(u=>u[0]));D.key=false;go('drill');drStart();render()}});
+ dr('name','이 한자의 이름은? (뜻·음 고르기)','한자를 보고 뜻과 음 고르기',()=>{const c=pick(DCH);return{p:`${c.h} 의 뜻과 음은?`,a:`${c.m} ${c.r}`}});
+ dr('shape','알맞은 모양은? (한자 고르기)','뜻과 음을 보고 모양이 비슷한 한자 중 고르기',()=>{const c=pick(DCH);return{p:`‘${c.m} ${c.r}’에 알맞은 한자는?`,a:c.h}});
+ dr('type','음 직접 쓰기','한자를 보고 음을 한글로 쓰기',()=>{const c=pick(DCH);return{p:`${c.h} 의 음은?`,a:c.r}});
+ L.push({g:1,id:'c_conf',l:'헷갈리는 한자 구별',d:'모양이 비슷한 한자 짝 (戊/戌, 鳥/烏 …)',ex:()=>({p:'헷갈리는 한자 탭에서 짝지어 비교해요',a:'예: 鳥(새 조) / 烏(까마귀 오)'}),go:()=>go('confuse')});
+ const gj=(m,l,d)=>L.push({g:2,id:'g_'+m,l,d,ex:()=>{const q=GJG[m]();return{p:q.p+(q.ctx?' '+q.ctx:''),o:q.o,a:q.a,why:q.why}},go:()=>{st.gj.dr.mode=m;gjNew();go('ganji');setTimeout(()=>{const el=document.querySelector('[data-gjm]');if(el)el.scrollIntoView({block:'center'})},50)}});
+ gj('exam','기출형 간지 문제','연도↔간지, 역사 사건, n년 뒤, 몇 번째, 바르게 읽기, 옳지 않은 설명, 환갑, 띠');gj('seq','천간·지지 순서 빈칸','순서 속 빈칸 채우기');gj('num','몇 번째 천간·지지','번호와 글자 연결');gj('dig','끝자리 · 나머지','연도 끝자리 → 천간, ÷12 나머지 → 지지');gj('ani','지지의 동물 · 시간','띠 동물과 子시 같은 시간');
+ L.push({g:2,id:'z_game',l:'12지신 게임',d:'동물 ↔ 지지 한자 짝 맞추기, 순서대로 누르기',ex:()=>({p:'12지신 게임 탭에서 동물과 한자를 빠르게 짝지어요',a:'子 쥐 · 丑 소 · 寅 호랑이 …'}),go:()=>go('zodiac')});
+ return L})();
+const TLG=['단원별 교과서형 문제','한자 외우기','간지 · 12지신'];
+const TLX={open:new Set(),ex:{}};
+function rTypes(){return `<div class="card"><h2>유형 목록</h2><div class="mut">시험에 나오는 유형을 모았어요. 예시를 보고 ‘이 유형만 풀기’로 바로 연습해요.</div><div class="stat" style="margin-top:8px"><span>전체 <b>${TL.length}</b>개 유형</span></div></div>
+ ${TLG.map((gl,gi)=>{const ts=TL.filter(t=>t.g===gi);return `<section class="card"><h3>${gi+1}. ${gl} <span class="mut" style="font-weight:500">(${ts.length}종)</span></h3>${ts.map((t,k)=>{const op=TLX.open.has(t.id);const ex=TLX.ex[t.id];return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:10px"><b style="color:var(--priT);min-width:44px">${gi+1}-${String(k+1).padStart(2,'0')}</b><div style="flex:1"><div style="font-weight:700">${esc(t.l)}</div><div class="mut" style="font-size:14px">${esc(t.d)}</div>
+ <div class="chips" style="margin-top:8px"><button class="chip${op?' on':''}" data-tlx="${t.id}">${op?'예시 닫기':'예시 보기'}</button>${op?`<button class="chip" data-tln="${t.id}">다른 예시</button>`:''}<button class="chip" data-tlo="${t.id}" style="background:var(--pri);color:#fff;border-color:var(--pri)">이 유형만 풀기</button></div>
+ ${op&&ex?`<div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)"><div style="font-weight:700">${esc(ex.p)}</div>${ex.o?`<ol style="margin:8px 0 0 18px;padding:0">${ex.o.map(o=>`<li${o===ex.a?' style="color:var(--ok);font-weight:700"':''}>${esc(o)}</li>`).join('')}</ol>`:''}<div style="margin-top:8px;font-weight:700;color:var(--ok)">정답: ${esc(ex.a)}</div>${ex.why?`<div class="mut" style="margin-top:4px;white-space:pre-line">${esc(ex.why)}</div>`:''}</div>`:''}</div></div></div>`}).join('')}</section>`}).join('')}`}
+
 function rGanji(){
  const G=st.gj;if(!G.pq)newGP();
  const p=G.pq,done=G.pa!==null;
@@ -1014,6 +1035,9 @@ function zEnd(head){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,.cov');if(!b)return;const d=b.dataset;
  if(b.classList.contains('cov')&&!b.matches('button')){b.classList.toggle('open');return}
+ if(d.tlx){if(TLX.open.has(d.tlx))TLX.open.delete(d.tlx);else{TLX.open.add(d.tlx);if(!TLX.ex[d.tlx])TLX.ex[d.tlx]=TL.find(x=>x.id===d.tlx).ex()}render();return}
+ if(d.tln){TLX.ex[d.tln]=TL.find(x=>x.id===d.tln).ex();render();return}
+ if(d.tlo){TL.find(x=>x.id===d.tlo).go();window.scrollTo(0,0);return}
  if(d.tab){go(d.tab);return}
  if(d.unit!==undefined){st.unit=+d.unit;render();window.scrollTo(0,0);return}
  if(d.hide){st.hide[d.hide]=st.hide[d.hide]?0:1;render();return}
