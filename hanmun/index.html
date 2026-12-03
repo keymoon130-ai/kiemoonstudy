@@ -508,7 +508,7 @@ const st={tab:'note',unit:0,hide:{h:0,r:0,m:0},open:{},
  quiz:{view:'setup',units:new Set(UNITS.map(u=>u.id)),n:20,auto:true,key:false,list:[],i:0,score:0,wrong:[],ans:null,fromNote:false},
  rv:{mode:'card',units:new Set(UNITS.map(u=>u.id)),kind:'all',key:false,deck:[],cur:0,flip:false,known:0,q:''},
  dr:{mode:'one',units:new Set(DUNITS.map(u=>u[0])),key:false,run:false,queue:[],cur:null,type:'',o:[],ans:null,ok:0,bad:0,total:0,oi:0,peek:false,inp:''},
- gj:{y:2026,pq:null,pa:null,ps:0,pt:0,dr:{mode:'mix',q:null,ans:null,ok:0,bad:0}},
+ gj:{y:2026,pq:null,pa:null,ps:0,pt:0,dr:{mode:'exam',q:null,ans:null,ok:0,bad:0}},
  zd:{mode:'a2h',run:false,order:[],i:0,score:0,t0:0,ans:null,next:0,best:store.get('hm_zbest',{})}};
 let wrongNote=store.get('hm_wrong',[]);
 
@@ -877,6 +877,33 @@ function newGP(){const y=1880+Math.floor(Math.random()*200);const a=gname(y);
 /* ---------- 간지 외우기 ---------- */
 const gjOpt=(arr,ans,n)=>{const o=new Set([ans]);let g=0;while(o.size<n&&g++<200)o.add(pick(arr));return shuf([...o])};
 const GJG={
+ exam(){
+  const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const EV=[[1592,'임진왜란'],[1597,'정유재란'],[1636,'병자호란'],[1866,'병인양요'],[1871,'신미양요'],[1882,'임오군란'],[1884,'갑신정변'],[1894,'갑오개혁'],[1895,'을미사변'],[1905,'을사늑약'],[1910,'경술국치'],[1919,'기미독립선언(3·1 운동)']];
+  const nm=(g,j)=>GAN[(g%10+10)%10]+JI[(j%12+12)%12];const hj=(g,j)=>GANH[(g%10+10)%10]+JIH[(j%12+12)%12];
+  const near=(g,j,ans)=>{const s=new Set([ans]);for(const[a,b]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[2,0],[0,2],[0,6],[5,0]])){s.add(nm(g+a,j+b));if(s.size>=5)break}return shuf([...s])};
+  const calc=y=>`끝자리 ${((y%10)+10)%10} → ${GANH[gIdx(y)]}(${GAN[gIdx(y)]}) · ${y} ÷ 12 = ${Math.floor(y/12)} … ${((y%12)+12)%12} → ${JIH[jIdx(y)]}(${JI[jIdx(y)]})`;
+  const t=rint(0,9);
+  if(t===0){const[y,e]=pick(EV);const a=gname(y);return{p:`${y}년, ${e}! 이 해의 간지는?`,o:near(gIdx(y),jIdx(y),a),a,why:`${calc(y)} → ${a}년. 그래서 사건 이름이 ‘${e.slice(0,2)}’로 시작해요.`}}
+  if(t===1){const y=rint(1950,2090);const a=`${gname(y)}년 (${ANI[jIdx(y)]}띠)`;const s=new Set([a]);for(const[d1,d2]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[2,0]])){s.add(`${nm(gIdx(y)+d1,jIdx(y)+d2)}년 (${ANI[((jIdx(y)+d2)%12+12)%12]}띠)`);if(s.size>=5)break}
+   return{p:`${y}년은 무슨 해일까요?`,o:shuf([...s]),a,why:`${calc(y)} → ${gname(y)}년, ${JIH[jIdx(y)]} = ${ANI[jIdx(y)]}`}}
+  if(t===2){const y=rint(1900,2090);const a=`${y}년`;const s=new Set([a]);for(const d of shuf([1,-1,2,10,-10,12,-12,6,30])){s.add(`${y+d}년`);if(s.size>=5)break}
+   return{p:`다음 중 ${gname(y)}년(${GANH[gIdx(y)]}${JIH[jIdx(y)]}年)인 것은?`,o:shuf([...s]),a,why:`${calc(y)} → ${gname(y)}. 같은 간지는 60년마다 돌아와요.`}}
+  if(t===3){const y=rint(1950,2080);const n=pick([1,1,2,10,12,60]);const y2=y+n;const a=gname(y2);
+   return{p:`올해가 ${gname(y)}년(${GANH[gIdx(y)]}${JIH[jIdx(y)]}年)이라면 ${n}년 뒤는 무슨 해일까요?`,o:near(gIdx(y2),jIdx(y2),a),a,why:n===60?'60년 뒤엔 같은 간지가 다시 와요 (환갑).':`천간은 ${n}칸, 지지도 ${n}칸 뒤로 → ${GANH[gIdx(y)]}→${GANH[gIdx(y2)]}, ${JIH[jIdx(y)]}→${JIH[jIdx(y2)]} → ${a}`}}
+  if(t===4){const y=rint(1900,2090);const g=gIdx(y),j=jIdx(y);const a=`${g+1}번째 천간 · ${j+1}번째 지지`;const s=new Set([a]);for(const[d1,d2]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[0,2],[-1,-1],[-2,0],[0,-2],[2,2]])){const g2=g+d1,j2=j+d2;if(g2<0||g2>9||j2<0||j2>11)continue;s.add(`${g2+1}번째 천간 · ${j2+1}번째 지지`);if(s.size>=5)break}
+   return{p:`${GANH[g]}${JIH[j]}년(${gname(y)}년)의 ${GANH[g]}과 ${JIH[j]}는 각각 몇 번째일까요?`,o:shuf([...s]),a,why:`천간 ${GAN.map((x,i)=>`${i+1}${x}`).join(' ')} / 지지 ${JI.map((x,i)=>`${i+1}${x}`).join(' ')}`}}
+  if(t===5){const TR={'戊':'술','戌':'무','己':'사','巳':'기','申':'갑','甲':'신','午':'우','未':'말','壬':'왕','辛':'행','丙':'내'};let y,g,j;for(let k=0;k<50;k++){y=rint(1900,2090);g=gIdx(y);j=jIdx(y);if(TR[GANH[g]]||TR[JIH[j]])break}
+   const a=gname(y);const s=new Set([a]);if(TR[GANH[g]])s.add(TR[GANH[g]]+JI[j]);if(TR[JIH[j]])s.add(GAN[g]+TR[JIH[j]]);if(TR[GANH[g]]&&TR[JIH[j]])s.add(TR[GANH[g]]+TR[JIH[j]]);for(const x of near(g,j,a)){s.add(x);if(s.size>=5)break}
+   return{p:'다음 간지를 바르게 읽은 것은?',ctx:`${GANH[g]}${JIH[j]}年`,o:shuf([...s].slice(0,5)),a,why:`${GANH[g]} = ${GAN[g]}, ${JIH[j]} = ${JI[j]} · 헷갈리는 짝: 戊무/戌술, 己기/巳사, 甲갑/申신, 午오/牛우, 未미/末말, 壬임/王왕`}}
+  if(t===6){const T=['천간은 10개, 지지는 12개이다','천간과 지지를 짝지으면 모두 60개의 간지가 생긴다','같은 간지는 60년마다 돌아온다','천간은 연도의 끝자리로 알 수 있다','지지는 연도를 12로 나눈 나머지로 알 수 있다','지지는 열두 동물(띠)과 연결된다','子시는 밤 11시부터 새벽 1시까지이다'];
+   const F=[['천간과 지지를 짝지으면 모두 120개의 간지가 생긴다','10 × 12 = 120이 아니라 홀수끼리·짝수끼리만 짝지어서 60개'],['甲丑년은 甲子년 바로 다음 해이다','甲은 홀수 번째, 丑은 짝수 번째라 甲丑년은 없어요. 甲子 다음은 乙丑'],['같은 간지는 12년마다 돌아온다','띠는 12년마다지만 간지는 60년마다'],['천간은 12개, 지지는 10개이다','천간 10개, 지지 12개'],['戌은 ‘무’라고 읽는다','戌은 술(개), 무는 戊'],['午는 소를 나타낸다','午는 말, 소는 丑'],['환갑은 태어난 지 50년이 되는 해이다','태어난 해의 간지가 다시 오는 60년']];
+   const f=pick(F);return{p:'간지에 대한 설명으로 옳지 않은 것은?',o:shuf([f[0],...shuf(T).slice(0,4)]),a:f[0],why:f[1]}}
+  if(t===7){const bad=(()=>{for(;;){const g=rint(0,9),j=rint(0,11);if(g%2!==j%2)return GANH[g]+JIH[j]+`(${GAN[g]}${JI[j]})`}})();const s=new Set([bad]);while(s.size<5){const y=rint(1,60);s.add(GANH[gIdx(y)]+JIH[jIdx(y)]+`(${gname(y)})`)}
+   return{p:'다음 중 실제로 있을 수 없는 간지는?',o:shuf([...s]),a:bad,why:`천간과 지지는 홀수 번째끼리, 짝수 번째끼리만 짝지어요. ${bad}는 ${bad[0]}이 ${GANH.indexOf(bad[0])+1}번째, ${bad[1]}가 ${JIH.indexOf(bad[1])+1}번째라 짝이 안 맞아요.`}}
+  if(t===8){const y=rint(1930,1990);const a=`${y+60}년`;return{p:`${y}년(${gname(y)}년)에 태어난 사람이 환갑을 맞는 해는?`,o:shuf([a,`${y+50}년`,`${y+61}년`,`${y+12}년`,`${y+120}년`]),a,why:`환갑 = 태어난 해의 간지(${gname(y)})가 다시 돌아오는 해 = 60년 뒤`}}
+  const y=pick([...EV.map(e=>e[0]),rint(1950,2090)]);const a=ANI[jIdx(y)];return{p:`${y}년(${gname(y)}년)에 태어난 사람의 띠는?`,o:gjOpt(ANI,a,5),a,why:`${calc(y)} → ${JIH[jIdx(y)]} = ${ANI[jIdx(y)]}`};
+ },
  seq(){const isG=Math.random()<.45;const H=isG?GANH:JIH,R=isG?GAN:JI,n=H.length;const st0=Math.floor(Math.random()*(n-4));const k=st0+Math.floor(Math.random()*5);
   const byR=Math.random()<.4;const lab=i=>byR?R[i]:`${H[i]}(${R[i]})`;
   const win=[0,1,2,3,4].map(j=>st0+j).map(i=>i===k?'□':(byR?R[i]:H[i])).join('  ');
@@ -897,10 +924,10 @@ const GJG={
   if(x===2)return{p:`${JIH[k]}(${JI[k]})시는 몇 시일까요?`,o:gjOpt(TIME,TIME[k],5),a:TIME[k],why:why+' (子시 23~01시부터 2시간씩)'};
   return{p:`${TIME[k]}는 무슨 시일까요?`,o:gjOpt(JIH.map((h,i)=>`${h}(${JI[i]})시`),`${JIH[k]}(${JI[k]})시`,5),a:`${JIH[k]}(${JI[k]})시`,why:why+' (子시 23~01시부터 2시간씩)'};}
 };
-function gjNew(){const D=st.gj.dr;const m=D.mode==='mix'?pick(Object.keys(GJG)):D.mode;D.q=GJG[m]();D.ans=null}
+function gjNew(){const D=st.gj.dr;const m=D.mode==='mix'?pick(Object.keys(GJG).filter(k=>k!=='exam')):D.mode;D.q=GJG[m]();D.ans=null}
 function gjCard(){
  const D=st.gj.dr;if(!D.q)gjNew();const q=D.q,done=D.ans!==null;
- const modes=[['mix','섞어서'],['seq','순서 빈칸'],['num','몇 번째'],['dig','끝자리 · 나머지'],['ani','동물 · 시간']];
+ const modes=[['exam','기출형 (시험처럼)'],['mix','섞어서'],['seq','순서 빈칸'],['num','몇 번째'],['dig','끝자리 · 나머지'],['ani','동물 · 시간']];
  return `<div class="card"><h2>간지 외우기</h2><div class="mut">천간 10개, 지지 12개의 순서·번호·끝자리·동물·시간을 외워요. 문제는 계속 새로 나와요.</div>
   <div class="chips" style="margin-top:10px">${modes.map(([m,l])=>`<button class="chip${D.mode===m?' on':''}" data-gjm="${m}">${l}</button>`).join('')}</div>
   <div class="stat" style="margin-top:10px"><span>맞힘 <b>${D.ok}</b></span><span>틀림 <b>${D.bad}</b></span></div>
