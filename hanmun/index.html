@@ -770,13 +770,39 @@ function genAuto(items,k){
 }
 function hand(units){return HQ.filter(q=>units.has(q[0])).map(([u,q,o,e])=>{const r=mk(q,o[0],o.slice(1),e,u);return r})}
 
+/* ---------- 추가 유형 ---------- */
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const XFIND=h=>ALL.find(i=>i.h===h)||DCH.find(i=>i.h===h);
+const SY=ALL.filter(i=>!i.c&&!/\s/.test(i.h)&&i.h.length>=4&&['u6','u7','u10','u11','u12'].includes(i.u)).filter((x,i,a)=>x.h!=='東西南北'&&a.findIndex(y=>y.h===x.h)===i);
+const ZZ={'병렬 관계':['左右','高低','父母','內外','長短'],'수식 관계':['四季','明月','高山','落花'],'주술 관계':['人和','山高','月明','花落'],'술목 관계':['交友','卒業','協力','讀書','植木','治國','修身'],'술보 관계':['入學','下校','多情','有名','登山','乘車']};
+const ZZM={山高:['산고','산이 높음']};const zInfo=h=>{const i=ALL.find(x=>x.h===h);return i?[i.r,short(i.m)]:ZZM[h]||['',''];};
+const ANT=[['高','低'],['長','短'],['內','外'],['左','右'],['有','無'],['多','少'],['強','弱'],['輕','重'],['南','北'],['東','西'],['父','母'],['喜','悲'],['善','惡'],['是','非'],['苦','樂'],['開','閉'],['朝','暮']].filter(p=>p.every(XFIND));
+const cLab=h=>{const c=XFIND(h);return c&&c.c?`${h}(${c.m} ${c.r})`:h};
+const XG={
+ x_blank:()=>{const it=pick(SY);const cs=[...it.h];const k=rint(0,cs.length-1);const ans=cs[k];const shown=cs.map((c,i)=>i===k?'□':c).join('');
+  const pool=shuf([...new Set(DCH.filter(c=>c.c&&c.h.length===1&&!cs.includes(c.h)).map(c=>c.h))]).slice(0,4);
+  return mk(`성어 “${shown}”(${it.r})의 □에 들어갈 한자는?\n뜻: ${short(it.m)}`,ans,pool,`${it.h}(${it.r}) = ${short(it.m)} · □ = ${cLab(ans)}`,it.u)},
+ x_mean:()=>{const it=pick(SY);const oth=shuf(SY.filter(x=>x.h!==it.h&&short(x.m)!==short(it.m))).slice(0,4);
+  if(rint(0,1))return mk(`다음 뜻을 가진 성어는?\n“${short(it.m)}”`,it.h,oth.map(x=>x.h),`${it.h}(${it.r}) = ${short(it.m)}`,it.u);
+  return mk(`성어 “${it.h}”의 뜻으로 알맞은 것은?`,short(it.m),oth.map(x=>short(x.m)),`${it.h}(${it.r}) = ${short(it.m)}`,it.u)},
+ x_zz:()=>{const ks=Object.keys(ZZ);const k=pick(ks);const w=pick(ZZ[k]);const[r,m]=zInfo(w);
+  if(rint(0,1))return mk(`단어 “${w}”(${r}: ${m})의 짜임은?`,k,ks.filter(x=>x!==k),`${w} = ${m} → ${k}`,'u13');
+  const oth=ks.filter(x=>x!==k).map(x=>pick(ZZ[x]));return mk(`짜임이 ${k}인 단어는?`,w,oth,`${w}(${r}) = ${m} → ${k} · `+oth.map(o=>`${o} ${Object.keys(ZZ).find(x=>ZZ[x].includes(o))}`).join(', '),'u13')},
+ x_ant:()=>{const p=pick(ANT);const sw=rint(0,1);const[a,b]=sw?[p[1],p[0]]:p;
+  if(rint(0,1)){const pool=shuf([...new Set(ANT.flat().filter(x=>x!==a&&x!==b))]).slice(0,4);return mk(`“${cLab(a)}”와(과) 뜻이 반대(상대)되는 한자는?`,b,pool,`${cLab(a)} ↔ ${cLab(b)}`,'u6')}
+  const all=ANT.flat();const bad=new Set();let g=0;while(bad.size<4&&g++<200){const x=pick(all),y=pick(all);if(x!==y&&!ANT.some(q=>(q[0]===x&&q[1]===y)||(q[0]===y&&q[1]===x)))bad.add(`${x} - ${y}`)}
+  return mk('뜻이 서로 반대(상대)되는 한자끼리 짝지은 것은?',`${a} - ${b}`,[...bad],`${cLab(a)} ↔ ${cLab(b)}`,'u6')},
+ x_read:()=>{const it=pick(WD.filter(i=>i.h.length>=2&&i.h.length<=5));return{q:`한자어 “${it.h}”의 음을 한글로 쓰세요.`,o:[],a:it.r,inp:1,e:`${it.h}(${it.r}) = ${short(it.m)}`,u:it.u,hj:false}}};
+const XT=[['x_blank','성어 빈칸 채우기','□에 들어갈 한자 고르기'],['x_mean','성어 ↔ 뜻','뜻 보고 성어, 성어 보고 뜻 고르기'],['x_zz','단어 짜임 분류','병렬·수식·주술·술목·술보 구별'],['x_ant','반대·상대 뜻 한자 짝','高↔低처럼 뜻이 반대인 한자 찾기'],['x_read','한자어 음 쓰기','한자어를 보고 음을 한글로 직접 쓰기']];
+function genX(types,n){const r=[];const seen=new Set();let g=0;while(r.length<n&&g++<n*20){const q=XG[pick(types)]();const k=q.q+'|'+q.a;if(q.inp||q.o.length>=5){if(!seen.has(k)){seen.add(k);r.push(q)}}}return r}
+
 /* ---------- 문제 풀기 ---------- */
 function startQuiz(list){const z=st.quiz;z.list=list;z.i=0;z.score=0;z.wrong=[];z.ans=null;z.view='play';render()}
 function buildQuiz(){
  const z=st.quiz;const items=ALL.filter(i=>z.units.has(i.u));
  if(z.key){const p=shuf(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return z.n>=999?p:p.slice(0,z.n)}
  let pool=hand(z.units);
- if(z.auto)pool=pool.concat(genAuto(items,Math.max(10,Math.round(z.n*0.5))));
+ if(z.auto)pool=pool.concat(genAuto(items,Math.max(10,Math.round(z.n*0.5))),genX(XT.map(x=>x[0]),Math.max(6,Math.round(z.n*0.3))));
  pool=shuf(pool);const seen=new Set();pool=pool.filter(q=>{const k=q.q+'|'+q.a;if(seen.has(k))return false;seen.add(k);return true});
  return z.n>=999?pool:pool.slice(0,z.n);
 }
@@ -807,6 +833,7 @@ function rQuiz(){
    <div class="stat"><span>${z.i+1} / ${tot}</span><span>맞힘 <b>${z.score}</b></span><span>${esc(uName(q.u))}</span><button class="chip" style="margin-left:auto" data-qquit="1">그만하기</button></div>
    <div class="bar"><i style="width:${(z.i/tot*100).toFixed(1)}%"></i></div>
    <div class="q">${esc(q.q)}</div>
+   ${q.inp?`<div class="row" style="margin-top:12px"><input class="inp" id="qinp" autocomplete="off" placeholder="한글로 음 쓰기" ${done?'disabled':''} value="${done?esc(z.ans):''}" style="flex:1 1 200px">${done?'':'<button class="btn" data-qtyp="1">확인</button>'}</div>`:''}
    <div class="opts">${q.o.map((o,i)=>{let cls='';if(done){if(o===q.a)cls=' ok';else if(o===z.ans)cls=' bad'}
     return `<button class="opt${cls}" data-qo="${i}"${done?' disabled':''}><span class="n">${i+1}</span><span${q.hj?' class="hj"':''}>${esc(o)}</span></button>`}).join('')}</div>
    ${done?`<div class="exp ${z.ans===q.a?'ok':'bad'}"><b>${z.ans===q.a?'정답이에요!':'아쉬워요. 정답은 “'+esc(q.a)+'”'}</b><div>${esc(q.e)}</div></div>
@@ -819,8 +846,8 @@ function rQuiz(){
  ${z.wrong.length?`<div class="card"><h3>틀린 문제 (${z.wrong.length})</h3><div class="wl">${z.wrong.map(q=>`<div class="w" style="grid-template-columns:1fr"><div>${esc(q.q)}</div><div class="rd${q.hj?' hj':''}">${esc(q.a)}</div><div class="mut">${esc(q.e)}</div></div>`).join('')}</div></div>`:''}
  <div class="row">${z.wrong.length?`<button class="btn" data-qretry="1">틀린 문제만 다시 풀기</button>`:''}<button class="btn ghost" data-qnew="1">새로 풀기</button></div>`;
 }
-function answer(i){
- const z=st.quiz;if(z.ans!==null)return;const q=z.list[z.i];z.ans=q.o[i];
+function answer(i,typed){
+ const z=st.quiz;if(z.ans!==null)return;const q=z.list[z.i];z.ans=typed!==undefined?typed:q.o[i];
  const key=q.q+'|'+q.a;
  if(z.ans===q.a){z.score++;if(z.fromNote){wrongNote=wrongNote.filter(w=>w.q+'|'+w.a!==key);store.set('hm_wrong',wrongNote)}}
  else{z.wrong.push(q);if(!wrongNote.some(w=>w.q+'|'+w.a===key)){wrongNote.push(q);if(wrongNote.length>200)wrongNote.shift();store.set('hm_wrong',wrongNote)}}
@@ -951,8 +978,9 @@ const TL=(()=>{const L=[];
  const gj=(m,l,d)=>L.push({g:2,id:'g_'+m,l,d,ex:()=>{const q=GJG[m]();return{p:q.p+(q.ctx?' '+q.ctx:''),o:q.o,a:q.a,why:q.why}},go:()=>{st.gj.dr.mode=m;gjNew();go('ganji');setTimeout(()=>{const el=document.querySelector('[data-gjm]');if(el)el.scrollIntoView({block:'center'})},50)}});
  gj('exam','기출형 간지 문제','연도↔간지, 역사 사건, n년 뒤, 몇 번째, 바르게 읽기, 옳지 않은 설명, 환갑, 띠');gj('seq','천간·지지 순서 빈칸','순서 속 빈칸 채우기');gj('num','몇 번째 천간·지지','번호와 글자 연결');gj('dig','끝자리 · 나머지','연도 끝자리 → 천간, ÷12 나머지 → 지지');gj('ani','지지의 동물 · 시간','띠 동물과 子시 같은 시간');
  L.push({g:2,id:'z_game',l:'12지신 게임',d:'동물 ↔ 지지 한자 짝 맞추기, 순서대로 누르기',ex:()=>({p:'12지신 게임 탭에서 동물과 한자를 빠르게 짝지어요',a:'子 쥐 · 丑 소 · 寅 호랑이 …'}),go:()=>go('zodiac')});
+ XT.forEach(([id,l,d])=>L.push({g:3,id,l,d,ex:()=>{const q=genX([id],1)[0];return{p:q.q,o:q.inp?null:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.fromNote=false;go('quiz');startQuiz(genX([id],20))}}));
  return L})();
-const TLG=['단원별 교과서형 문제','한자 외우기','간지 · 12지신'];
+const TLG=['단원별 교과서형 문제','한자 외우기','간지 · 12지신','새로 추가된 유형'];
 const TLX={open:new Set(),ex:{}};
 function rTypes(){return `<div class="card"><h2>유형 목록</h2><div class="mut">시험에 나오는 유형을 모았어요. 예시를 보고 ‘이 유형만 풀기’로 바로 연습해요.</div><div class="stat" style="margin-top:8px"><span>전체 <b>${TL.length}</b>개 유형</span></div></div>
  ${TLG.map((gl,gi)=>{const ts=TL.filter(t=>t.g===gi);return `<section class="card"><h3>${gi+1}. ${gl} <span class="mut" style="font-weight:500">(${ts.length}종)</span></h3>${ts.map((t,k)=>{const op=TLX.open.has(t.id);const ex=TLX.ex[t.id];return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:10px"><b style="color:var(--priT);min-width:44px">${gi+1}-${String(k+1).padStart(2,'0')}</b><div style="flex:1"><div style="font-weight:700">${esc(t.l)}</div><div class="mut" style="font-size:14px">${esc(t.d)}</div>
@@ -1092,6 +1120,7 @@ document.addEventListener('click',e=>{
  if(d.qwrong){z.fromNote=true;startQuiz(shuf(wrongNote).map(q=>({...q,o:shuf(q.o)})));return}
  if(d.qclear){wrongNote=[];store.set('hm_wrong',[]);render();return}
  if(d.qo!==undefined){answer(+d.qo);return}
+ if(d.qtyp){const v=($('#qinp')?.value||'').replace(/\s/g,'');if(!v)return;const q=z.list[z.i];answer(-1,v===q.a.replace(/\s/g,'')?q.a:v);return}
  if(d.qnext){z.ans=null;z.i++;if(z.i>=z.list.length)z.view='end';render();window.scrollTo(0,0);return}
  if(d.qquit){z.view=z.i>0||z.ans!==null?'end':'setup';if(z.ans!==null)z.i++;z.list=z.list.slice(0,Math.max(z.i,0));render();return}
  if(d.qretry){z.fromNote=false;startQuiz(shuf(z.wrong).map(q=>({...q,o:shuf(q.o)})));return}
@@ -1125,6 +1154,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='dform'){e.preventDefault();drAnswer(($('#dinp')?.value||'').trim())}});
 document.addEventListener('keydown',e=>{
+ if(e.target.id==='qinp'&&e.key==='Enter'){e.preventDefault();$('[data-qtyp]')?.click();return}
  if(e.target.matches('input'))return;
  if(st.tab==='learn'){const LN=st.ln;
   if(LN.mode==='set'&&LN.step==='check'&&LN.qans===null&&/^[1-5]$/.test(e.key)){$(`[data-lq="${+e.key-1}"]`)?.click()}

@@ -455,6 +455,31 @@ const TYPES=[['pcond','압력이 커지는 조건·예','gas'],['pcalc','압력 
  ['mpos','달의 위치 그림','moon'],['mshape','달 모양·음력','moon'],['mfact','달 개념','moon'],
  ['ecl','배치 그림','ecl'],['eclf','보기 고르기','ecl'],['eclwhy','매달 안 일어나는 이유','ecl']];
 
+/* ===== 과학 추가 유형 ===== */
+GEN.sexp=()=>{const m=rint(0,1);
+ if(m){const V0=pick([60,120,240,360]);const Ps=[1,2,3,4,6].filter(p=>V0%p===0);const k=rint(0,Ps.length-1);const rows=Ps.map(p=>[p,V0/p]);
+  return numIn(`온도가 일정할 때 기체의 압력과 부피를 측정한 표예요. (가)에 알맞은 값은?`,rows[k][1],[V0,rows[k][1]*2,V0-rows[k][1],rows[k][1]+10],' mL','sexp',{ctx:'압력(기압) | '+rows.map(r=>r[0]).join(' | ')+'\n부피(mL) | '+rows.map((r,i)=>i===k?'(가)':r[1]).join(' | '),steps:['온도 일정 → 보일 법칙: 압력 × 부피 = 일정',`${rows[0][0]} × ${rows[0][1]} = ${V0}`,`(가) = ${V0} ÷ ${rows[k][0]} = ${rows[k][1]}`],rules:['압력이 2배 → 부피 ½']})}
+ const V=rint(5,10)*10,d=rint(1,4)*2;const T=[0,10,20,30,40];const rows=T.map((t,i)=>[t,V+d*i]);const k=rint(1,4);
+ return numIn(`압력이 일정할 때 온도에 따른 기체의 부피를 측정한 표예요. (가)에 알맞은 값은?`,rows[k][1],[rows[k][1]+d,rows[k][1]-d,V*(k+1),V],' mL','sexp',{ctx:'온도(°C) | '+rows.map(r=>r[0]).join(' | ')+'\n부피(mL) | '+rows.map((r,i)=>i===k?'(가)':r[1]).join(' | '),steps:['압력 일정 → 샤를 법칙: 온도가 높아지면 부피가 일정하게 증가',`10°C마다 ${d} mL씩 늘어나요`,`(가) = ${rows[k][1]}`]})};
+GEN.mobs=()=>{const ord=PH.slice(1);const pick4=shuf([0,1,2,3,4]).slice(0,4).sort((a,b)=>a-b);const its=pick4.map(i=>ord[i]);const lab=shuf(['A','B','C','D']);
+ const shown=its.map((p,i)=>({p,l:lab[i]})).sort((a,b)=>a.l.localeCompare(b.l));const right=its.map((p,i)=>lab[i]).join(' → ');const all=new Set([right]);while(all.size<5)all.add(shuf(lab).join(' → '));
+ const fig=`<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">${shown.map(s=>`<div style="text-align:center">${moonIcon(s.p[0],60)}<div style="font-weight:900">${s.l}</div></div>`).join('')}</div>`;
+ return single('한 달 동안 해가 진 뒤나 새벽에 같은 장소에서 달을 관측해 그린 거예요. 관측한 순서대로 나열한 것은?',R(right,its.map(p=>p[1]).join(' → ')),[...all].filter(x=>x!==right).slice(0,4).map(x=>W(x,'')),'mobs',{fig,rules:['초승달 → 상현달 → 보름달 → 하현달 → 그믐달','오른쪽부터 차고, 오른쪽부터 이지러져요']})};
+GEN.starmove=()=>{const m=rint(0,2);const h=rint(1,3);const hl=v=>v<12?`오후 ${v}시`:v===12?'밤 12시':`새벽 ${v-12}시`;
+ const fig=`<svg viewBox="0 0 260 150" width="100%" style="max-width:280px" role="img" aria-label="남쪽 하늘"><path d="M20 130 A110 110 0 0 1 240 130" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><line x1="10" y1="130" x2="250" y2="130" stroke="var(--ink)" stroke-width="2"/><text x="20" y="146" font-size="12">동</text><text x="130" y="146" font-size="12" text-anchor="middle">남</text><text x="240" y="146" font-size="12" text-anchor="end">서</text><circle cx="130" cy="20" r="6" fill="#F5C451" stroke="var(--ink)"/><text x="140" y="24" font-size="12" font-weight="700">별 S</text></svg>`;
+ if(m===0)return single(`오후 9시에 남쪽 하늘 한가운데에서 별 S를 보았어요. 같은 날 ${h}시간 뒤 별 S는 어디에 있을까요?`,R(`서쪽으로 ${15*h}° 이동한 곳`,'일주 운동: 동→서, 1시간에 15°'),[W(`동쪽으로 ${15*h}° 이동한 곳`,'일주 운동은 동→서'),W(`서쪽으로 ${30*h}° 이동한 곳`,'1시간에 15°'),W(`서쪽으로 ${h}° 이동한 곳`,'하루 1°는 연주 운동'),W('그대로 남쪽 하늘 한가운데','지구가 자전하니 움직여요')],'starmove',{fig,rules:['일주 운동: 1시간에 15°, 동→서']});
+ if(m===1)return single(`오후 9시에 남쪽 하늘 한가운데에서 별 S를 보았어요. ${h}달 뒤 같은 시각(오후 9시)에 별 S는 어디에 있을까요?`,R(`서쪽으로 ${30*h}° 이동한 곳`,'연주 운동: 같은 시각엔 한 달에 30°씩 동→서'),[W(`동쪽으로 ${30*h}° 이동한 곳`,'같은 시각 관측 시 별은 서쪽으로'),W(`서쪽으로 ${15*h}° 이동한 곳`,'한 달에 30°'),W('그대로 남쪽 하늘 한가운데','지구가 공전하니 위치가 달라져요'),W(`서쪽으로 ${h}° 이동한 곳`,'하루 1°, 한 달 30°')],'starmove',{fig});
+ return single(`오늘 오후 9시에 남쪽 하늘 한가운데 있던 별 S가 ${h}달 뒤 같은 자리에 오는 시각은?`,R(hl(9-2*h),'한 달에 2시간씩 일찍'),[W(hl(9+2*h),'늦어지는 게 아니라 일찍 와요'),W(hl(9-h),'한 달에 2시간'),W('오후 9시','연주 운동 때문에 시각이 바뀌어요')],'starmove',{fig})};
+function eclIcon(kind,pos){/* pos: -1 왼쪽 일부, 0 전체, 1 오른쪽 일부 */const s=70,c=35,r=26;const off=pos*28;
+ if(kind==='sol')return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="#F5C451"/><circle cx="${c+off}" cy="${c}" r="${r}" fill="#2a2f38"/></svg>`;
+ return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${c}" cy="${c}" r="${r}" fill="#e8e3c8"/><clipPath id="m${pos}${kind}"><circle cx="${c}" cy="${c}" r="${r}"/></clipPath><circle cx="${c+off}" cy="${c}" r="${r+6}" fill="#8b2c1d" opacity=".85" clip-path="url(#m${pos}${kind})"/></svg>`}
+GEN.eclseq=()=>{const kind=pick(['sol','lun']);const seq=kind==='sol'?[1,0,-1]:[-1,0,1];const lab=shuf(['A','B','C']);const items=seq.map((p,i)=>({p,l:lab[i]}));const shown=items.slice().sort((a,b)=>a.l.localeCompare(b.l));
+ const right=items.map(x=>x.l).join(' → ');const all=new Set([right]);while(all.size<5)all.add(shuf(['A','B','C']).join(' → '));if(all.size<5){}
+ const fig=`<div style="display:flex;gap:16px;justify-content:center">${shown.map(s=>`<div style="text-align:center">${eclIcon(kind,s.p)}<div style="font-weight:900">${s.l}</div></div>`).join('')}</div>`;
+ return single(`그림은 ${kind==='sol'?'일식':'월식'}이 일어나는 동안 ${kind==='sol'?'태양':'달'}의 모습을 순서 없이 나타낸 거예요. 일어난 순서대로 나열한 것은? (우리나라에서 남쪽 하늘을 볼 때)`,R(right,kind==='sol'?'달이 서→동으로 움직여 태양의 오른쪽(서쪽)부터 가려져요':'달이 서→동으로 움직여 지구 그림자에 왼쪽(동쪽)부터 들어가요'),[...all].filter(x=>x!==right).slice(0,4).map(x=>W(x,'')),'eclseq',{fig,rules:['일식: 태양의 오른쪽부터 / 월식: 달의 왼쪽부터']})};
+TYPES.push(['sexp','실험 결과 표 해석 (보일·샤를)','gas'],['starmove','남쪽 하늘 별의 위치 변화','earth'],['mobs','달 관측 순서 배열','moon'],['eclseq','일식·월식 진행 순서','ecl']);
+{const ord=['gas','earth','moon','ecl'];const ix=new Map(TYPES.map((y,i)=>[y,i]));TYPES.sort((p,q)=>ord.indexOf(p[2])-ord.indexOf(q[2])||ix.get(p)-ix.get(q))}
+
 const SUBJ={key:'sci',tabs:[['note','개념 정리'],['game','빠른 게임'],['zod','별자리 매칭'],['bank','문제은행']],
  topics:[['gas','압력·기체'],['earth','지구의 운동·별'],['moon','달'],['ecl','일식·월식']],NOTE,GAMES,GEN,TYPES,
  extraTabs:{zod:rZod},figs:{moonIcon,orbitFig,zodFig,trailFig,eclFig,graphFig},

@@ -158,6 +158,43 @@ GEN.lboki=()=>{const Y=['할머니와 이야기할 때는 줄임말 대신 원�
  return {q:'세대·분야에 따른 어휘 차이로 생기는 소통 문제를 줄이기 위한 태도로 알맞은 것만을 <보기>에서 있는 대로 고른 것은?',ctx:'<보기>\n'+its.map(x=>`${x.lab}. ${x.s}`).join('\n'),o:shuf(all),a:right,ex:its,type:'lboki'}};
 TYPES.push(['lclass','어휘 분류','lang'],['lodd','성격이 다른 말','lang'],['ldial','대화 속 소통 문제','lang'],['lfix','상대에 맞게 고쳐 말하기','lang'],['lox','특징 옳은·옳지 않은','lang'],['lboki','바람직한 태도 보기','lang']);
 
+/* ===== 추가 유형 ===== */
+const CIR='㉠㉡㉢㉣㉤'.split('');
+GEN.ktable=()=>{const [s,m]=pick(SEN);const rows=m.map(x=>({f:x[0],ja:MK[x[1]].ja,si:MK[x[1]].si,p:x[2]}));const bad=rint(0,rows.length-1);const k=rint(0,1);
+ const fake=rows.map((r,i)=>i!==bad?r:Object.assign({},r,k?{ja:r.ja==='자립'?'의존':'자립'}:{si:r.si==='실질'?'형식':'실질'}));
+ const its=fake.map((r,i)=>({s:`${r.f} : ${r.ja} / ${r.si}`,ok:i===bad,why:i===bad?`${r.p} ‘${r.f}’ → ${rows[i].ja} 형태소이면서 ${rows[i].si} 형태소예요`:`${r.p} → 맞게 분석했어요`,tag:i===bad?'정답':'옳음'}));
+ const pickIt=[its[bad],...shuf(its.filter((_,i)=>i!==bad)).slice(0,4)];
+ return fromItems(`‘${s}’를 형태소로 분석한 표예요. 잘못 분석한 것은?`,pickIt,()=>({a:its[bad].s}),'ktable',{ctx:'형태소 : 자립·의존 / 실질·형식\n'+fake.map(r=>`${r.f} : ${r.ja} / ${r.si}`).join('\n'),rules:['조사·어미 → 의존 + 형식','어간 → 의존 + 실질','명사·부사·관형사 → 자립 + 실질']})};
+GEN.anew=()=>{const P=wOf('p').filter(x=>!/만듦/.test(x[5]));const w=pick(P);const root=w[2].split(' + ')[w[4]==='pre'?1:0];
+ if(rint(0,1)){const wr=shuf([...new Set(P.filter(x=>x[4]===w[4]&&x[5]!==w[5]).map(x=>x[3]))]).slice(0,4);
+  const blank=w[4]==='pre'?`(　　) + ${root}`:`${root} + (　　)`;
+  return single(`어근에 접사를 붙여 ‘${w[5]}’의 뜻을 더한 새 단어를 만들려고 해요. 빈칸에 들어갈 접사는?`,R(w[3],`${w[2]} → ${w[0]} (${w[3]}: ${w[5]})`),wr.map(a=>W(a,`${a}: ${P.find(x=>x[3]===a)[5]}`)),'anew',{ctx:blank})}
+ const means=shuf([...new Set(P.filter(x=>x[5]!==w[5]&&x[4]===w[4]).map(x=>x[5]))]).slice(0,3);
+ return single(`‘${w[3]}’${jg(w[3].replace(/-/g,''),'을','를').slice(-1)} 붙여 만든 새 단어 ‘${w[0]}’에 대한 설명으로 알맞은 것은?`,R(`${w[2]} : ‘${w[5]}’의 뜻을 더한 파생어`,`${w[3]} = ${w[5]}`),[...means.map(mn=>W(`${w[2]} : ‘${mn}’의 뜻을 더한 파생어`,`${w[3]}의 뜻은 ‘${w[5]}’`)),W(`${w[2]} : 어근과 어근이 합쳐진 합성어`,`${w[3]}${jg(w[3].replace(/-/g,''),'은','는').slice(-1)} 접사 → 파생어`)],'anew')};
+const KS=[
+ ['{맨발}로 {돌다리}를 건너 {학교}에 가니 {선생님}께서 반겨 주셨다.','phdp'],
+ ['{봄비}가 그치자 {풋사과}가 {나무}에서 떨어져 {눈물}이 났다.','hpdh'],
+ ['{큰아버지}께서 {햅쌀}로 지은 밥과 {산나물}을 {아주} 맛있게 드셨다.','hphd'],
+ ['{잠꾸러기} 동생은 {새해} 첫날에도 {늦잠}을 자서 {어머니}께 혼났다.','phhd'],
+ ['{밤하늘}에 뜬 {구름} 사이로 {날개}를 편 새를 보고 {욕심쟁이} 동생이 잡겠다고 뛰었다.','hdpp'],
+ ['{한겨울}에 {눈사람}을 만들고 {물고기} 무늬 {덧신}을 신었다.','phhp'],
+ ['{나무꾼}이 {김밥}을 먹다가 {헛기침}을 하며 {하늘}을 보았다.','phpd'],
+ ['{울보} 동생이 {책가방}을 메고 {꽃집} 앞에서 {웃음}을 터뜨렸다.','phhp'],
+ ['{사냥꾼}이 {논밭}을 지나 {강}가에서 {군침}을 흘렸다.','phdp']];
+GEN.kfind=()=>{const [s,ks]=pick(KS);let i=0;const words=[];const txt=s.replace(/\{(.+?)\}/g,(_,w)=>{words.push(w);return CIR[i++]+'__'+w+'__'});const k=pick(['h','p']);
+ const its=words.map((w,j)=>({s:CIR[j],lab:CIR[j],ok:ks[j]===k,why:`${w}: ${(WD.find(x=>x[0]===w)||[,,w])[2]} → ${KN[ks[j]]}`}));const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');
+ const all=[right];let g=0;while(all.length<5&&g++<200){const cc=shuf(CIR.slice(0,4)).slice(0,rint(1,3)).sort().join(', ');if(!all.includes(cc))all.push(cc)}
+ return {q:`밑줄 친 ㉠~㉣ 중 ${KN[k]}만을 있는 대로 고른 것은?`,ctx:txt,o:shuf(all),a:right,ex:its,type:'kfind',rules:['합성어 = 어근 + 어근','파생어 = 어근 + 접사']}};
+GEN.lpass=()=>{const ws=[pick(lw('o')),pick(lw('y')),pick(lw('p'))];const ord=shuf([0,1,2]);const spkN={0:'할머니',1:'손녀',2:null};
+ const lines=ord.map((g,j)=>{const w=ws[g];const who=g===2?PROP[w[4]][0]:spkN[g];return `${who}: “${w[3].replace(w[0],CIR[j]+'__'+w[0]+'__')}”`});
+ const lab=g=>CIR[ord.indexOf(g)];const D=[['노년층이 주로 쓰는 한자어·전통 어휘','o'],['청소년·청년층이 주로 쓰는 신조어·줄임말','y'],['같은 분야 사람끼리 쓰는 전문어','p']];
+ const T=[0,1,2].map(g=>`${lab(g)}은(는) ${D[g][0]}이다`);
+ const F=[];[0,1,2].forEach(g=>[0,1,2].filter(h=>h!==g).forEach(h=>F.push([`${lab(g)}은(는) ${D[h][0]}이다`,`${lab(g)} ${ws[g][0]} → ${D[g][0]}`])));
+ F.push([`${lab(2)}은(는) 누구나 쉽게 알아들을 수 있는 말이다`,'전문어는 그 분야가 아닌 사람은 이해하기 어려워요'],[`${lab(1)}은(는) 발표 같은 공식적인 자리에서 쓰기에 알맞다`,'줄임말·신조어는 공식적인 자리에서 자제해요']);
+ return single('다음 대화의 밑줄 친 말에 대한 설명으로 알맞은 것은?',R(pick(T),ws.map(w=>`${w[0]} = ${w[2]}`).join(' · ')),shuf(F).slice(0,4).map(f=>W(f[0],f[1])),'lpass',{ctx:lines.join('\n')})};
+TYPES.push(['ktable','형태소 분석표 오류 찾기','morph'],['anew','접사 붙여 새 단어 만들기','affix'],['kfind','문장 속 합성어·파생어 찾기','word'],['lpass','대화 속 밑줄 친 어휘 분석','lang']);
+{const ord=['morph','word','affix','lang'];TYPES.sort((a,b)=>ord.indexOf(a[2])-ord.indexOf(b[2]))}
+
 const SUBJ={key:'kor',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
  topics:[['morph','형태소'],['word','단어의 짜임'],['affix','접사'],['lang','언어의 양상']],NOTE,GAMES,GEN,TYPES,
  bankSub:'중1 문법 기본 범위로 만들었어요. 학교 교과서·학습지를 보내 주면 거기에 맞춰 더 채울 수 있어요.'};

@@ -375,6 +375,45 @@ GEN.local=()=>{const m=rint(0,2);
 const TYPES=[['bl_dem','책 빈칸','dem'],['c_prin','기본 원리 사례','dem'],['c_era','발전 단계','dem'],['c_task','특징·한계 사례','dem'],['ox_dem','옳은·옳지 않은','dem'],['bx_dem','보기 고르기','dem'],
  ['bl_pol','책 빈칸','pol'],['c_ele','선거 원칙 사례','pol'],['c_actor','정치 주체','pol'],['c_part','주민 참여 제도','pol'],['proc','과정·절차 순서','pol'],['ppart','정치과정 단계별 주체','pol'],['local','지방 자치 단체','pol'],['ox_pol','옳은·옳지 않은','pol'],['bx_pol','보기 고르기','pol'],
  ['bl_law','책 빈칸','law'],['c_norm','사회 규범','law'],['c_lawk','법의 종류','law'],['c_trial','민사·형사','law'],['c_fair','공정한 재판','law'],['sim','심급 제도 그림','law'],['cmp','비교 (법·도덕 등)','law'],['ox_law','옳은·옳지 않은','law'],['bx_law','보기 고르기','law']];
+/* ===== 추가 유형 ===== */
+const NEWS=[['○○시, 쓰레기 소각장 건립 여부를 주민 투표로 결정… 투표율 42%','주민 투표','part'],['공약 안 지킨 △△구청장, 주민 서명 기준 넘어 소환 투표 실시','주민 소환','part'],['주민이 직접 쓴 조례안, 서명 받아 지방 의회에 제출','주민 조례 발안','part'],['□□동 주민들, 내년 동네 예산 중 놀이터 보수에 우선 배정하기로','주민 참여 예산제','part'],
+ ['선거 연령 18세로… 올해부터 고3 일부도 투표','보통 선거','ele'],['선관위 “기표한 투표지 촬영해 SNS에 올리면 위법”','비밀 선거','ele'],['“아버지 표 대신 찍어 드렸어요”… 대리 투표 적발','직접 선거','ele'],['선거구마다 인구 차이 너무 커… “한 표의 가치가 달라” 헌법 불합치','평등 선거','ele'],
+ ['“판사에게 판결 바꾸라 압력” 의혹… 법조계 “있어서는 안 될 일”','사법부의 독립','fair'],['오늘 오후 ○○ 사건 재판, 일반 시민도 방청 가능','공개 재판주의','fair'],['“확실한 증거 없어” 법원, 피고인에게 무죄 선고','증거 재판주의','fair'],['1심 판결에 불복한 A씨, 고등 법원에 항소장 제출','심급 제도','fair'],
+ ['헌법 소원 받아들인 헌법 재판소 “기본권 침해, 위헌”','입헌주의의 원리','prin'],['국회, 정부의 예산안 깎고 국정 감사로 견제','권력 분립의 원리','prin'],
+ ['온라인 청원 게시판에 20만 명 동의… 정부가 공식 답변','전자 민주주의','task'],['지난 선거 20대 투표율 30%대… “정치는 나랑 상관없어”','정치적 무관심','task']];
+GEN.snews=()=>{const n=pick(NEWS);const same=Object.keys(CS[n[2]].m).filter(k=>k!==n[1]);const oth=NEWS.filter(x=>x[2]!==n[2]).map(x=>x[1]);
+ const wr=[...shuf(same).slice(0,3),...shuf([...new Set(oth)])].slice(0,4);
+ return single('다음 신문 기사 제목과 가장 관계 깊은 것은?',R(n[1],`${n[1]}: ${CS[n[2]].m[n[1]][0]}`),wr.map(x=>W(x,'')),'snews',{ctx:`[신문] ${n[0]}`})};
+const NM=['갑','을','병','정','무'];
+GEN.sgab=()=>{const t=pick(['dem','pol','law']);const D=OX[t];const c=rint(1,2);const its=shuf([...shuf(D.T).slice(0,c).map(s=>({s,ok:true,why:'옳은 말'})),...shuf(D.F).slice(0,5-c).map(f=>({s:f[0],ok:false,why:f[1]}))]);its.forEach((x,i)=>x.lab=NM[i]);
+ const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');const all=[right];let g=0;while(all.length<5&&g++<200){const cc=shuf(NM).slice(0,c).sort((a,b)=>NM.indexOf(a)-NM.indexOf(b)).join(', ');if(!all.includes(cc))all.push(cc)}
+ return {q:`옳게 말한 학생${c>1?'만을 모두':'을'} 고른 것은?`,ctx:its.map(x=>`${x.lab}: “${x.s}”`).join('\n'),o:shuf(all),a:right,ex:its,type:'sgab'}};
+const GA=['(가)','(나)','(다)','(라)'];
+GEN.smatch=()=>{const key=pick(['ele','part','actor','prin','norm','lawk','fair','task']);const c=CS[key];const ks=shuf(Object.keys(c.m)).slice(0,4);const ds=shuf(ks.map(k=>({k,d:c.m[k][0]})));
+ const mp=ks.map((k,i)=>`${GA[i]}-${KL[ds.findIndex(x=>x.k===k)]}`).join(', ');const all=[mp];let g=0;while(all.length<5&&g++<300){const p=shuf([0,1,2,3]);const s=ks.map((k,i)=>`${GA[i]}-${KL[p[i]]}`).join(', ');if(!all.includes(s))all.push(s)}
+ const ex=ks.map((k,i)=>({s:`${GA[i]} ${k}`,ok:true,why:c.m[k][0]}));
+ return {q:`${c.q} (가)~(라)와 그 설명을 바르게 짝지은 것은?`,ctx:ks.map((k,i)=>`${GA[i]} ${k}`).join('　')+'\n\n'+ds.map((x,i)=>`${KL[i]}. ${x.d}`).join('\n'),o:shuf(all),a:mp,ex:all.map(s=>({s,ok:s===mp,why:s===mp?ks.map(k=>`${k}: ${c.m[k][0]}`).join(' / '):'짝이 틀렸어요'})),type:'smatch'}};
+const ORD=[['민주주의의 발전 순서',['고대 아테네 시민들이 민회에 모여 나라의 일을 직접 결정했다','시민 혁명이 일어나 의회를 중심으로 한 대의 민주주의가 시작되었다','재산이 있는 성인 남성에게만 선거권이 주어졌다','여성, 노동자, 농민 등이 참정권을 얻기 위해 투쟁했다','일정 나이 이상의 모든 국민에게 선거권을 주는 보통 선거가 확립되었다']],
+ ['정치과정의 순서',['이익 집단이 자기 집단의 요구를 정부에 표출한다','정당과 언론이 여러 요구를 모아 정리한다','국회와 정부가 정책을 결정한다','정부가 결정된 정책을 집행한다','국민이 정책의 결과를 평가한다']],
+ ['민사 재판의 절차',['원고가 법원에 소장을 제출한다','피고가 답변서를 제출한다','양측이 증거를 내고 변론한다','판사가 판결을 내린다']],
+ ['형사 재판의 절차',['고소·고발 등으로 수사가 시작된다','검사가 수사 후 법원에 기소한다','법정에서 신문과 변론이 이루어진다','판사가 유무죄와 형량을 판결한다']]];
+GEN.sorder=()=>{const [nm,L]=pick(ORD);const st=L.length>4?rint(0,L.length-4):0;const seq=L.slice(st,st+4);const lab=shuf([0,1,2,3]);
+ const right=seq.map((_,i)=>GA[lab[i]]).join(' → ');const all=[right];let g=0;while(all.length<5&&g++<300){const p=shuf([0,1,2,3]).map(i=>GA[i]).join(' → ');if(!all.includes(p))all.push(p)}
+ const shown=GA.map((g,j)=>`${g} ${seq[lab.indexOf(j)]}`);
+ return {q:`(가)~(라)를 ${nm}대로 바르게 나열한 것은?`,ctx:shown.join('\n'),o:shuf(all),a:right,ex:all.map(s=>({s,ok:s===right,why:s===right?seq.join(' → '):'순서가 달라요'})),type:'sorder'}};
+const TB=[['정당','이익 집단',[['정권 획득을 목표로 함','O','X'],['선거 결과에 정치적 책임을 짐','O','X']]],['시민 단체','이익 집단',[['사회 전체의 공익을 추구함','O','X'],['자기 집단의 특수한 이익을 추구함','X','O']]],
+ ['민사 재판','형사 재판',[['검사가 참여함','X','O'],['원고와 피고가 다툼','O','X']]],['형사 재판','민사 재판',[['범죄의 유무죄와 형량을 판단함','O','X'],['소장 제출로 시작됨','X','O']]],
+ ['법','도덕',[['어기면 국가가 강제로 제재함','O','X'],['행위의 동기를 중시함','X','O']]],['도덕','관습',[['어기면 양심의 가책을 느낌','O','X'],['오랫동안 지켜져 온 풍습','X','O']]],
+ ['고대 아테네 민주주의','근대 민주주의',[['시민이 민회에서 직접 결정함','O','X'],['의회 중심의 대의 민주주의','X','O']]],
+ ['지방 의회','지방 자치 단체장',[['조례를 제정함','O','X'],['예산안을 편성하고 집행함','X','O']]],['주민 소환','주민 투표',[['공직자를 투표로 해임함','O','X'],['지역의 중요한 일을 투표로 직접 결정함','X','O']]]];
+GEN.stable=()=>{const t=pick(TB);const sw=rint(0,1);const A=sw?t[1]:t[0],Bn=sw?t[0]:t[1];
+ const fig=`<table style="border-collapse:collapse;font-size:15px;margin:auto"><tr><th style="border:1px solid var(--line);padding:6px 10px">구분</th><th style="border:1px solid var(--line);padding:6px 14px">(가)</th><th style="border:1px solid var(--line);padding:6px 14px">(나)</th></tr>${t[2].map(r=>`<tr><td style="border:1px solid var(--line);padding:6px 10px">${r[0]}</td><td style="border:1px solid var(--line);text-align:center;font-weight:700">${sw?r[2]:r[1]}</td><td style="border:1px solid var(--line);text-align:center;font-weight:700">${sw?r[1]:r[2]}</td></tr>`).join('')}</table>`;
+ const right=`(가) ${A}, (나) ${Bn}`;const pool=[...new Set(TB.flatMap(x=>[x[0],x[1]]))];const wr=new Set([`(가) ${Bn}, (나) ${A}`]);let g=0;
+ const oth=pool.filter(x=>x!==A&&x!==Bn);while(wr.size<4&&g++<200){const m=rint(0,2),x=pick(oth),y=pick(oth);const c=m===0?`(가) ${A}, (나) ${x}`:m===1?`(가) ${x}, (나) ${Bn}`:`(가) ${x}, (나) ${y}`;if(x!==y||m<2)wr.add(c)}
+ return single('표는 두 대상을 비교한 거예요. (가), (나)에 들어갈 알맞은 것은?',R(right,t[2].map(r=>`${r[0]}: ${A} ${sw?r[2]:r[1]}, ${Bn} ${sw?r[1]:r[2]}`).join(' / ')),[...wr].slice(0,4).map(x=>W(x,'')),'stable',{fig})};
+TYPES.push(['snews','신문 기사 → 제도·원칙','pol'],['sgab','갑~무 중 옳게 말한 학생','law'],['smatch','개념과 설명 짝짓기','dem'],['sorder','순서대로 나열하기','dem'],['stable','표 (가)(나) 해석','pol']);
+{const ord=['dem','pol','law'];TYPES.sort((a,b)=>ord.indexOf(a[2])-ord.indexOf(b[2]))}
+
 const SUBJ={key:'soc',tabs:[['note','개념 정리'],['blank','빈칸 채우기'],['game','빠른 게임'],['bank','문제은행']],
  topics:[['dem','Ⅸ 민주주의와 시민'],['pol','Ⅹ 정치과정과 시민 참여'],['law','Ⅺ 일상생활과 법']],NOTE,GAMES,GEN,TYPES,extraTabs:{blank:rBlank},
  onClick(d){if(d.bst){BS.t=d.bst;BS.open=new Set();render();return true}if(d.bsall){BS.hide=!BS.hide;BS.open=new Set();render();return true}

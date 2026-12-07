@@ -541,6 +541,36 @@ Object.assign(GEN,GEN7);
 TYPES.forEach(t=>t[2]=['count','wset','box','err','ok','order'].includes(t[0])?'mix':'08');
 TYPES.push(['cmpf','비교급 형태','07'],['cmpx','원급–비교급 짝','07'],['cmpe','비교급 강조 (very ✗)','07'],['when1','when 접속사 / 의문사','07'],['when2','when절 시제','07'],['when3','시간 접속사 빈칸','07'],['dlg1','대화 빈칸','07'],['dlg2','바꿔 쓸 수 있는 표현 (모두)','07'],['dlg3','적절하지 않은 응답','07'],['dlg4','대화 흐름 (공감/반대)','07']);
 
+/* ===== 추가 유형 ===== */
+const ALTW={to:['for','of'],for:['to','of'],of:['to','for'],is:['are','was'],are:['is','were'],was:['were','is'],were:['was','are'],that:['what','which'],what:['that','which'],much:['very','many'],very:['much','so'],will:['would','can'],than:['then','that'],me:['I','my'],him:['he','his'],her:['she','hers'],us:['we','our'],them:['they','their'],when:['what','where'],am:['is','was'],better:['more good','gooder'],worse:['more bad','badder'],more:['most','much']};
+const altOf=w=>{const lw=w.toLowerCase();if(ALTW[lw])return ALTW[lw].map(a=>w[0]!==lw[0]?a[0].toUpperCase()+a.slice(1):a);if(/^[a-z]{3,}er$/.test(w)&&!/^(never|other|water|letter|teacher|sister|brother|mother|father|after|over|under|paper|soccer|singer|player|number|dinner|summer|winter|computer|flower|answer|tower|river|corner|power|finger|danger|weather|together)$/.test(lw))return['more '+w.replace(/(.)\1er$/,'$1').replace(/ier$/,'y').replace(/er$/,'')];return[]};
+const diffSpan=(a,b)=>{const ta=a.replace(/__/g,'').replace(/\.$/,'').split(' '),tb=b.replace(/__/g,'').replace(/\.$/,'').split(' ');let i=0;while(i<ta.length&&i<tb.length&&ta[i]===tb[i])i++;let j=0;while(j<ta.length-i&&j<tb.length-i&&ta[ta.length-1-j]===tb[tb.length-1-j])j++;return [ta.slice(i,ta.length-j).join(' '),tb.slice(i,tb.length-j).join(' '),ta,i,ta.length-j]};
+const GENX={
+ efix(){for(let g=0;g<60;g++){const w=wrongOne();if(!w.fix||/또는|\(/.test(w.fix))continue;const[x,y,ta,i0,i1]=diffSpan(w.s,w.fix);if(!x||!y||x.split(' ').length>3||y.split(' ').length>3)continue;
+   const right=`${x} → ${y}`;const c=new Set();(/er$/.test(y)?[]:altOf(y.split(' ').pop())).forEach(a=>{const yy=y.split(' ');yy[yy.length-1]=a;const s=`${x} → ${yy.join(' ')}`;if(yy.join(' ')!==x)c.add(s)});
+   ta.forEach((tok,k)=>{if(k>=i0&&k<i1)return;const tk=tok.replace(/[,.]$/,'');altOf(tk).forEach(a=>c.add(`${tk} → ${a}`))});c.delete(right);[...c].forEach(s=>{const[p,q]=s.split(' → ');if(p.toLowerCase()===x.toLowerCase()&&(EMPH.includes(q)||q===y))c.delete(s)});
+   const wr=shuf([...c]).slice(0,4);if(wr.length<4)continue;
+   return single('다음 문장에서 어법상 틀린 부분을 바르게 고친 것은?',R(right,w.why),wr.map(s=>W(s,'이 부분은 고칠 필요가 없거나 잘못 고쳤어요')),'efix',{ctx:w.s.replace(/__/g,''),extra:'고친 문장: '+w.fix})}
+  return GEN.err()},
+ e34(){const d=pick(DAT);const to3=rint(0,1);const a=to3?s3(d):s4(d);
+  return{q:`다음 문장을 ${to3?'3형식(전치사 사용)':'4형식(전치사 없이)'}으로 바꿔 쓰세요.`,ctx:`${to3?s4(d):s3(d)}\n→ ${d[5]}`,o:[],a,input:true,type:'e34',e:to3?why3(d):why4(d),rules:[RULE.form,RULE.prep]}},
+ edlg(){const t=pick(TOP);const ag=rint(0,1);
+  const L=ag?[`B: I think it's great. What do you think?`,`A: I feel the same. I really like it.`,`B: Then let's do it again next time!`,`A: Sounds good.`]
+   :[`B: In my opinion, it's boring. How about you?`,`A: I don't think so. I think it's exciting.`,`B: Really? Why do you think so?`,`A: Because I learned a lot from it.`];
+  const GA=['(A)','(B)','(C)','(D)'];const lab=shuf([0,1,2,3]);const right=L.map((_,i)=>GA[lab[i]]).join(' - ');const all=[right];let g=0;while(all.length<5&&g++<300){const p=shuf([0,1,2,3]).map(i=>GA[i]).join(' - ');if(!all.includes(p))all.push(p)}
+  return{q:'주어진 말에 이어질 대화의 순서로 알맞은 것은?',ctx:`A: What do you think about ${t[0]}?\n\n`+GA.map((g,j)=>`${g} ${L[lab.indexOf(j)]}`).join('\n'),o:shuf(all),a:right,type:'edlg',ex:all.map(s=>({s,ok:s===right,why:s===right?L.join(' / '):'흐름이 어색해요'})),rules:[RULE.dlg,ag?RULE.agr:RULE.dis]}},
+ etrans(){const m=rint(0,2);const P=m===0?WC:m===1?DAT.map(d=>[s4(d),d[5]]):TH.filter(x=>x[2]).map(x=>[x[0],x[2]]);const x=pick(P);
+  const wr=shuf([...new Map(P.filter(y=>y[1]!==x[1]).map(y=>[y[1],y])).values()]).slice(0,4).map(y=>W(y[1],`이건 “${y[0]}”의 해석`));
+  return single('다음 문장을 바르게 해석한 것은?',R(x[1],''),wr,'etrans',{ctx:x[0]})},
+ esame(){if(rint(0,1)){const G={obj:'c',subj:'c',comp:'c',it:'c',pron:'p',adj:'a'};const t=pick(TH.filter(x=>G[x[1]]));const g=G[t[1]];
+   const same=pick(TH.filter(x=>x!==t&&G[x[1]]===g));const oth=shuf(TH.filter(x=>G[x[1]]&&G[x[1]]!==g)).slice(0,4);
+   return single('<보기>의 밑줄 친 that과 쓰임이 같은 것은?',{s:mark(same[0]),ok:true,tag:TK[same[1]],why:TWHY[same[1]]},oth.map(x=>({s:mark(x[0]),ok:false,tag:TK[x[1]],why:TWHY[x[1]]})),'esame',{ctx:'<보기> '+mark(t[0])+`\n(${TK[t[1]]})`,rules:[RULE.that]})}
+  const isQ=rint(0,1);const b=isQ?pick(WQ):pick(WC);const sm=isQ?pick(WQ.filter(x=>x!==b)):pick(WC.filter(x=>x!==b));const ot=shuf(isQ?WC:WQ).slice(0,4);
+  return single('<보기>의 밑줄 친 when과 쓰임이 같은 것은?',{s:markW(sm[0]),ok:true,tag:isQ?'의문사':'접속사',why:sm[1]},ot.map(x=>({s:markW(x[0]),ok:false,tag:isQ?'접속사':'의문사',why:x[1]})),'esame',{ctx:'<보기> '+markW(b[0]),rules:[RULE.when]})}
+};
+Object.assign(GEN,GENX);
+TYPES.push(['efix','틀린 곳 바르게 고친 것','mix'],['e34','3형식 ↔ 4형식 직접 쓰기','08'],['edlg','대화 순서 배열','07'],['etrans','문장 해석 고르기','mix'],['esame','that·when 같은 쓰임 찾기','mix']);
+
 function genQ(types){return GEN[pick(types)]()}
 
 /* ===== 개념 ===== */
@@ -625,7 +655,7 @@ function tyAns(q){if(Array.isArray(q.a))return q.a.join(' / ');return q.a}
 function rTypes(){return `<div class="card"><h2>유형 목록</h2><div class="mut">시험에 나오는 유형을 Lesson별로 모았어요. 예시를 보고 ‘이 유형만 풀기’로 그 유형만 계속 풀 수 있어요.</div><div class="stat" style="margin-top:8px"><span>전체 <b>${TYPES.length}</b>개 유형</span></div></div>
  ${TGRP.map(([g,gl],gi)=>{const ts=TYPES.filter(t=>t[2]===g);return `<section class="card"><h3>${gi+1}. ${esc(gl)} <span class="mut" style="font-weight:500">(${ts.length}종)</span></h3>${ts.map(t=>{const op=TYX.open.has(t[0]);const q=TYX.ex[t[0]];return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:10px"><b style="color:var(--priT);min-width:44px">${tyNo(t[0])}</b><div style="flex:1"><div style="font-weight:700">${esc(t[1])}</div>
  <div class="chips" style="margin-top:8px"><button class="chip${op?' on':''}" data-tyx="${t[0]}">${op?'예시 닫기':'예시 보기'}</button>${op?`<button class="chip" data-tyn="${t[0]}">다른 예시</button>`:''}<button class="chip" data-tyo="${t[0]}" style="background:var(--pri);color:#fff;border-color:var(--pri)">이 유형만 풀기</button></div>
- ${op&&q?`<div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)"><div style="font-weight:700">${esc(q.q)}</div>${q.ctx?`<div style="white-space:pre-line;margin-top:6px">${fmt(q.ctx)}</div>`:''}${q.o?`<ol style="margin:8px 0 0 18px;padding:0">${q.o.map(o=>{const ok=Array.isArray(q.a)?q.a.includes(o):o===q.a;return `<li${ok?' style="color:var(--ok);font-weight:700"':''}>${fmt(o)}</li>`}).join('')}</ol>`:''}<div style="margin-top:8px;font-weight:700;color:var(--ok)">정답: ${fmt(tyAns(q))}</div></div>`:''}</div></div></div>`}).join('')}</section>`}).join('')}`}
+ ${op&&q?`<div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)"><div style="font-weight:700">${esc(q.q)}</div>${q.ctx?`<div style="white-space:pre-line;margin-top:6px">${fmt(q.ctx)}</div>`:''}${q.o&&q.o.length?`<ol style="margin:8px 0 0 18px;padding:0">${q.o.map(o=>{const ok=Array.isArray(q.a)?q.a.includes(o):o===q.a;return `<li${ok?' style="color:var(--ok);font-weight:700"':''}>${fmt(o)}</li>`}).join('')}</ol>`:''}<div style="margin-top:8px;font-weight:700;color:var(--ok)">정답: ${fmt(tyAns(q))}</div></div>`:''}</div></div></div>`}).join('')}</section>`}).join('')}`}
 
 const TABS=[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행'],['types','유형 목록']];
 const st={tab:'note',open:0,
@@ -747,6 +777,8 @@ function rBank(){
    body=`<div class="card" style="margin:12px 0 0;border:1.5px dashed var(--line);min-height:60px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${B.built.length?B.built.map((wi,k)=>`<button class="chip on" data-bb="${k}"${done?' disabled':''}>${esc(q.words[wi])}</button>`).join(''):'<span class="mut">아래 단어를 순서대로 눌러요</span>'}</div>
    <div class="chips" style="margin-top:10px">${q.words.map((w,wi)=>`<button class="chip" data-bw="${wi}"${used.has(wi)||done?' disabled style="opacity:.3"':''}>${esc(w)}</button>`).join('')}</div>
    ${done?'':`<div class="row" style="margin-top:12px"><button class="btn gray" data-bbclr="1">다시 놓기</button><button class="btn" data-bsub="1"${B.built.length===q.words.length?'':' disabled'}>제출</button></div>`}`;
+  }else if(q.input){
+   body=`<div class="row" style="margin-top:12px"><input class="inp" id="binp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="영어 문장 쓰기" ${done?'disabled':''} value="${done?esc(B.ans):''}" style="flex:1 1 240px;font-size:17px">${done?'':'<button class="btn" data-bin="1">제출</button>'}</div>`;
   }else{
    const isA=o=>q.multi?q.a.includes(o):o===q.a;
    body=`<div class="opts">${q.o.map((o,i)=>{let cl='';if(done){if(isA(o))cl=' ok';else if(q.multi?B.ans.includes(o):o===B.ans)cl=' bad'}else if(q.multi&&B.sel.has(i))cl=' sel';
@@ -779,6 +811,7 @@ function bankAnswer(v){
  const B=st.bank;const q=curQ();if(B.ans!==null)return;
  let ok;if(q.order){B.ans=B.built.map(i=>q.words[i]).join(' ');ok=B.ans===q.a}
  else if(q.multi){B.ans=[...B.sel].map(i=>q.o[i]);ok=B.ans.length===q.a.length&&B.ans.every(x=>q.a.includes(x))}
+ else if(q.input){B.ans=v;const nz=s=>s.toLowerCase().replace(/[.!?]/g,'').replace(/\s+/g,' ').trim();ok=nz(v)===nz(q.a)}
  else{B.ans=v;ok=v===q.a}
  B.right=ok;B.done++;solved++;store.set('eg_solved',solved);
  const key=q.q+'|'+(q.ctx||'')+'|'+JSON.stringify(q.a);
@@ -819,12 +852,14 @@ document.addEventListener('click',e=>{
  if(d.bb!==undefined){B.built.splice(+d.bb,1);render();return}
  if(d.bbclr){B.built=[];render();return}
  if(d.bsub){bankAnswer();return}
+ if(d.bin){const v=($('#binp')?.value||'').trim();if(v)bankAnswer(v);return}
  if(d.bnext){B.ans=null;B.sel=new Set();B.built=[];B.i++;if(!(B.n===0&&!B.fromNote)&&B.i>=B.list.length)B.view='end';render();window.scrollTo(0,0);return}
  if(d.bquit){if(B.ans===null&&B.done===0){B.view='setup'}else B.view='end';render();return}
  if(d.bretry){B.fromNote=false;const w=B.wrong.map(reshuf);B.n=B.n===0?20:B.n;bankStart(shuf(w));return}
  if(d.bnew){B.view='setup';render();return}
 });
 document.addEventListener('keydown',e=>{
+ if(e.target.id==='binp'){if(e.key==='Enter'){e.preventDefault();$('[data-bin]')?.click()}return}
  if(st.tab!=='bank'||st.bank.view!=='play')return;const B=st.bank;const q=curQ();
  if(B.ans===null&&!q.order&&/^[1-5]$/.test(e.key)){$(`[data-bo="${+e.key-1}"]`)?.click()}
  else if(e.key==='Enter'){($('[data-bnext]')||$('[data-bsub]:not([disabled])'))?.click()}
@@ -834,7 +869,6 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS
 renderTabs();render();
 window.__GEN=GEN;
 }
-
 </script>
 </body>
 </html>
