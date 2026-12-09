@@ -801,6 +801,8 @@ function startQuiz(list){const z=st.quiz;z.list=list;z.i=0;z.score=0;z.wrong=[];
 function buildQuiz(){
  const z=st.quiz;const items=ALL.filter(i=>z.units.has(i.u));
  if(z.key){const p=shuf(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return z.n>=999?p:p.slice(0,z.n)}
+ if(z.auto==='ch'){const m=new Map();[...ALL,...EXC].filter(i=>i.c&&z.units.has(i.u)&&i.h.length===1).forEach(i=>{if(!m.has(i.h))m.set(i.h,i)});const lab=x=>x.m+' '+x.r;
+  const p=shuf([...m.values()]).map(it=>mk(`이 한자의 뜻과 음은?\n“${it.h}”`,lab(it),distinct(CH,lab,lab(it),4,x=>x.h!==it.h&&x.r!==it.r),`${it.h} = ${it.m} ${it.r}`,it.u));return z.n>=999?p:p.slice(0,z.n)}
  let pool=hand(z.units);
  if(z.auto)pool=pool.concat(genAuto(items,Math.max(10,Math.round(z.n*0.5))),genX(XT.map(x=>x[0]),Math.max(6,Math.round(z.n*0.3))));
  pool=shuf(pool);const seen=new Set();pool=pool.filter(q=>{const k=q.q+'|'+q.a;if(seen.has(k))return false;seen.add(k);return true});
@@ -820,7 +822,9 @@ function rQuiz(){
   <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[30,'30문제'],[999,'전부']].map(([n,l])=>`<button class="chip${z.n===n?' on':''}" data-qn="${n}">${l}</button>`).join('')}</div>
   <h3 style="margin-top:16px">문제 종류</h3><div class="chips">
    <button class="chip${z.auto?' on':''}" data-qauto="1">교과서형 + 뜻·음 자동 문제</button>
-   <button class="chip${!z.auto?' on':''}" data-qauto="0">교과서형만 (${cnt}문제)</button></div>
+   <button class="chip${z.auto===false?' on':''}" data-qauto="0">교과서형만 (${cnt}문제)</button>
+   <button class="chip${z.auto==='ch'?' on':''}" data-qauto="ch">한자 맞추기만 (${new Set([...ALL,...EXC].filter(i=>i.c&&z.units.has(i.u)&&i.h.length===1).map(i=>i.h)).size}자)</button></div>
+  ${z.auto==='ch'?'<div class="mut" style="margin-top:6px">고른 단원의 한자가 하나씩 다 나와요. 다 풀려면 문제 수를 ‘전부’로 고르세요.</div>':''}
   <div class="row" style="margin-top:18px"><button class="btn" data-qstart="1"${z.units.size?'':' disabled'}>시작하기</button>
   <button class="btn ghost" data-qwrong="1"${wrongNote.length?'':' disabled'}>오답 노트 다시 풀기 (${wrongNote.length})</button></div>
   ${wrongNote.length?`<button class="chip" style="margin-top:10px" data-qclear="1">오답 노트 비우기</button>`:''}
@@ -1115,7 +1119,7 @@ document.addEventListener('click',e=>{
  if(d.qall){z.units=z.units.size===UNITS.length?new Set():new Set(UNITS.map(u=>u.id));render();return}
  if(d.qu){z.units.has(d.qu)?z.units.delete(d.qu):z.units.add(d.qu);render();return}
  if(d.qn){z.n=+d.qn;render();return}
- if(d.qauto){z.auto=d.qauto==='1';render();return}
+ if(d.qauto){z.auto=d.qauto==='ch'?'ch':d.qauto==='1';render();return}
  if(d.qstart){z.fromNote=false;startQuiz(buildQuiz());return}
  if(d.qwrong){z.fromNote=true;startQuiz(shuf(wrongNote).map(q=>({...q,o:shuf(q.o)})));return}
  if(d.qclear){wrongNote=[];store.set('hm_wrong',[]);render();return}
