@@ -883,9 +883,9 @@ function rBank(){
    ${q.multi&&!done?`<button class="btn" data-bsub="1" style="width:100%;margin-top:12px"${B.sel.size?'':' disabled'}>제출 (${B.sel.size}개 고름)</button>`:''}`;
   return `<div class="card pop"><div class="stat"><span>${B.i+1} / ${tot}</span><span>맞힘 <b>${B.score}</b></span><span>${typeNo(q.type)} ${esc((SUBJ.TYPES.find(t=>t[0]===q.type)||['',''])[1])}${q.lv?` · ${LVN[q.lv]}`:''}</span><button class="chip" style="margin-left:auto" data-bquit="1">그만하기</button></div>
    ${tot!=='∞'?`<div class="bar"><i style="width:${(B.i/B.list.length*100).toFixed(1)}%"></i></div>`:'<div style="height:12px"></div>'}
-   <div class="q">${fmt(q.q)}${q.multi?' <span class="tag">모두 고르기</span>':''}</div>
+   <div class="q">${q.pt?`<span class="tag" style="${q.pt>=4.4?'background:var(--bad);color:#fff':q.pt>=4?'background:var(--pri);color:#fff':''}">${Number(q.pt).toFixed(1)}점</span>`:''}${fmt(q.q)}${q.multi?' <span class="tag">모두 고르기</span>':''}</div>
    ${q.fig?`<div class="fig">${q.fig}</div>`:''}
-   ${q.ctx?`<div class="card" style="margin:12px 0 0;border:1px solid var(--line);white-space:pre-line;font-size:17px;line-height:1.7">${fmt(q.ctx)}</div>`:''}
+   ${q.ctx?`<div class="card" style="margin:12px 0 0;border:1px solid var(--line);white-space:pre-line;font-size:${q.ctx.length>400?15:17}px;line-height:1.7">${fmt(q.ctx)}</div>`:''}
    ${body}
    ${done?`<div class="exp ${B.right?'ok':'bad'}"><b>${B.right?'정답이에요!':'아쉬워요'}</b>${!B.right?`${B.unitMiss?'<div><b>숫자는 맞았는데 단위가 빠졌거나 틀렸어요!</b></div>':''}<div>정답: ${q.multi?q.a.map(fmt).join(' / '):fmt(q.input?q.ashow||q.a:q.a)}</div>`:''}${expHTML(q)}</div>
    <button class="btn" style="width:100%;margin-top:12px" data-bnext="1">${B.n===0&&!B.fromNote||B.i+1<B.list.length?'다음 문제':'결과 보기'}</button>`:''}</div>`;
