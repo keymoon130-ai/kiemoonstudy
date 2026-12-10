@@ -362,7 +362,7 @@ const GEN={
  },
  prep(){
   const d=pick(DAT);const ws=['to','for','of','at','with'].filter(x=>x!==d[4]);
-  const q={q:'빈칸에 알맞은 말은?',ctx:`${d[0]} ${d[1]} ${d[3]} ______ ${d[2]}.`,o:shuf([d[4],...ws]),a:d[4],type:'prep',
+  const q={q:'빈칸에 알맞은 말은?',ctx:`${d[0]} ${d[1]} ${d[3]} (　　　　) ${d[2]}.`,o:shuf([d[4],...ws]),a:d[4],type:'prep',
    ex:[R(s3(d),why3(d))],extra:`4형식으로 쓰면: ${s4(d)}`,rules:[RULE.prep]};return q;
  },
  conv(){
@@ -452,9 +452,9 @@ const WQ=[['When is your birthday?','네 생일은 언제니?'],['When is his bi
 const WT=[['When I','get','will get','home, I will call you.','내가 집에 도착하면, 너에게 전화할게.'],['When Semi','comes','will come','back home, I will tell her the truth.','세미가 집에 오면, 나는 그녀에게 진실을 말할 것이다.'],
  ['When it','stops','will stop','raining, we will go out.','비가 그치면, 우리는 밖에 나갈 것이다.'],['When you','finish','will finish','your homework, you can watch TV.','숙제를 끝내면, 너는 TV를 봐도 된다.'],['When he','arrives','will arrive','at the station, I will meet him.','그가 역에 도착하면, 나는 그를 만날 것이다.']];
 const wtS=(t,ok)=>`${t[0]} ${ok?t[1]:t[2]} ${t[3]}`;
-const CONJ=[['______ you ride a bike, you should wear a helmet.','before','너는 자전거를 타기 전에 헬멧을 써야 해.'],['Please wait here ______ I come back.','until','내가 돌아올 때까지 여기서 기다려 줘.'],
- ['______ he was 33, he moved to Paris.','when','그가 33살이었을 때, 그는 파리로 이사했다.'],['I brush my teeth ______ I eat breakfast.','after','나는 아침을 먹은 후에 이를 닦는다.'],
- ['She listened to music ______ she was studying.','while','그녀는 공부하는 동안 음악을 들었다.'],['I saw the sun ______ I woke up.','when','내가 일어났을 때, 나는 해를 봤다.'],['Wash your hands ______ you eat.','before','먹기 전에 손을 씻어라.'],['Let\'s play outside ______ it gets dark.','until','어두워질 때까지 밖에서 놀자.']];
+const CONJ=[['(　　　　) you ride a bike, you should wear a helmet.','before','너는 자전거를 타기 전에 헬멧을 써야 해.'],['Please wait here (　　　　) I come back.','until','내가 돌아올 때까지 여기서 기다려 줘.'],
+ ['(　　　　) he was 33, he moved to Paris.','when','그가 33살이었을 때, 그는 파리로 이사했다.'],['I brush my teeth (　　　　) I eat breakfast.','after','나는 아침을 먹은 후에 이를 닦는다.'],
+ ['She listened to music (　　　　) she was studying.','while','그녀는 공부하는 동안 음악을 들었다.'],['I saw the sun (　　　　) I woke up.','when','내가 일어났을 때, 나는 해를 봤다.'],['Wash your hands (　　　　) you eat.','before','먹기 전에 손을 씻어라.'],['Let\'s play outside (　　　　) it gets dark.','until','어두워질 때까지 밖에서 놀자.']];
 const CONJM={when:'~할 때, ~하면',before:'~하기 전에',after:'~한 후에',until:'~할 때까지',while:'~하는 동안',as:'~하면서, ~할 때'};
 const markW=s=>s.replace(/\b(when|When)\b/,'__$1__');
 /* 대화 표현 */
@@ -462,8 +462,9 @@ const ASK=["What do you think about ~?","What do you think of ~?","How do you fe
 const SAY=["I think (that) ~.","In my opinion, ~.","In my view, ~.","I'm not sure.","I have no idea."];
 const AGR=["I feel the same.","I feel the same way.","I think so, too.","I agree with you.","So do I!","Same here.","Me too."];
 const DIS=["I don't think so.","I have a different opinion.","I don't agree with you.","I see it differently.","I'm not sure about that."];
-const TOP=[['the board game','보드게임'],['the singing contest','노래 대회'],['the field trip','체험 학습'],['this hat','이 모자'],['the school festival','학교 축제'],['the magic show','마술 공연'],['this song','이 노래'],['the flower design','꽃 디자인'],['this picture','이 그림'],['the new movie','새 영화']];
-const OPN=["I think it's really fun.","I think it is really exciting.","In my opinion, it's great.","I think it looks great on you.","In my view, it was the best part.","I have no idea. I didn't see it.","I'm not sure. I haven't tried it."];
+const TOP=[['the board game','보드게임','ev'],['the singing contest','노래 대회','ev'],['the field trip','체험 학습','ev'],['this hat','이 모자','wear'],['the school festival','학교 축제','ev'],['the magic show','마술 공연','ev'],['this song','이 노래','song'],['the flower design','꽃 디자인','see'],['this picture','이 그림','see'],['the new movie','새 영화','ev']];
+const TOPE=TOP.filter(t=>t[2]==='ev');
+const OPNK={ev:["I think it's really fun.","I think it is really exciting.","In my opinion, it's great.","In my view, it was the best part.","I have no idea. I didn't see it."],wear:["I think it looks great on you.","I think it's cute.","In my opinion, it's a little too big.","In my view, the color is nice.","I'm not sure. Try it on again."],song:["I think it's beautiful.","In my opinion, it's great.","In my view, the singer's voice is amazing.","I have no idea. I haven't heard it.","I think it's a little boring."],see:["I think it's cute.","In my opinion, it's wonderful.","In my view, the colors are beautiful.","I'm not sure. Let me see it again.","I think it's really interesting."]};
 const IRR=["I think I can't go there.","Yes, I do.","I'd love to.","It's on Friday.","No, thank you.","It's 5 o'clock."];
 Object.assign(RULE,{cmp:'비교급: 대부분 +er / -e → +r / 자음+y → ier / 단모음+단자음 → 자음 하나 더 +er / 긴 단어·-ly → more + 원급 / good·well → better, bad → worse, many·much → more, little → less',
  emph:'비교급 강조(훨씬): much, far, even, a lot, still + 비교급 (very ✗)',than:'비교급 + than + 비교 대상, 두 대상의 형태를 맞춰요 (Reading ↔ playing, the weather ↔ that)',
@@ -494,11 +495,11 @@ const BOX7=[
  ()=>{const t=pick(THAN.slice(0,2).concat([THAN[3]]));const m=t[0].match(/than (.+)\.$/)[1],n=t[1].match(/than (.+)\.$/)[1];return{t:t[0].replace(m,'[A]'),a:m,b:n,full:t[0],why:t[2],r:'than'}}];
 const GEN7={
  cmpf(){const c=pick(CS);const cor=CM[c[2]][1];const bs=badForms(c[2]);while(bs.length<3)bs.push(`most ${c[2]}`);
-  return single('괄호 안의 단어를 알맞은 형태로 바꿀 때 빈칸에 들어갈 말은?',R(cor,cmpWhy(c[2])),bs.slice(0,4).map(f=>W(f,`${c[2]}의 비교급은 ${cor}`,cor)),'cmpf',{ctx:`${c[0]} ${c[1]} ______ than ${c[3]}. (${c[2]})\n→ ${c[4]}`,rules:[RULE.cmp]})},
+  return single('괄호 안의 단어를 알맞은 형태로 바꿀 때 빈칸에 들어갈 말은?',R(cor,cmpWhy(c[2])),bs.slice(0,4).map(f=>W(f,`${c[2]}의 비교급은 ${cor}`,cor)),'cmpf',{ctx:`${c[0]} ${c[1]} (　　　　) than ${c[3]}. (${c[2]})\n→ ${c[4]}`,rules:[RULE.cmp]})},
  cmpx(){const xs=shuf(CMP).slice(0,5);const bi=0;const items=xs.map((x,i)=>i===bi?W(`${x[0]} – ${pick(badForms(x[0]))}`,`${x[0]}의 비교급은 ${x[1]} (${RK[x[2]]})`,`${x[0]} – ${x[1]}`):R(`${x[0]} – ${x[1]}`,RK[x[2]]));
   return single('원급과 비교급이 잘못 짝지어진 것은?',items[0],items.slice(1),'cmpx',{rules:[RULE.cmp]})},
  cmpe(){const c=pick(CS);const cor=CM[c[2]][1];const ok=shuf(EMPH).slice(0,4);
-  return single('빈칸에 들어갈 수 없는 것은?',W('very','very는 비교급을 강조할 수 없어요',csS(c,cor,'much')),ok.map(a=>R(a,`${a} + 비교급 = “훨씬”`)),'cmpe',{ctx:`${c[0]} ${c[1]} ______ ${cor} than ${c[3]}.`,rules:[RULE.emph]})},
+  return single('빈칸에 들어갈 수 없는 것은?',W('very','very는 비교급을 강조할 수 없어요',csS(c,cor,'much')),ok.map(a=>R(a,`${a} + 비교급 = “훨씬”`)),'cmpe',{ctx:`${c[0]} ${c[1]} (　　　　) ${cor} than ${c[3]}.`,rules:[RULE.emph]})},
  when1(){
   if(Math.random()<.6){const q=pick(WQ);const cs=shuf(WC).slice(0,4);
    return single('밑줄 친 when의 쓰임이 나머지 넷과 다른 것은?',{s:markW(q[0]),ok:true,tag:'의문사',why:`“언제” — ${q[1]}`},cs.map(c=>({s:markW(c[0]),ok:false,tag:'접속사',why:`“~할 때” + 주어 + 동사 — ${c[1]}`})),'when1',{rules:[RULE.when]})}
@@ -511,30 +512,30 @@ const GEN7={
   return single('다음 중 어법상 틀린 것은?',ngI(ok),ts.slice(1,5).map(okI),'when2',{rules:[RULE.wt]})},
  when3(){const c=pick(CONJ);const opts=['when','before','after','until','while'];
   return single('우리말과 같도록 빈칸에 알맞은 말은?',R(c[1],`${c[1]} = ${CONJM[c[1]]}`),opts.filter(o=>o!==c[1]).map(o=>W(o,`${o} = ${CONJM[o]}`)),'when3',{ctx:`${c[0]}\n→ ${c[2]}`,rules:['when(~할 때), while(~하는 동안), as(~하면서), before(~하기 전에), after(~한 후에), until(~할 때까지)']})},
- dlg1(){const t=pick(TOP);const x=rint(0,6);
-  const F=[[`A: ______ do you think about ${t[0]}?`,'What',['How','Who','Where','Why'],'“~에 대해 어떻게 생각하니?” = What do you think about ~? (How do you think ✗)'],
-   [`A: How do you ______ about ${t[0]}?`,'feel',['think','like','do','say'],'How do you feel about ~? (think는 What과 짝)'],
-   [`A: How do you ______ ${t[0]}?`,'like',['think','feel','do','go'],'How do you like ~? = ~을 어떻게 생각하니? (about 없이)'],
-   [`A: I think ${t[0]} is great.\nB: I ______ the same.`,'feel',['think','agree','do','say'],'I feel the same. = 나도 공감해'],
-   [`A: I think ${t[0]} is great.\nB: I think so, ______.`,'too',['also','either','so','same'],'I think so, too. = 나도 그렇게 생각해'],
-   [`A: I think ${t[0]} is great.\nB: I ______ with you.`,'agree',['feel','think','same','like'],'I agree with you. = 너에게 동의해'],
-   [`A: I think ${t[0]} is boring.\nB: Well, I don't ______ so. I really enjoyed it.`,'think',['feel','agree','like','do'],"I don't think so. = 나는 그렇게 생각하지 않아"]][x];
+ dlg1(){const t=pick(TOPE);const x=rint(0,6);
+  const F=[[`A: (　　　　) do you think about ${t[0]}?`,'What',['How','Who','Where','Why'],'“~에 대해 어떻게 생각하니?” = What do you think about ~? (How do you think ✗)'],
+   [`A: How do you (　　　　) about ${t[0]}?`,'feel',['think','like','do','say'],'How do you feel about ~? (think는 What과 짝)'],
+   [`A: How do you (　　　　) ${t[0]}?`,'like',['think','feel','do','go'],'How do you like ~? = ~을 어떻게 생각하니? (about 없이)'],
+   [`A: I think ${t[0]} is great.\nB: I (　　　　) the same.`,'feel',['think','agree','do','say'],'I feel the same. = 나도 공감해'],
+   [`A: I think ${t[0]} is great.\nB: I think so, (　　　　).`,'too',['also','either','so','same'],'I think so, too. = 나도 그렇게 생각해'],
+   [`A: I think ${t[0]} is great.\nB: I (　　　　) with you.`,'agree',['feel','think','same','like'],'I agree with you. = 너에게 동의해'],
+   [`A: I think ${t[0]} is boring.\nB: Well, I don't (　　　　) so. I really enjoyed it.`,'think',['feel','agree','like','do'],"I don't think so. = 나는 그렇게 생각하지 않아"]][x];
   return single('대화의 빈칸에 알맞은 말은?',R(F[1],F[3]),F[2].map(o=>W(o,`${o}는 이 자리에 맞지 않아요`)),'dlg1',{ctx:F[0],rules:[x<3?RULE.dlg:x<6?RULE.agr:RULE.dis]})},
- dlg2(){const t=pick(TOP);const k=rint(0,2);
+ dlg2(){const t=pick(TOPE);const k=rint(0,2);
   if(k===0){const u=pick(AGR);const ok=shuf(AGR.filter(v=>v!==u)).slice(0,rint(2,3));const ng=shuf(DIS).slice(0,5-ok.length);
-   return fromItems('다음 대화의 밑줄 친 부분과 바꿔 쓸 수 있는 것을 모두 고르면?',[...ok.map(v=>R(v,'공감·동의 표현')),...ng.map(v=>W(v,'반대하는 표현이라 뜻이 달라요'))],i=>({a:i.filter(y=>y.ok).map(y=>y.s)}),'dlg2',{multi:true,ctx:`A: I think ${t[0]} looks great.\nB: __${u}__`,rules:[RULE.agr,RULE.dis]})}
+   return fromItems('다음 대화의 밑줄 친 부분과 바꿔 쓸 수 있는 것을 모두 고르면?',[...ok.map(v=>R(v,'공감·동의 표현')),...ng.map(v=>W(v,'반대하는 표현이라 뜻이 달라요'))],i=>({a:i.filter(y=>y.ok).map(y=>y.s)}),'dlg2',{multi:true,ctx:`A: I think ${t[0]} is great.\nB: __${u}__`,rules:[RULE.agr,RULE.dis]})}
   if(k===1){const u=pick(DIS);const ok=shuf(DIS.filter(v=>v!==u)).slice(0,rint(2,3));const ng=shuf(AGR).slice(0,5-ok.length);
    return fromItems('다음 대화의 밑줄 친 부분과 바꿔 쓸 수 있는 것을 모두 고르면?',[...ok.map(v=>R(v,'반대하는 표현')),...ng.map(v=>W(v,'공감·동의 표현이라 뜻이 반대예요'))],i=>({a:i.filter(y=>y.ok).map(y=>y.s)}),'dlg2',{multi:true,ctx:`A: I think ${t[0]} is boring.\nB: __${u}__ I really enjoyed it.`,rules:[RULE.dis,RULE.agr]})}
   const ok=[`How do you feel about ${t[0]}?`,`How do you like ${t[0]}?`,`What's your opinion on ${t[0]}?`,`What do you think of ${t[0]}?`];const okp=shuf(ok).slice(0,rint(2,3));
   const ng=[`How do you think about ${t[0]}?`,`What do you like ${t[0]}?`,`What do you feel about ${t[0]}?`,`Where do you think about ${t[0]}?`];
   return fromItems('다음 대화의 밑줄 친 부분과 바꿔 쓸 수 있는 것을 모두 고르면?',[...okp.map(v=>R(v,'의견을 묻는 표현')),...shuf(ng).slice(0,5-okp.length).map(v=>W(v,v.startsWith('How do you think')?'think는 What과 짝 (How do you think ✗)':v.startsWith('What do you feel')?'feel은 How와 짝 (What do you feel ✗)':'의견을 묻는 표현이 아니에요'))],i=>({a:i.filter(y=>y.ok).map(y=>y.s)}),'dlg2',{multi:true,ctx:`A: __What do you think about ${t[0]}?__\nB: I think it's really fun.`,rules:[RULE.dlg]});
  },
- dlg3(){const t=pick(TOP);const ok=shuf(OPN).slice(0,4);const ir=pick(IRR);
+ dlg3(){const t=pick(TOP);const ok=shuf(OPNK[t[2]]).slice(0,4);const ir=pick(IRR);
   return single('다음 대화의 빈칸에 들어갈 말로 적절하지 않은 것은?',W(ir,'의견을 묻는 질문에 대한 의견 대답이 아니에요'),ok.map(o=>R(o,'의견을 말하거나 잘 모르겠다고 답하는 표현'))
-   ,'dlg3',{ctx:`A: ${pick(['What do you think about','How do you feel about','How do you like'])} ${t[0]}?\nB: ______`,rules:[RULE.dlg,'의견 말하기: I think (that) ~ / In my opinion, ~ / In my view, ~ / I\'m not sure. / I have no idea.']})},
- dlg4(){const t=pick(TOP);
-  if(Math.random()<.5){const ok=pick(AGR);return single('대화의 흐름상 빈칸에 알맞은 것은?',R(ok,'뒤에 “정말 멋져”가 이어지니까 공감 표현'),shuf(DIS).slice(0,4).map(v=>W(v,'반대 표현이라 뒤 내용과 어울리지 않아요')),'dlg4',{ctx:`A: I think ${t[0]} is wonderful.\nB: ______ It's fantastic.`,rules:[RULE.agr]})}
-  const ok=pick(DIS);return single('대화의 흐름상 빈칸에 알맞은 것은?',R(ok,'뒤에 “나는 정말 재밌게 봤어”가 이어지니까 반대 표현'),shuf(AGR).slice(0,4).map(v=>W(v,'공감 표현이라 뒤 내용과 어울리지 않아요')),'dlg4',{ctx:`A: I think ${t[0]} is so boring.\nB: Well, ______ I really enjoyed it.`,rules:[RULE.dis]});
+   ,'dlg3',{ctx:`A: ${pick(['What do you think about','How do you feel about','How do you like'])} ${t[0]}?\nB: (　　　　)`,rules:[RULE.dlg,'의견 말하기: I think (that) ~ / In my opinion, ~ / In my view, ~ / I\'m not sure. / I have no idea.']})},
+ dlg4(){const t=pick(TOPE);
+  if(Math.random()<.5){const ok=pick(AGR);return single('대화의 흐름상 빈칸에 알맞은 것은?',R(ok,'뒤에 “정말 멋져”가 이어지니까 공감 표현'),shuf(DIS).slice(0,4).map(v=>W(v,'반대 표현이라 뒤 내용과 어울리지 않아요')),'dlg4',{ctx:`A: I think ${t[0]} is wonderful.\nB: (　　　　) It's fantastic.`,rules:[RULE.agr]})}
+  const ok=pick(DIS);return single('대화의 흐름상 빈칸에 알맞은 것은?',R(ok,'뒤에 “나는 정말 재밌게 봤어”가 이어지니까 반대 표현'),shuf(AGR).slice(0,4).map(v=>W(v,'공감 표현이라 뒤 내용과 어울리지 않아요')),'dlg4',{ctx:`A: I think ${t[0]} is so boring.\nB: Well, (　　　　) I really enjoyed it.`,rules:[RULE.dis]});
  }
 };
 Object.assign(GEN,GEN7);
@@ -554,7 +555,7 @@ const GENX={
   return GEN.err()},
  e34(){const d=pick(DAT);const to3=rint(0,1);const a=to3?s3(d):s4(d);
   return{q:`다음 문장을 ${to3?'3형식(전치사 사용)':'4형식(전치사 없이)'}으로 바꿔 쓰세요.`,ctx:`${to3?s4(d):s3(d)}\n→ ${d[5]}`,o:[],a,input:true,type:'e34',e:to3?why3(d):why4(d),rules:[RULE.form,RULE.prep]}},
- edlg(){const t=pick(TOP);const ag=rint(0,1);
+ edlg(){const t=pick(TOPE);const ag=rint(0,1);
   const L=ag?[`B: I think it's great. What do you think?`,`A: I feel the same. I really like it.`,`B: Then let's do it again next time!`,`A: Sounds good.`]
    :[`B: In my opinion, it's boring. How about you?`,`A: I don't think so. I think it's exciting.`,`B: Really? Why do you think so?`,`A: Because I learned a lot from it.`];
   const GA=['(A)','(B)','(C)','(D)'];const lab=shuf([0,1,2,3]);const right=L.map((_,i)=>GA[lab[i]]).join(' - ');const all=[right];let g=0;while(all.length<5&&g++<300){const p=shuf([0,1,2,3]).map(i=>GA[i]).join(' - ');if(!all.includes(p))all.push(p)}
@@ -581,7 +582,7 @@ const wq=(q,o,a,type,pt,extra)=>Object.assign({q,o,a,type,pt},extra||{});
 const TX_CONJ=[['I think __that__ your red frindle is pretty.','8과 본문'],['I know __that__ you\'re not happy.','8과 본문'],['I hope __that__ you understand.','8과 본문'],['Mrs. Granger said __that__ frindle was not a real word.','8과 본문 변형'],['Nick knew __that__ everyone was using frindle.','8과 본문 변형'],['Kahlo thought __that__ she was stronger than anyone.','7과 본문 변형']];
 const TX_DEM=[['On __that__ page, he found the word frindle!','8과 본문'],['I played __that__ role.','8과 본문'],['Nick picked up __that__ pen on the street.','8과 본문 변형'],['Mrs. Granger wrote __that__ letter for Nick.','8과 본문 변형']];
 GEN.t_that=()=>{if(rint(0,1)){const d=pick(TX_DEM);const c=shuf(TX_CONJ).slice(0,4);
-  return single('밑줄 친 that의 쓰임이 나머지 넷과 다른 것은?',{s:d[0],ok:true,tag:'지시형용사',why:'뒤의 명사를 꾸며요 (저, 그). 생략하면 문장이 이상해져요'},c.map(x=>({s:x[0],ok:false,tag:'접속사',why:'뒤에 완전한 문장이 오는 명사절 접속사 (생략 가능)'})),'t_that',{pt:3,rules:[RULE.that]})}
+  return single('밑줄 친 that의 쓰임이 나머지 넷과 다른 것은?',{s:d[0],ok:true,tag:'지시형용사 (나머지와 다름)',why:'뒤의 명사를 꾸며요 (저, 그). 생략하면 문장이 이상해져요'},c.map(x=>({s:x[0],ok:false,tag:'접속사',why:'뒤에 완전한 문장이 오는 명사절 접속사 (생략 가능)'})),'t_that',{pt:3,rules:[RULE.that]})}
  const ds=shuf(TX_DEM);const b=ds[0];
  return single('밑줄 친 that의 쓰임이 <보기>와 같은 것은?',{s:ds[1][0],ok:true,tag:'지시형용사',why:'<보기>처럼 뒤의 명사를 꾸며요'},shuf(TX_CONJ).slice(0,4).map(x=>({s:x[0],ok:false,tag:'접속사',why:'뒤에 완전한 문장이 오는 명사절 접속사'})),'t_that',{pt:3,ctx:'<보기> '+b[0],rules:[RULE.that]})};
 const TX_LP=['I will help sick people __like__ me.','What does she or he look __like__?','The duck looks __like__ a rabbit.','Nick wanted a pen __like__ the red frindle.'];
@@ -596,14 +597,14 @@ const ASK_OK=['What do you think about','How do you feel about','What is your op
 const ASK_NG=[['How do you think about','think는 How가 아니라 What과 써요'],['Why do you think about','Why는 이유를 묻는 말이에요'],['How do you like about','How do you like ~?에는 about을 쓰지 않아요'],['What do you feel about','feel은 What이 아니라 How와 써요']];
 GEN.t_ask=()=>{const c=pick(TX_ASKC);const nOk=rint(2,3);const its=shuf([...shuf(ASK_OK).slice(0,nOk).map(s=>({s,ok:true,why:'의견을 묻는 표현'})),...shuf(ASK_NG).slice(0,5-nOk).map(x=>({s:x[0],ok:false,why:x[1]}))]);its.forEach((x,i)=>x.lab=CIRK[i]);
  const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');
- return wq('빈칸에 들어갈 수 있는 말을 모두 고른 것은?',combos(right,CIRK,2,4),right,'t_ask',4,{ctx:`A: ________ ${c[0]}?\nB: ${c[1]}\n\n`+its.map(x=>`${x.lab} ${x.s}`).join('\n'),ex:its.map(x=>({s:`${x.lab} ${x.s}`,ok:x.ok,why:x.why})),rules:['의견 묻기: What do you think about ~? = How do you feel about ~?','How do you think about ~? (✕)']})};
+ return wq('빈칸에 들어갈 수 있는 말을 모두 고른 것은?',combos(right,CIRK,2,4),right,'t_ask',4,{ctx:`A: (　　　　) ${c[0]}?\nB: ${c[1]}\n\n`+its.map(x=>`${x.lab} ${x.s}`).join('\n'),ex:its.map(x=>({s:`${x.lab} ${x.s}`,lab:x.lab,ok:x.ok,tag:x.ok?'⭕ 들어갈 수 있음':'❌ 들어갈 수 없음',why:x.why})),rules:['의견 묻기: What do you think about ~? = How do you feel about ~?','How do you think about ~? (✕)']})};
 const TX_AGC=[['A: What do you think about the board game?\nB: I think it\'s fun.\nA: __I feel the same.__ I can enjoy it with my friends.'],['G: What do you think about the magic show?\nB: I think it\'s amazing.\nG: __I feel the same.__ I think magic is so cool.'],['G: The school festival is fun.\nB: __I feel the same.__ Look at these photos.'],['B: I think our school band is cool.\nG: __I feel the same.__'],['G: I think it\'s very useful. What about you?\nB: __I feel the same.__ We can fly around the world on it.']];
 const AG_OK=['I think so, too.','I agree with you.','Me, too.','I think the same.'];
 const AG_NG=[['I feel same.','the를 빼면 틀려요 → I feel the same.'],['I think so, either.','either는 부정문에만 써요 → I think so, too.'],['I don\'t think so.','반대하는 표현이에요'],['I agree to you.','사람에게 동의할 때는 agree with']];
 GEN.t_agree=()=>{const c=pick(TX_AGC)[0];
- if(rint(0,1)){const ng=pick(AG_NG);return single('밑줄 친 말과 바꿔 쓸 수 없는 것은?',{s:ng[0],ok:true,tag:'정답',why:ng[1]},shuf(AG_OK).map(s=>({s,ok:false,tag:'바꿔 쓸 수 있음',why:'공감·동의 표현'})),'t_agree',{pt:3,ctx:c})}
- const k=rint(2,3);const its=shuf([...shuf(AG_NG).slice(0,k).map(x=>({s:x[0],ok:true,why:x[1]})),...shuf(AG_OK).slice(0,5-k).map(s=>({s,ok:false,why:'바꿔 쓸 수 있는 공감 표현'}))]);
- return {q:'밑줄 친 말과 바꿔 쓸 수 없는 것을 모두 고르면?',ctx:c,o:its.map(x=>x.s),a:its.filter(x=>x.ok).map(x=>x.s),multi:true,ex:its,type:'t_agree',pt:4,rules:['공감: I feel the same. = I think so, too. = I agree with you.']}};
+ if(rint(0,1)){const ng=pick(AG_NG);return single('밑줄 친 말과 바꿔 쓸 수 없는 것은?',{s:ng[0],ok:false,tag:'❌ 바꿔 쓸 수 없음',why:ng[1]},shuf(AG_OK).map(s=>({s,ok:true,tag:'⭕ 바꿔 쓸 수 있음',why:'공감·동의 표현'})),'t_agree',{pt:3,ctx:c})}
+ const k=rint(2,3);const its=shuf([...shuf(AG_NG).slice(0,k).map(x=>({s:x[0],ok:false,bad:1,tag:'❌ 바꿔 쓸 수 없음',why:x[1]})),...shuf(AG_OK).slice(0,5-k).map(s=>({s,ok:true,tag:'⭕ 바꿔 쓸 수 있음',why:'바꿔 쓸 수 있는 공감 표현'}))]);
+ return {q:'밑줄 친 말과 바꿔 쓸 수 없는 것을 모두 고르면?',ctx:c,o:its.map(x=>x.s),a:its.filter(x=>x.bad).map(x=>x.s),multi:true,ex:its,type:'t_agree',pt:4,rules:['공감: I feel the same. = I think so, too. = I agree with you.']}};
 /* 대화 흐름 어색한 것 */
 const TX_DLG=[
  ['7과 Check Up B',['G: Josh, what do you think about English?','B: I think it\'s hard. What about you?','G: I think it\'s interesting.','B: Really? Why do you think so?','G: Because it\'s different from Korean.']],
@@ -616,33 +617,33 @@ const TX_DLG=[
 const TX_BRK=[[/what do you think about/i,m=>m[0]==='W'?'How do you think about':'how do you think about','의견을 물을 때는 What do you think about ~?'],[/Why do you think so\?/,()=>'How do you think so?','이유를 물을 때는 Why do you think so?'],[/I feel the same\./,()=>'I feel same.','the를 꼭 써야 해요 → I feel the same.'],[/Why don't we make/,()=>'Why don\'t we making','Why don\'t we 뒤에는 동사원형'],[/Sounds good\./,()=>'Sound good.','주어 That이 생략된 것이라 Sounds'],[/Sounds exciting\./,()=>'Sounds excitingly.','sound 뒤에는 형용사'],[/Because it's/,()=>'Because of it\'s','Because 뒤에 주어+동사, because of 뒤에는 명사'],[/How was the (game|movie|festival)\?/,m=>`What was the ${m[1]}?`,'상태·느낌을 물을 때는 How was ~?'],[/what did you do last weekend\?/i,m=>m[0][0]==='W'?'What do you did last weekend?':'what do you did last weekend?','과거의 일은 did + 동사원형 → What did you do'],[/Which team did you cheer for\?/,()=>'Which team do you cheered for?','did + 동사원형'],[/I think it's cute\./,()=>'I think it cute.','think 뒤의 절에도 동사가 필요해요 → it\'s']];
 GEN.t_flow=()=>{for(let g=0;g<50;g++){const [src,L]=pick(TX_DLG);if(L.length<5)continue;const st0=rint(0,L.length-5);const win=L.slice(st0,st0+5);const cand=[];win.forEach((l,i)=>TX_BRK.forEach(b=>{const m=l.match(b[0]);if(m)cand.push([i,b,m])}));if(!cand.length)continue;
   const [bi,b,m]=pick(cand);const shown=win.map((l,i)=>i===bi?l.replace(b[0],b[1](m)):l);const right=CIRK[bi];
-  return wq('대화의 ⓐ~ⓔ 중 어법상 또는 흐름상 어색한 것은?',CIRK.slice(),right,'t_flow',3,{keep:true,ctx:shown.map((l,i)=>`${CIRK[i]} ${l}`).join('\n'),ex:CIRK.map((c,i)=>({s:c,ok:i===bi,why:i===bi?`${b[2]} (원문: ${win[i]})`:'알맞은 표현'})),src})}};
+  return wq('대화의 ⓐ~ⓔ 중 어법상 또는 흐름상 어색한 것은?',CIRK.slice(),right,'t_flow',3,{keep:true,ctx:shown.map((l,i)=>`${CIRK[i]} ${l}`).join('\n'),ex:CIRK.map((c,i)=>({s:`${c} ${shown[i]}`,lab:c,ok:i!==bi,tag:i===bi?'❌ 어색함':'⭕ 자연스러움',why:i===bi?`${b[2]} (원문: ${win[i]})`:'알맞은 표현'})),src})}};
 const TX_SUG=[['make them now','making them now'],['make snow ducks','making snow ducks'],['go outside','going outside'],['get a face painting','getting a face painting'],['go to the school festival','going to the school festival'],['watch the magic show','watching the magic show']];
 GEN.t_sug=()=>{const s=pick(TX_SUG);const ok=[`Why don't we ${s[0]}?`,`Let's ${s[0]}.`,`How about ${s[1]}?`,`What about ${s[1]}?`];
- if(rint(0,1))return single('다음 중 의미가 나머지 넷과 다른 것은?',{s:`Why didn't we ${s[0]}?`,ok:true,tag:'정답',why:'과거형 → “우리 왜 ~하지 않았지?”라는 이유 묻기가 돼요'},ok.map(x=>({s:x,ok:false,tag:'제안하기',why:'모두 “~하자”'})),'t_sug',{pt:4});
+ if(rint(0,1))return single('다음 중 의미가 나머지 넷과 다른 것은?',{s:`Why didn't we ${s[0]}?`,ok:false,tag:'❌ 제안이 아님',why:'과거형 → “우리 왜 ~하지 않았지?”라는 이유 묻기가 돼요'},ok.map(x=>({s:x,ok:true,tag:'⭕ 제안하기',why:'모두 “~하자”'})),'t_sug',{pt:4});
  const ng=shuf([[`Why don't we ${s[1]}?`,'Why don\'t we 뒤에는 동사원형'],[`How about ${s[0]}?`,'How about 뒤에는 -ing'],[`Let's ${s[1]}.`,'Let\'s 뒤에는 동사원형']]);
- return single('제안하는 표현으로 어법상 알맞지 않은 것은?',{s:ng[0][0],ok:true,tag:'정답',why:ng[0][1]},shuf(ok).slice(0,4).map(x=>({s:x,ok:false,tag:'옳음',why:'알맞은 제안 표현'})),'t_sug',{pt:4})};
+ return single('제안하는 표현으로 어법상 알맞지 않은 것은?',{s:ng[0][0],ok:false,tag:'❌ 틀린 표현',why:ng[0][1]},shuf(ok).slice(0,4).map(x=>({s:x,ok:true,tag:'⭕ 맞는 표현',why:'알맞은 제안 표현'})),'t_sug',{pt:4})};
 const TX_QA=[['What did you do on Saturday?','I read the book Charlotte\'s Web.','did'],['How was it?','It was great. The story was very touching.','how'],['How was the movie?','It was very sad. We cried a lot.','how'],['Which teams played?','The Spikers played the Flyers.','which'],['Which team did you cheer for?','The Spikers. They\'re my favorite team.','which'],['How was the game?','It was really exciting. The Spikers won.','how'],['Did you go outside?','Of course. I had a snowball fight with my friends.','yn'],['What do you think about the magic show?','I think it\'s amazing.','op'],['Why do you think so?','Because it\'s different from Korean.','why'],['Did you have a good weekend, Minji?','Yes. I got some rest at home.','yn'],['How was the festival?','It was amazing. I saw my favorite band.','how'],['What did you do last weekend?','I went to a volleyball game.','did'],['What do you think about the singer?','I think his voice is beautiful.','op']];
 GEN.t_resp=()=>{const x=pick(TX_QA);const wr=[];shuf(TX_QA.filter(y=>y[2]!==x[2])).forEach(y=>{if(wr.length<4&&!wr.includes(y[1]))wr.push(y[1])});
  return single('다음 질문에 대한 대답으로 가장 알맞은 것은?',R(x[1],'질문에 맞는 대답'),wr.map(s=>W(s,'질문과 맞지 않는 대답')),'t_resp',{pt:3,ctx:'Q: '+x[0]})};
 
 /* 어휘 */
-const TX_VB=[['Can I ____ your frindle?','borrow','lend','borrow 빌리다 ↔ lend 빌려주다','8과'],['He wanted to paint people, but models were too ____.','expensive','cheap','모델을 구할 돈이 없었으니 expensive(비싼)','7과'],['He painted 36 self-portraits. They are all ____.','different','same','모두 다르다 (different)','7과'],['Frindle is not a ____ word.','real','fake','진짜 단어가 아니다 (real)','8과'],['When he turned 21, he ____ a package from Mrs. Granger.','received','sent','선생님에게서 받았다 (received ↔ sent)','8과'],['He was not ____ in his lifetime.','famous','popular','살아 있을 때 유명하지 않았다 (famous)','7과'],['Nick couldn\'t believe his ____.','eyes','ears','자기 눈을 믿을 수 없었다','8과'],['But their paintings have one thing in ____.','common','different','have ~ in common 공통점이 있다','7과'],['Time passed and Nick ____. He forgot about frindle.','graduated','entered','시간이 흘러 졸업했다','8과'],['When she was 18, she was in a terrible bus ____.','accident','trip','버스 사고 (accident)','7과'],['I was on your ____ from the beginning!','side','back','on one\'s side ~의 편인','8과'],['On the way home, Nick saw a pen on the ____.','street','desk','집에 오는 길에 거리에서','8과']];
+const TX_VB=[['Can I (　　　　) your frindle?','borrow','lend','borrow 빌리다 ↔ lend 빌려주다','8과'],['He wanted to paint people, but models were too (　　　　).','expensive','cheap','모델을 구할 돈이 없었으니 expensive(비싼)','7과'],['He painted 36 self-portraits. They are all (　　　　).','different','same','모두 다르다 (different)','7과'],['Frindle is not a (　　　　) word.','real','fake','진짜 단어가 아니다 (real)','8과'],['When he turned 21, he (　　　　) a package from Mrs. Granger.','received','sent','선생님에게서 받았다 (received ↔ sent)','8과'],['He was not (　　　　) in his lifetime.','famous','popular','살아 있을 때 유명하지 않았다 (famous)','7과'],['Nick couldn\'t believe his (　　　　).','eyes','ears','자기 눈을 믿을 수 없었다','8과'],['But their paintings have one thing in (　　　　).','common','different','have ~ in common 공통점이 있다','7과'],['Time passed and Nick (　　　　). He forgot about frindle.','graduated','entered','시간이 흘러 졸업했다','8과'],['When she was 18, she was in a terrible bus (　　　　).','accident','trip','버스 사고 (accident)','7과'],['I was on your (　　　　) from the beginning!','side','back','on one\'s side ~의 편인','8과'],['On the way home, Nick saw a pen on the (　　　　).','street','desk','집에 오는 길에 거리에서','8과']];
 GEN.t_vocab=()=>{const v=pick(TX_VB);const oth=shuf([...new Set(TX_VB.filter(x=>x!==v).map(x=>x[1]))].filter(w=>w!==v[1]&&w!==v[2])).slice(0,3);
  return single('빈칸에 들어갈 말로 가장 알맞은 것은?',R(v[1],v[3]),[W(v[2],'반대말·비슷한 말 함정'),...oth.map(s=>W(s,'문맥에 맞지 않아요'))],'t_vocab',{pt:3,ctx:v[0]})};
 const TX_DEF=[['self-portrait','a picture that an artist makes of himself or herself'],['artist','a person who paints or draws pictures'],['expensive','costing a lot of money','costing very little money'],['famous','known by many people','known by only a few people'],['hospital','a place where sick people get help from doctors'],['borrow','to take something from someone and give it back later','to give something to someone for a short time'],['dictionary','a book that gives a list of words and their meanings'],['graduate','to finish your studies at a school','to start going to a new school'],['receive','to get something that someone gives or sends to you','to give something to someone'],['real','not fake; true','not true; made to look like something else'],['different','not the same','exactly like something else'],['weak','not having much power or strength','having a lot of power or strength'],['agree','to have the same opinion as someone','to have a different opinion from someone'],['forget','to not remember something','to keep something in your mind'],['classmate','a person in the same class at school'],['package','a box that is sent by mail']];
 GEN.t_def=()=>{const bad=pick(TX_DEF.filter(x=>x[2]));const ok=shuf(TX_DEF.filter(x=>x!==bad)).slice(0,4);
- return single('영영풀이가 바르지 않은 것은?',{s:`${bad[0]}: ${bad[2]}`,ok:true,tag:'정답',why:`반대 뜻이에요. 바른 풀이: ${bad[1]}`},ok.map(x=>({s:`${x[0]}: ${x[1]}`,ok:false,tag:'바름',why:'알맞은 풀이'})),'t_def',{pt:4})};
+ return single('영영풀이가 바르지 않은 것은?',{s:`${bad[0]}: ${bad[2]}`,ok:false,tag:'❌ 틀린 풀이',why:`반대 뜻이에요. 바른 풀이: ${bad[1]}`},ok.map(x=>({s:`${x[0]}: ${x[1]}`,ok:true,tag:'⭕ 바른 풀이',why:'알맞은 풀이'})),'t_def',{pt:4})};
 
 /* 어법 (본문 변형) */
 const TX_BAIT=[['What does she or he look like?','she or he는 단수 취급 → does'],['Every good story needs a "bad guy."','every + 단수명사 → 단수 동사 needs'],['Everyone is using it now.','Everyone은 단수 취급 → is'],['I will get well.','get well 회복하다 (well = 건강한, 형용사)'],['I\'m not going to give it to you today.','직접목적어가 대명사 it이면 3형식 (give it to you)']];
 const TX_OKS=[['Van Gogh and Kahlo painted themselves for different reasons.','주어와 목적어가 같으면 재귀대명사'],['One is brighter than the other.','둘 중 하나 one, 나머지 하나 the other'],['I am stronger than anyone.','비교급 + than anyone'],['Her right leg became weaker than her left leg.','become + 비교급 + than'],['All his classmates were using it.','복수 주어 → were'],['Students in the whole country were using it.','주어 Students(복수) → were'],['You and your classmates should stop using it.','stop + -ing (~하는 것을 멈추다)'],['I will send you this letter some day.','send + 사람 + 물건 (4형식)'],['People give meanings to words.','give + 물건 + to + 사람 (3형식)'],['Does she look strong?','감각동사 look + 형용사'],['So, Kahlo started to paint herself.','주어 Kahlo = 목적어 → herself'],['He painted 36 self-portraits.','과거 시제']];
 const TX_BAD=[['What do she or he look like?','she or he는 단수 → does'],['Everyone are using it now.','Everyone은 단수 → is'],['Every good story need a "bad guy."','every + 단수명사 → needs'],['All his classmates was using it.','복수 주어 → were'],['Students in the whole country was using it.','주어 Students(복수) → were'],['Van Gogh and Kahlo painted them for different reasons.','자기 자신 → themselves'],['So, Van Gogh started to paint him.','자기 자신 → himself'],['Kahlo said to her, "I look weak."','혼잣말 → said to herself'],['Kahlo said to herself, "I look weakly."','감각동사 look + 형용사 → weak'],['Does she look strongly?','감각동사 look + 형용사 → strong'],['I will get healthily.','get well (형용사)'],['You should stop to use it.','stop to use는 “쓰기 위해 멈추다” → stop using'],['I\'m not going to give you it today.','직접목적어가 대명사면 4형식 불가 → give it to you'],['People give meanings for words.','give는 to → give meanings to words'],['I will send this letter for you some day.','send는 to → send this letter to you'],['One is brighter than the others.','둘 중 나머지 하나 → the other'],['One is more bright than the other.','bright → brighter'],['I am more stronger than anyone.','more + 비교급 중복 → stronger'],['Her right leg became very weaker than her left leg.','very는 비교급 강조 불가 → much, even, still, far, a lot'],['Her right leg became weak than her left leg.','than 앞은 비교급 → weaker']];
 GEN.t_err1=()=>{const bad=pick(TX_BAD);const k3=s=>s.split(' ').slice(0,3).join(' ');const nb=x=>k3(x[0])!==k3(bad[0]);const bait=shuf(TX_BAIT.filter(nb)).slice(0,2);const mid=shuf(TX_OKS.filter(nb)).slice(0,2); const seq=[...bait,...mid.slice(0,1),...(rint(0,1)?[bad,mid[1]]:[mid[1],bad])];
- const o=seq.map(x=>x[0]);return {q:'어법상 어색한 것은?',o,a:bad[0],keep:true,ex:seq.map(x=>({s:x[0],ok:x===bad,tag:x===bad?'틀림':'옳음',why:x[1]})),type:'t_err1',pt:4}};
-GEN.t_all=()=>{const k=rint(2,3);const its=shuf([...shuf(TX_BAD).slice(0,k).map(x=>({s:x[0],ok:true,why:x[1]})),...shuf([...TX_OKS,...TX_BAIT]).slice(0,5-k).map(x=>({s:x[0],ok:false,why:x[1]}))]);its.forEach((x,i)=>x.lab=CIRK[i]);
- const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');
- return wq('본문을 바꿔 쓴 문장 중 어법상 어색한 것을 모두 고른 것은?',combos(right,CIRK,2,3),right,'t_all',4,{ctx:its.map(x=>`${x.lab} ${x.s}`).join('\n'),ex:its.map(x=>({s:`${x.lab} ${x.s}`,ok:x.ok,why:x.why}))})};
+ const o=seq.map(x=>x[0]);return {q:'어법상 어색한 것은?',o,a:bad[0],keep:true,ex:seq.map(x=>({s:x[0],ok:x!==bad,tag:x===bad?'❌ 틀린 문장':'⭕ 맞는 문장',why:x[1]})),type:'t_err1',pt:4}};
+GEN.t_all=()=>{const k=rint(2,3);const its=shuf([...shuf(TX_BAD).slice(0,k).map(x=>({s:x[0],bad:1,why:x[1]})),...shuf([...TX_OKS,...TX_BAIT]).slice(0,5-k).map(x=>({s:x[0],why:x[1]}))]);its.forEach((x,i)=>x.lab=CIRK[i]);
+ const right=its.filter(x=>x.bad).map(x=>x.lab).join(', ');
+ return wq('본문을 바꿔 쓴 문장 중 어법상 어색한 것을 모두 고른 것은?',combos(right,CIRK,2,3),right,'t_all',4,{ctx:its.map(x=>`${x.lab} ${x.s}`).join('\n'),ex:its.map(x=>({s:`${x.lab} ${x.s}`,lab:x.lab,ok:!x.bad,tag:x.bad?'❌ 틀린 문장':'⭕ 맞는 문장',why:x.why}))})};
 const TX_SEG=[
  ['7과 본문 (반 고흐)','Vincent van Gogh {was|were|주어 he(단수) → was} a Dutch artist. He was not famous in his lifetime. When he was 33, he {moved|moves|과거 이야기 → moved} to Paris. He wanted to paint people, but models were {too|very much|형용사 앞 → too} expensive. He thought, "I don\'t have money for a model. What can I do?" So, Van Gogh started to paint {himself|him|자기 자신 → himself}. He painted 36 self-portraits. They {are|is|They(복수) → are} all different. Look at these two paintings. One is {brighter|more bright|bright → brighter} than {the other|the others|둘 중 나머지 하나 → the other}.'],
  ['7과 본문 (칼로)','When she was six years old, she was very sick. Her right leg became {weaker|more weak|weak → weaker} than her left leg. But she thought, "I will get {well|healthily|get + 형용사 → well}. I will help sick people like me." When she was 18, she was in a terrible bus accident. She stayed in the hospital for a long time. Kahlo said to {herself|her|혼잣말 → herself}, "I look {weak|weakly|look + 형용사 → weak}. But I am {stronger|more stronger|비교급 중복 → stronger} than anyone." So, Kahlo started to paint {herself|her|자기 자신 → herself}. Look at her paintings. Does she look {strong|strongly|look + 형용사 → strong}?'],
@@ -650,8 +651,8 @@ const TX_SEG=[
  ['8과 본문 (Frindle 2)','She said, "Frindle is not a real word. You and your classmates should stop {using|to use|‘쓰는 것을 멈추다’ → stop using} it." Nick said, "I know {that|what|뒤가 완전한 문장 → that} you\'re not happy. I\'m really sorry, but it\'s too late. Everyone {is|are|Everyone(단수) → is} using it now." But more and more students {used|using|문장의 동사 → used} it. Soon, students in the whole country {were|was|students(복수) → were} using it.'],
  ['8과 본문 (Frindle 3)','She said, "I wrote this letter for you. But I\'m not going to {give it to you|give you it|대명사 it → 4형식 불가} today. I will send {you this letter|this letter you|4형식은 사람 + 물건} some day." When he turned 21, he received a package from Mrs. Granger. There {was|were|a note(단수) → was} a note on the dictionary. But every good story {needs|need|every + 단수 → needs} a "bad guy." I played that role. I hope {that|what|뒤가 완전한 문장 → that} you understand.']];
 GEN.t_count=()=>{const [src,txt]=pick(TX_SEG);const spots=[];txt.replace(/\{(.+?)\|(.+?)\|(.+?)\}/g,(m,a,b,c)=>{spots.push([a,b,c]);return m});const use=new Set(shuf(spots.map((_,i)=>i)).slice(0,5));const k=rint(1,4);const badIdx=new Set(shuf([...use]).slice(0,k));
- let n=0,j=-1;const ex=[];const shown=txt.replace(/\{(.+?)\|(.+?)\|(.+?)\}/g,(m,a,b,c)=>{j++;if(!use.has(j))return a;const lab=CIRK[n++];const bad=badIdx.has(j);ex.push({s:`${lab} ${bad?b:a}`,ok:bad,why:bad?`틀림: ${c}`:'옳음'});return `${lab}__${bad?b:a}__`});
- const right=`${k}개`;return wq('밑줄 친 ⓐ~ⓔ 중 어법상 틀린 것의 개수는?',['1개','2개','3개','4개','5개'],right,'t_count',4,{ctx:`[${src}]\n`+shown,ex,keep:true})};
+ let n=0,j=-1;const ex=[];const shown=txt.replace(/\{(.+?)\|(.+?)\|(.+?)\}/g,(m,a,b,c)=>{j++;if(!use.has(j))return a;const lab=CIRK[n++];const bad=badIdx.has(j);ex.push({s:`${lab} ${bad?b:a}`,lab,ok:!bad,tag:bad?'❌ 틀림':'⭕ 옳음',why:bad?c:'맞게 쓴 표현'});return `${lab}__${bad?b:a}__`});
+ const right=`${k}개`;return wq('밑줄 친 ⓐ~ⓔ 중 어법상 틀린 것의 개수는?',['1개','2개','3개','4개','5개'],right,'t_count',4,{ctx:`[${src}]\n`+shown,ex,keep:true,head:`틀린 것: ${ex.filter(x=>!x.ok).map(x=>x.lab).join(', ')} → ${right}`})};
 
 /* 독해 */
 const TX_INS=[
@@ -674,11 +675,11 @@ GEN.t_word=()=>{const [en,ko]=pick(TX_WO);const ws0=en.replace(/[.,!?]/g,'').spl
 const TX_NQ={p7:[[['Where was Van Gogh from?','How old was Van Gogh when he moved to Paris?','Why did Van Gogh paint himself?','How many self-portraits did Van Gogh paint?','When was Kahlo in a bus accident?','How many self-portraits did Kahlo paint?','What happened to Kahlo\'s right leg?','What do their paintings have in common?'],['How much money did a model cost?','Which hospital did Kahlo stay in?','How many days did Kahlo stay in the hospital?','Where did Van Gogh live before he moved to Paris?','Who taught Kahlo how to paint?']],'7과 본문 (위대한 화가들의 얼굴)'],
  p8:[[['What grade was Nick in?','Where did Nick find the pen?','What was the new name of the pen?','Who did Nick tell about his new word?','How old was Nick when he received the package?','What was in the package?','On what page did Nick find the word frindle?','Who played the "bad guy"?'],['What color was the pen Nick picked up?','How many students were in Nick\'s class?','Where did Nick go after he graduated?','Why did Mrs. Granger become a teacher?','When did Mrs. Granger write the letter?']],'8과 본문 (Frindle)']};
 GEN.t_nogo=()=>{const k=pick(['p7','p8']);const [[ok,ng],src]=TX_NQ[k];const a=pick(ng);
- return single(`${src}을 읽고 답할 수 없는 질문은?`,{s:a,ok:true,tag:'정답',why:'본문에 나오지 않는 내용이에요'},shuf(ok).slice(0,4).map(s=>({s,ok:false,tag:'답할 수 있음',why:'본문에 답이 있어요'})),'t_nogo',{pt:4})};
+ return single(`${src}을 읽고 답할 수 없는 질문은?`,{s:a,ok:false,tag:'❌ 답할 수 없음',why:'본문에 나오지 않는 내용이에요'},shuf(ok).slice(0,4).map(s=>({s,ok:true,tag:'⭕ 답할 수 있음',why:'본문에 답이 있어요'})),'t_nogo',{pt:4})};
 const TX_KO={p7:[['반 고흐는 네덜란드의 화가였다.','반 고흐는 33살에 파리로 이사했다.','반 고흐는 36점의 자화상을 그렸다.','칼로는 여섯 살 때 많이 아팠다.','칼로는 18살에 버스 사고를 당했다.','칼로는 일생 동안 55점의 자화상을 그렸다.','반 고흐는 살아 있는 동안 유명하지 않았다.','칼로의 오른쪽 다리가 왼쪽 다리보다 약해졌다.'],[['반 고흐는 55점의 자화상을 그렸다.','반 고흐는 36점, 55점은 칼로'],['칼로는 36점의 자화상을 그렸다.','칼로는 55점'],['반 고흐는 18살에 파리로 이사했다.','33살'],['칼로는 여섯 살 때 버스 사고를 당했다.','여섯 살에는 아팠고, 사고는 18살'],['칼로의 왼쪽 다리가 오른쪽 다리보다 약해졌다.','오른쪽 다리가 약해졌어요'],['반 고흐는 모델을 구할 돈이 충분했다.','모델을 구할 돈이 없었어요'],['반 고흐는 멕시코의 화가였다.','네덜란드 화가, 멕시코는 칼로'],['반 고흐는 살아 있는 동안 유명했다.','유명하지 않았어요']],'7과 본문'],
  p8:[['Nick은 5학년이었다.','Nick은 집에 오는 길에 펜을 주웠다.','Nick은 다음 날 친구들에게 새 단어를 알려 주었다.','그 주가 끝날 무렵 반 친구들 모두 frindle을 쓰고 있었다.','Nick은 21살 때 소포를 받았다.','사전 위의 쪽지에는 541쪽을 보라고 적혀 있었다.','Granger 선생님은 처음부터 Nick의 편이었다.'],[['Nick은 6학년이었다.','5학년(the fifth grade)'],['Nick은 교실에서 펜을 주웠다.','집에 오는 길에 거리에서'],['Nick은 선생님에게 먼저 새 단어를 알려 주었다.','친구들에게 먼저'],['Nick은 20살 때 소포를 받았다.','21살'],['쪽지에는 451쪽을 보라고 적혀 있었다.','541쪽'],['Granger 선생님은 편지를 그날 바로 Nick에게 주었다.','언젠가 보내겠다고 하고 21살 때 보냈어요'],['다른 학교 학생들은 frindle을 쓰지 않았다.','다른 학교 학생들도 쓰기 시작했어요'],['소포에는 펜과 사전만 들어 있었다.','펜, 편지, 사전']],'8과 본문']};
 GEN.t_ko=()=>{const [T,F,src]=TX_KO[pick(['p7','p8'])];const f=pick(F);
- return single(`${src}의 내용과 일치하지 않는 것은?`,{s:f[0],ok:true,tag:'정답',why:f[1]},shuf(T).slice(0,4).map(s=>({s,ok:false,tag:'일치',why:'본문 내용과 같아요'})),'t_ko',{pt:4})};
+ return single(`${src}의 내용과 일치하지 않는 것은?`,{s:f[0],ok:false,tag:'❌ 불일치',why:f[1]},shuf(T).slice(0,4).map(s=>({s,ok:true,tag:'⭕ 일치',why:'본문 내용과 같아요'})),'t_ko',{pt:4})};
 
 TYPES.push(['t_that','that 쓰임 구별 (접속사 vs 지시형용사)','txt'],['t_like','like 쓰임 구별 (전치사 vs 동사)','txt'],['t_resp','대화 질문에 알맞은 대답','txt'],['t_vocab','본문 어휘 빈칸 (반의어 함정)','txt'],['t_flow','대화 ⓐ~ⓔ 중 어색한 것','txt'],['t_agree','공감 표현 바꿔 쓰기','txt'],['t_ask','의견 묻기 표현 모두 고르기','txt'],['t_sug','제안하기 표현','txt'],['t_def','영영풀이 오답 찾기','txt'],['t_err1','단일 어법 오답 (미끼 정문)','txt'],['t_count','본문 변형 틀린 개수 세기','txt'],['t_all','본문 변형 어색한 것 모두 고르기','txt'],['t_ins','문장 삽입','txt'],['t_word','단어 배열 후 N번째 단어','txt'],['t_nogo','답할 수 없는 질문','txt'],['t_ko','한국어 세부 내용 불일치','txt']);
 
@@ -927,10 +928,10 @@ function rBank(){
 }
 function expHTML(q){
  if(!q.ex)return `<div style="white-space:pre-line;margin-top:4px">${esc(q.e)}</div>`;
- const tagOf=x=>x.tag||(x.ok?'⭕ 맞는 문장':'❌ 틀린 문장');
+ const gram=/어법|문장|고친|고쳐/.test(q.q)&&!/대화|응답|대답/.test(q.q);const tagOf=x=>x.tag||(gram?(x.ok?'⭕ 맞는 문장':'❌ 틀린 문장'):(x.ok?'⭕ 알맞음':'❌ 알맞지 않음'));const AA=(Array.isArray(q.a)?q.a:String(q.a).split(', '));const isA=x=>AA.includes(x.s)||(x.lab&&AA.includes(x.lab))||(x.lab&&String(q.a).split(', ').includes(x.lab));
  return `${q.head?`<div style="margin-top:6px;font-weight:700">${esc(q.head)}</div>`:''}
  ${q.split?`<div style="margin-top:6px;font-size:14px">문장 성분: ${esc(q.split)}</div>`:''}
- <div class="exl">${q.ex.map(x=>`<div class="exi ${x.ok?'g':'r'}"><div><span class="tag">${esc(tagOf(x))}</span>${x.lab?esc(x.lab)+' ':''}<b>${fmt(x.s)}</b></div>${x.why?`<div>→ ${esc(x.why)}</div>`:''}${x.fix?`<div class="fix">✏️ ${esc(x.fix)}</div>`:''}</div>`).join('')}</div>
+ <div class="exl">${q.ex.map(x=>`<div class="exi ${x.ok?'g':'r'}"><div>${isA(x)?'<span class="tag" style="background:var(--pri);color:#fff">정답</span> ':''}<span class="tag">${esc(tagOf(x))}</span>${x.lab&&!String(x.s).startsWith(x.lab)?esc(x.lab)+' ':''}<b>${fmt(x.s)}</b></div>${x.why?`<div>→ ${esc(x.why)}</div>`:''}${x.fix?`<div class="fix">✏️ ${esc(x.fix)}</div>`:''}</div>`).join('')}</div>
  ${q.extra?`<div style="margin-top:6px;font-size:14px">${esc(q.extra)}</div>`:''}
  ${q.rules&&q.rules.length?`<div class="rule"><b>핵심 규칙</b>${q.rules.map(r=>`<div>• ${esc(r)}</div>`).join('')}</div>`:''}`;
 }

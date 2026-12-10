@@ -95,12 +95,12 @@ function bankStart(list){const B=st.bank;B.list=list;B.i=0;B.score=0;B.done=0;B.
 function curQ(){const B=st.bank;if(B.n===0&&!B.fromNote&&B.i>=B.list.length)B.list.push(genQ(actTypes()));return B.list[B.i]}
 function expHTML(q){
  if(!q.ex)return `<div style="white-space:pre-line;margin-top:4px">${esc(q.e||'')}</div>`;
- const tagOf=x=>x.tag||(x.ok?'⭕':'❌');
+ const tagOf=x=>x.tag||(x.ok?'⭕':'❌');const AA=(Array.isArray(q.a)?q.a:String(q.a).split(', '));const isA=x=>AA.includes(x.s)||(x.lab&&AA.includes(x.lab));
  const showEx=q.ex.filter(x=>x.why||x.fix);
  return `${q.head?`<div style="margin-top:6px;font-weight:700">${fmt(q.head)}</div>`:''}
  ${q.exfig?`<div class="fig">${q.exfig}</div>`:''}
  ${q.steps?`<ol class="steps" style="margin-top:8px">${q.steps.map(s=>`<li>${fmt(s)}</li>`).join('')}</ol>`:''}
- ${showEx.length?`<div class="exl">${showEx.map(x=>`<div class="exi ${x.ok?'g':'r'}"><div><span class="tag">${esc(tagOf(x))}</span>${x.lab?esc(x.lab)+' ':''}<b>${fmt(x.s)}</b></div>${x.why?`<div>→ ${fmt(x.why)}</div>`:''}${x.fix?`<div class="fix">✏️ ${fmt(x.fix)}</div>`:''}</div>`).join('')}</div>`:''}
+ ${showEx.length?`<div class="exl">${showEx.map(x=>`<div class="exi ${x.ok?'g':'r'}"><div>${isA(x)?'<span class="tag" style="background:var(--pri);color:#fff">정답</span> ':''}<span class="tag">${esc(tagOf(x))}</span>${x.lab?esc(x.lab)+' ':''}<b>${fmt(x.s)}</b></div>${x.why?`<div>→ ${fmt(x.why)}</div>`:''}${x.fix?`<div class="fix">✏️ ${fmt(x.fix)}</div>`:''}</div>`).join('')}</div>`:''}
  ${q.rules&&q.rules.length?`<div class="rule"><b>핵심</b>${q.rules.map(r=>`<div>• ${r}</div>`).join('')}</div>`:''}`;
 }
 const normU=s=>String(s).toLowerCase().replace(/\s/g,'').replace(/파이|pi/g,'π').replace(/㎠|cm\^2|cm2/g,'cm²').replace(/㎤|cm\^3|cm3/g,'cm³').replace(/도$/,'°').replace(/^\+/,'');

@@ -285,7 +285,7 @@ GEN.reg=()=>{const r=pick(REG);const m=rint(0,3);
  if(m===0){const w=pick([[3,'면'],[4,'모서리'],[5,'꼭짓점']]);return numIn(`${r[0]}의 ${w[1]}의 개수는?`,r[w[0]],REG.map(x=>x[w[0]]).concat([r[3],r[4],r[5]]),'개','reg',{steps:[REG.map(x=>`${x[0]}: 면 ${x[3]}, 모서리 ${x[4]}, 꼭짓점 ${x[5]}`).join(' / ')]})}
  if(m===1)return single(`면의 모양이 ${r[1]}이고, 한 꼭짓점에 모인 면이 ${r[2]}개인 정다면체는?`,R(r[0],''),REG.filter(x=>x!==r).map(x=>W(x[0],`${x[1]}, 한 꼭짓점 ${x[2]}면`)),'reg');
  if(m===2){const T=['정다면체는 5가지뿐이에요','정다면체의 면은 모두 합동인 정다각형이에요','면의 모양이 정삼각형인 정다면체는 3가지예요','정육면체와 정팔면체의 모서리 수는 같아요','정십이면체와 정이십면체의 모서리 수는 같아요'];const F=[['면의 모양이 정육각형인 정다면체가 있어요','정육각형 3개만 모여도 360° → 꼭짓점이 안 만들어져요'],['정팔면체의 한 꼭짓점에 모인 면은 3개예요','4개예요'],['정이십면체의 꼭짓점은 20개예요','12개예요 (면이 20개)'],['정다면체는 6가지예요','5가지뿐'],['정십이면체의 면은 정삼각형이에요','정오각형']];
-  if(rint(0,1)){const f=pick(F);return single('정다면체에 대한 설명으로 옳지 않은 것은?',{s:f[0],ok:true,why:'틀린 설명 → '+f[1],tag:'정답'},shuf(T).slice(0,4).map(t=>({s:t,ok:false,why:'옳은 설명',tag:'옳음'})),'reg')}
+  if(rint(0,1)){const f=pick(F);return single('정다면체에 대한 설명으로 옳지 않은 것은?',{s:f[0],ok:false,why:'틀린 설명 → '+f[1],tag:'❌'},shuf(T).slice(0,4).map(t=>({s:t,ok:true,why:'옳은 설명',tag:'⭕ 옳음'})),'reg')}
   return single('정다면체에 대한 설명으로 옳은 것은?',R(pick(T),'옳은 설명'),shuf(F).slice(0,4).map(f=>W(f[0],f[1])),'reg')}
  const w=pick(REG);return numIn(`${w[0]}의 (꼭짓점의 개수) − (모서리의 개수) + (면의 개수)는?`,2,[0,1,4,w[4]],'','reg',{steps:['오일러 공식: v − e + f = 2',`${w[5]} − ${w[4]} + ${w[3]} = 2`]})};
 GEN.regx=()=>{const m=rint(0,3);
@@ -307,7 +307,7 @@ GEN.rotsec=()=>{const m=rint(0,4);
  const d=rint(1,3),a=rint(2,4),b=rint(2,6);return numIn(`가로 ${a}cm, 세로 ${b}cm인 직사각형을 회전축에서 ${d}cm 떨어진 곳에(세로가 축과 평행하게) 놓고 1회전 시켰어요. 회전축에 수직인 평면으로 자른 단면의 넓이는?`,piStr((d+a)**2-d*d,0),[piStr((d+a)**2,0),piStr(a*a,0),piStr(2*a*b,0),piStr((d+a)**2+d*d,0)],' cm²','rotsec',{lv:3,alt:piAlt((d+a)**2-d*d,0),steps:[`단면 = 큰 원(반지름 ${d+a}) − 작은 원(반지름 ${d}) 모양의 고리`,`π(${(d+a)**2} − ${d*d}) = ${piStr((d+a)**2-d*d,0)}`]})};
 /* 단면 */
 GEN.cutok=()=>{const ks=Object.keys(CUTS);const k=pick(ks);const c=CUTS[k];const neg=rint(0,1);
- if(neg){if(c.y.length<4)return GEN.cutok();const bad=pick(c.n);return single(`${k}를 한 평면으로 자를 때 생기는 단면이 될 수 <b>없는</b> 것은?`.replace(/<\/?b>/g,'__'),{s:bad,ok:true,why:c.why[bad]||'불가능',tag:'정답'},shuf(c.y).slice(0,4).map(s=>({s,ok:false,why:'나올 수 있어요',tag:'가능'})),'cutok',{rules:[`${k} 단면 가능: ${c.y.join(', ')}`,`불가능: ${c.n.join(', ')}`]})}
+ if(neg){if(c.y.length<4)return GEN.cutok();const bad=pick(c.n);return single(`${k}를 한 평면으로 자를 때 생기는 단면이 될 수 <b>없는</b> 것은?`.replace(/<\/?b>/g,'__'),{s:bad,ok:false,why:c.why[bad]||'불가능',tag:'❌'},shuf(c.y).slice(0,4).map(s=>({s,ok:true,why:'나올 수 있어요',tag:'⭕ 가능'})),'cutok',{rules:[`${k} 단면 가능: ${c.y.join(', ')}`,`불가능: ${c.n.join(', ')}`]})}
  const good=pick(c.y);return single(`${k}를 한 평면으로 자를 때 생기는 단면이 될 수 있는 것은?`,R(good,'나올 수 있어요'),shuf(c.n).slice(0,4).map(s=>W(s,c.why[s]||'불가능')),'cutok',{rules:[`${k} 단면 가능: ${c.y.join(', ')}`]})};
 GEN.cutmulti=()=>{const c=CUTS['정육면체'];const k=rint(2,3);const Y=shuf(c.y).slice(0,k),N=shuf(c.n.filter(x=>x!=='원')).slice(0,5-k);
  const its=shuf([...Y.map(s=>({s,ok:true,why:'가능'})),...N.map(s=>({s,ok:false,why:c.why[s]}))]);its.forEach((x,i)=>x.lab=KL[i]);const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');
@@ -353,7 +353,7 @@ GEN.netskew=()=>{const F=pick(FOLDED);const sg=F.segs;const s0=pick(sg);const un
  const rel=s=>{if(s.e3===s0.e3)return 'same';return lineRel(s0.p,s0.q,s.p,s.q)};
  const cand=Object.values(uniq).map(a=>pick(a));const skew=cand.filter(s=>rel(s)==='skew'),non=cand.filter(s=>rel(s)==='meet'||rel(s)==='par');
  if(!skew.length||non.length<4)return GEN.netskew();const neg=rint(0,1);
- if(neg){const ans=pick(non);return single(`전개도로 정육면체를 만들 때, 모서리 ${s0.na}${s0.nb}와 꼬인 위치에 있지 <b>않은</b> 모서리는?`.replace(/<\/?b>/g,'__'),{s:`모서리 ${ans.na}${ans.nb}`,ok:true,why:rel(ans)==='par'?'평행해요':'만나요',tag:'정답'},shuf(skew).slice(0,4).map(s=>({s:`모서리 ${s.na}${s.nb}`,ok:false,why:'꼬인 위치',tag:'꼬인 위치'})),'netskew',{fig:drawNet(F),exfig:drawNet(F,{segHi:[s0,{...ans,c:'var(--ok)'}]}),rules:['정육면체 한 모서리와 꼬인 위치인 모서리는 4개']})}
+ if(neg){const ans=pick(non);return single(`전개도로 정육면체를 만들 때, 모서리 ${s0.na}${s0.nb}와 꼬인 위치에 있지 <b>않은</b> 모서리는?`.replace(/<\/?b>/g,'__'),{s:`모서리 ${ans.na}${ans.nb}`,ok:false,why:rel(ans)==='par'?'평행해요':'만나요',tag:'❌ 꼬인 위치 아님'},shuf(skew).slice(0,4).map(s=>({s:`모서리 ${s.na}${s.nb}`,ok:true,why:'꼬인 위치',tag:'⭕ 꼬인 위치'})),'netskew',{fig:drawNet(F),exfig:drawNet(F,{segHi:[s0,{...ans,c:'var(--ok)'}]}),rules:['정육면체 한 모서리와 꼬인 위치인 모서리는 4개']})}
  const ans=pick(skew);return single(`전개도로 정육면체를 만들 때, 모서리 ${s0.na}${s0.nb}와 꼬인 위치에 있는 모서리는?`,R(`모서리 ${ans.na}${ans.nb}`,'만나지도 평행하지도 않아요'),shuf(non).slice(0,4).map(s=>W(`모서리 ${s.na}${s.nb}`,rel(s)==='par'?'평행해요':'만나요')),'netskew',{fig:drawNet(F),exfig:drawNet(F,{segHi:[s0,{...ans,c:'var(--ok)'}]}),steps:['전개도를 머릿속으로 접어서 두 모서리가 정육면체의 어디에 오는지 확인해요','같은 면에 있거나 한 꼭짓점에서 만나면 ❌, 평행하면 ❌'],rules:['정육면체 한 모서리와 꼬인 위치인 모서리는 4개']})};
 
 const TYPES=[['diag','대각선',"poly",1],['angsum','내각·외각의 합',"poly",1],['regang','정다각형의 각',"poly",1],['ext','삼각형 외각',"poly",1],['diagrev','대각선 개수로 거꾸로',"poly",2],['hand','악수·리그전·배수 조건',"poly",3],['ratio','내각:외각 비',"poly",3],['star','별 모양 각',"poly",3],
@@ -700,13 +700,13 @@ GEN.x_ratio=()=>{const r=pick([3,6,9]);const sp=4*r**3/3,co=2*r**3/3,cy=2*r**3;c
  return numIn(`${pre} 원기둥의 겉넓이가 ${6*r*r}π일 때, 구의 부피는?`,`${sp}π`,[`${cy}π`,`${co}π`,`${4*r*r}π`,`${sp*2}π`],'','x_ratio',{alt:[`${sp}pi`],steps:[`원기둥의 높이 = 2r → 겉넓이 = 2πr² + 2πr×2r = 6πr²`,`6πr² = ${6*r*r}π → r = ${r}`,`구 = ⁴⁄₃π×${r}³ = ${sp}π`]})};
 
 /* 9. 모두 고르시오 (정답 1~3개 무작위) */
-function multiQ(q,T,F,type,extra){const k=Math.min(extra&&extra.k||rint(1,3),T.length,3);const its=shuf([...shuf(T).slice(0,k).map(x=>({s:x[0],ok:true,why:x[1]})),...shuf(F).slice(0,5-k).map(x=>({s:x[0],ok:false,why:x[1]}))]);
- return Object.assign({q,o:its.map(x=>x.s),a:its.filter(x=>x.ok).map(x=>x.s),multi:true,ex:its,type},(({k,...r})=>r)(extra||{}))}
+function multiQ(q,T,F,type,extra){const neg=extra&&extra.neg;const k=Math.min(extra&&extra.k||rint(1,3),T.length,3);const its=shuf([...shuf(T).slice(0,k).map(x=>({s:x[0],ans:1,ok:!neg,tag:neg?'❌ 옳지 않음':'⭕ 옳음',why:x[1]})),...shuf(F).slice(0,5-k).map(x=>({s:x[0],ok:!!neg,tag:neg?'⭕ 옳음':'❌ 옳지 않음',why:x[1]}))]);
+ return Object.assign({q,o:its.map(x=>x.s),a:its.filter(x=>x.ans).map(x=>x.s),multi:true,ex:its,type},(({k,neg,...r})=>r)(extra||{}))}
 const diagN=n=>n*(n-3)/2;
 GEN.m_poly=()=>{const n=rint(7,16),k=rint(6,15),j=rint(5,12),neg=rint(0,1);
  const T=[[`${n}각형의 대각선의 총 개수는 ${diagN(n)}개이다.`,`${n}×${n-3}÷2`],[`n각형의 한 꼭짓점에서 그은 대각선으로 나누어지는 삼각형은 (n − 2)개이다.`,'맞아요'],[`n각형의 내부의 한 점에서 각 꼭짓점에 선분을 그으면 삼각형이 n개 생긴다.`,'꼭짓점 수만큼 n개'],[`정${k}각형의 한 외각의 크기는 ${+(360/k).toFixed(2)}°이다.`,'360 ÷ n'],[`한 꼭짓점에서 그을 수 있는 대각선이 ${j-3}개인 다각형은 ${j}각형이다.`,'n − 3'],[`다각형의 외각의 크기의 합은 변의 개수와 관계없이 360°이다.`,'항상 360°'],[`내각의 크기의 합이 ${180*(k-2)}°인 다각형은 ${k}각형이다.`,'180(n−2)']];
  const F=[[`정다각형의 대각선의 길이는 모두 같다.`,'정육각형만 봐도 짧은 대각선과 긴 대각선이 있어요'],[`${n}각형의 대각선의 총 개수는 ${n*(n-3)}개이다.`,`2로 나눠야 해요 → ${diagN(n)}개`],[`n각형의 한 꼭짓점에서 그을 수 있는 대각선은 (n − 2)개이다.`,'(n − 3)개'],[`n각형의 내부의 한 점에서 각 꼭짓점에 선분을 그으면 삼각형이 (n − 2)개 생긴다.`,'n개'],[`모든 변의 길이가 같은 다각형은 정다각형이다.`,'각의 크기도 같아야 해요 (마름모!)'],[`정${k}각형의 한 내각의 크기는 ${+(360/k).toFixed(2)}°이다.`,'그건 외각이에요'],[`다각형의 내각의 크기의 합은 항상 360°이다.`,'외각의 합이 360°'],[`한 꼭짓점에서 그을 수 있는 대각선의 개수가 오각형의 대각선의 총 개수와 같은 다각형은 칠각형이다.`,'오각형 대각선 5개 → n − 3 = 5 → 팔각형']];
- return neg?multiQ('다각형에 대한 다음 설명 중 옳지 않은 것을 모두 고르면?',F,T,'m_poly'):multiQ('다각형에 대한 다음 설명 중 옳은 것을 모두 고르면?',T,F,'m_poly')};
+ return neg?multiQ('다각형에 대한 다음 설명 중 옳지 않은 것을 모두 고르면?',F,T,'m_poly',{neg:1}):multiQ('다각형에 대한 다음 설명 중 옳은 것을 모두 고르면?',T,F,'m_poly')};
 const PH=n=>[[`${n}각기둥`,2*n,3*n,n+2],[`${n}각뿔`,n+1,2*n,n+1],[`${n}각뿔대`,2*n,3*n,n+2]];
 const REGP=[['정사면체',4,6,4],['정육면체',8,12,6],['정팔면체',6,12,8],['정십이면체',20,30,12],['정이십면체',12,30,20]];
 const ZNUM=['','','','삼','사','오','육','칠','팔','구','십','십일','십이','십삼','십사','십오','십육','십칠','십팔','십구','이십'];
@@ -716,10 +716,10 @@ GEN.m_cond=()=>{for(let g=0;g<200;g++){const pool=[];for(let n=3;n<=20;n++)PH(n)
   return multiQ(`다음 조건을 모두 만족하는 다면체를 모두 고르면?\n(조건 1) ${two[0][0]}의 개수는 ${tgt[two[0][1]]}개이다.\n(조건 2) ${two[1][0]}의 개수는 ${tgt[two[1][1]]}개이다.`,ok.map(p=>[p[0],info(p)]),no.map(p=>[p[0],info(p)]),'m_cond',{k:ok.length,rules:['n각기둥·n각뿔대: 꼭짓점 2n, 모서리 3n, 면 n+2','n각뿔: 꼭짓점 n+1, 모서리 2n, 면 n+1']})}};
 GEN.m_reg=()=>{const T=[['정다면체는 다섯 종류뿐이다.','정사면체·정육면체·정팔면체·정십이면체·정이십면체'],['정이십면체를 둘러싸고 있는 면의 모양은 정삼각형이다.','맞아요'],['한 꼭짓점에 모인 면의 개수가 3인 정다면체는 정사면체, 정육면체, 정십이면체이다.','맞아요'],['정팔면체와 정육면체는 모서리의 개수가 12개로 같다.','둘 다 12'],['정십이면체와 정이십면체는 모서리의 개수가 30개로 같다.','둘 다 30'],['면의 모양이 정삼각형인 정다면체는 세 가지이다.','정사면체·정팔면체·정이십면체'],['정십이면체의 꼭짓점의 개수는 20개이다.','맞아요']];
  const F=[['각 꼭짓점에 모인 면의 개수가 같은 다면체는 정다면체이다.','모든 면이 합동인 정다각형이어야 해요'],['정다면체는 면의 모양에 따라 이름이 결정된다.','면의 개수로 이름이 정해져요'],['면의 모양이 정오각형인 정다면체는 두 가지이다.','정십이면체 하나뿐'],['정육각형으로 이루어진 정다면체가 있다.','한 꼭짓점에 360° 이상 → 만들 수 없어요'],['정팔면체의 꼭짓점의 개수는 8개이다.','6개'],['한 꼭짓점에 모인 면의 개수가 4인 정다면체는 정육면체이다.','정팔면체'],['정이십면체의 꼭짓점의 개수는 20개이다.','12개']];
- return rint(0,1)?multiQ('정다면체에 대한 설명 중 옳은 것을 모두 고르면?',T,F,'m_reg'):multiQ('정다면체에 대한 설명 중 옳지 않은 것을 모두 고르면?',F,T,'m_reg')};
+ return rint(0,1)?multiQ('정다면체에 대한 설명 중 옳은 것을 모두 고르면?',T,F,'m_reg'):multiQ('정다면체에 대한 설명 중 옳지 않은 것을 모두 고르면?',F,T,'m_reg',{neg:1})};
 GEN.m_rot=()=>{const T=[['원뿔대를 회전축에 수직인 평면으로 자른 단면은 원이다.','맞아요'],['구는 어느 방향으로 잘라도 단면이 원이다.','맞아요'],['원기둥을 회전축을 포함하는 평면으로 자른 단면은 직사각형이다.','맞아요'],['원뿔을 회전축을 포함하는 평면으로 자른 단면은 이등변삼각형이다.','맞아요'],['원뿔대의 전개도에는 사다리꼴이 없다.','옆면은 부채꼴의 일부(굽은 띠)']];
  const F=[['원뿔대의 전개도에는 사다리꼴이 있다.','옆면은 사다리꼴이 아니에요'],['원기둥을 회전축에 수직인 평면으로 자른 단면은 직사각형이다.','원'],['직각삼각형을 빗변을 축으로 회전하면 원뿔이 된다.','원뿔 두 개를 붙인 모양'],['회전체를 회전축을 포함하는 평면으로 자른 단면은 모두 합동인 원이다.','선대칭 도형, 원은 아님'],['구의 전개도를 그릴 수 있다.','구는 전개도가 없어요']];
- return rint(0,1)?multiQ('회전체에 대한 설명 중 옳은 것을 모두 고르면?',T,F,'m_rot'):multiQ('회전체에 대한 설명 중 옳지 않은 것을 모두 고르면?',F,T,'m_rot')};
+ return rint(0,1)?multiQ('회전체에 대한 설명 중 옳은 것을 모두 고르면?',T,F,'m_rot'):multiQ('회전체에 대한 설명 중 옳지 않은 것을 모두 고르면?',F,T,'m_rot',{neg:1})};
 
 /* 10. 외각의 이등분선 교점 */
 GEN.x_exb=()=>{const A=pick([20,30,40,50,60,70,80,100]);const D=90-A/2;const m=rint(0,1);

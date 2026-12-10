@@ -161,7 +161,7 @@ const caseGen=key=>()=>{const c=CS[key];const ks=Object.keys(c.m);const k=pick(k
  if(rint(0,2)>0||ks.length<3)return single(`다음 사례와 가장 관계 깊은 ${c.q}은(는)?`,R(k,''),shuf(ks.filter(x=>x!==k)).slice(0,4).map(x=>W(x,`${x}: ${c.m[x][0]}`)),'c_'+key,{ctx:p});
  const others=ks.filter(x=>x!==k).flatMap(x=>c.m[x].map(s=>[x,s]));return single(`다음 중 ‘${k}’와(과) 관계 깊은 사례는?`,R(p,''),shuf(others).slice(0,4).map(([x,s])=>W(s,`→ ${x}`)),'c_'+key)};
 for(const k of Object.keys(CS))GEN['c_'+k]=caseGen(k);
-const oxGen=t=>()=>{const D=OX[t];if(rint(0,1)){const f=pick(D.F);return single('옳지 않은 설명은?',{s:f[0],ok:true,why:'틀린 설명 → '+f[1],tag:'정답'},shuf(D.T).slice(0,4).map(s=>({s,ok:false,why:'옳은 설명',tag:'옳음'})),'ox_'+t)}
+const oxGen=t=>()=>{const D=OX[t];if(rint(0,1)){const f=pick(D.F);return single('옳지 않은 설명은?',{s:f[0],ok:false,why:'틀린 설명 → '+f[1],tag:'❌'},shuf(D.T).slice(0,4).map(s=>({s,ok:true,why:'옳은 설명',tag:'⭕ 옳음'})),'ox_'+t)}
  return single('옳은 설명은?',R(pick(D.T),'옳은 설명'),shuf(D.F).slice(0,4).map(f=>W(f[0],f[1])),'ox_'+t)};
 const boxGen=t=>()=>{const D=OX[t];const c=rint(2,3);const its=shuf([...shuf(D.T).slice(0,c).map(s=>({s,ok:true,why:'옳은 설명'})),...shuf(D.F).slice(0,5-c).map(f=>({s:f[0],ok:false,why:f[1]}))]);its.forEach((x,i)=>x.lab=KL[i]);
  const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');const labs=its.map(x=>x.lab);const all=[right];while(all.length<5){const cc=shuf(labs).slice(0,rint(2,4)).sort((a,b)=>labs.indexOf(a)-labs.indexOf(b)).join(', ');if(!all.includes(cc))all.push(cc)}
@@ -186,7 +186,7 @@ GEN.cmp=()=>{const m=rint(0,3);
 GEN.local=()=>{const m=rint(0,2);
  if(m===0){const isG=rint(0,1);const G=['특별시','광역시','도','특별자치도','특별자치시'],B=['시','군','구'];const a=pick(isG?G:B);return single(`다음 중 ${isG?'광역':'기초'} 자치 단체에 해당하는 것은?`,R(a,''),shuf(isG?B:G).slice(0,isG?3:4).map(x=>W(x,`${isG?'기초':'광역'} 자치 단체`)).concat(isG?[W('읍','자치 단체가 아니에요')]:[]),'local')}
  if(m===1){const isC=rint(0,1);const C=['조례 제정·개정 및 폐지','예산안 심의·확정','행정 사무 감사'],E=['규칙 제정','예산안 편성 및 집행','지역의 행정 사무 처리'];return single(`${isC?'지방 의회(의결 기관)':'지방 자치 단체장(집행 기관)'}가 하는 일은?`,R(pick(isC?C:E),''),shuf(isC?E:C).slice(0,3).map(x=>W(x,isC?'단체장':'지방 의회')).concat([W('법률 제정','국회')]),'local')}
- return single('지방 자치에 대한 설명으로 옳지 않은 것은?',{s:'지방 자치 단체장은 대통령이 임명한다',ok:true,why:'주민이 선거로 뽑아요',tag:'정답'},['주민이 지방 자치 단체를 구성해 지역 일을 스스로 처리한다','권력 분립의 실현에 도움이 된다','지역 특성에 맞는 정책을 추진할 수 있다','주민 참여를 확대하고 민주주의 발전에 기여한다'].map(s=>({s,ok:false,why:'옳은 설명',tag:'옳음'})),'local')};
+ return single('지방 자치에 대한 설명으로 옳지 않은 것은?',{s:'지방 자치 단체장은 대통령이 임명한다',ok:false,why:'주민이 선거로 뽑아요',tag:'❌'},['주민이 지방 자치 단체를 구성해 지역 일을 스스로 처리한다','권력 분립의 실현에 도움이 된다','지역 특성에 맞는 정책을 추진할 수 있다','주민 참여를 확대하고 민주주의 발전에 기여한다'].map(s=>({s,ok:true,why:'옳은 설명',tag:'⭕ 옳음'})),'local')};
 
 const TYPES=[['bl_dem','책 빈칸','dem'],['c_prin','기본 원리 사례','dem'],['c_era','발전 단계','dem'],['c_task','특징·한계 사례','dem'],['ox_dem','옳은·옳지 않은','dem'],['bx_dem','보기 고르기','dem'],
  ['bl_pol','책 빈칸','pol'],['c_ele','선거 원칙 사례','pol'],['c_actor','정치 주체','pol'],['c_part','주민 참여 제도','pol'],['proc','과정·절차 순서','pol'],['ppart','정치과정 단계별 주체','pol'],['local','지방 자치 단체','pol'],['ox_pol','옳은·옳지 않은','pol'],['bx_pol','보기 고르기','pol'],

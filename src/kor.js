@@ -107,7 +107,7 @@ GEN.apum=()=>{const T=[['먹이','먹다(동사) → 먹이(명사)'],['높이',
  const F=[['맨손','손도 맨손도 명사 (접두사는 품사를 안 바꿔요)'],['풋사과','사과·풋사과 모두 명사'],['치솟다','솟다·치솟다 모두 동사'],['새빨갛다','빨갛다·새빨갛다 모두 형용사'],['선생님','선생·선생님 모두 명사'],['욕심쟁이','욕심·욕심쟁이 모두 명사'],['헛기침','기침·헛기침 모두 명사']];
  if(rint(0,1)){const t=pick(T);return single('접사가 붙으면서 품사가 바뀐 단어는?',R(t[0],t[1]),shuf(F).slice(0,4).map(([s,w])=>W(s,w)),'apum',{rules:['접두사는 품사를 바꾸지 않아요','접미사는 품사를 바꾸기도 해요']})}
  const S=['접두사는 어근의 뜻을 제한해요','접미사는 품사를 바꾸기도 해요','파생어는 어근에 접사가 붙은 단어예요','합성어는 두 개 이상의 어근이 결합한 단어예요','접사는 혼자 쓰일 수 없어요'];const X=[['접두사는 단어의 품사를 바꿔요','접두사는 품사를 바꾸지 않아요'],['접사는 혼자서도 단어가 될 수 있어요','접사는 의존 형태소예요'],['‘먹다’의 ‘-다’는 접사예요','어미예요'],['합성어는 어근과 접사가 결합한 단어예요','그건 파생어'],['단일어는 두 개의 어근으로 되어 있어요','어근 하나']];
- const x=pick(X);return single('단어의 짜임에 대한 설명으로 옳지 않은 것은?',{s:x[0],ok:true,why:'틀린 설명 → '+x[1],tag:'정답'},shuf(S).slice(0,4).map(s=>({s,ok:false,why:'옳은 설명',tag:'옳음'})),'apum')};
+ const x=pick(X);return single('단어의 짜임에 대한 설명으로 옳지 않은 것은?',{s:x[0],ok:false,why:'틀린 설명 → '+x[1],tag:'❌'},shuf(S).slice(0,4).map(s=>({s,ok:true,why:'옳은 설명',tag:'⭕ 옳음'})),'apum')};
 
 const TYPES=[['msplit','형태소로 나누기','morph'],['mcount','형태소 개수','morph'],['mkind','형태소 종류','morph'],['mfind','의존·실질 찾기','morph'],['wcount','어절·단어·형태소','morph'],
  ['wkind','단어의 짜임','word'],['wboki','보기 고르기','word'],
@@ -147,7 +147,7 @@ GEN.lfix=()=>{const w=pick(LW);const[a,b]=spk(w);const ans=w[3].replace(w[0],`${
  return single(`${jg(a,'이','가')} ${b}에게 말할 때, ${jg(b,'이','가')} 쉽게 알아듣도록 고쳐 말한 것으로 가장 알맞은 것은?`,R(ans,`‘${w[0]}’의 뜻(${w[2]})을 덧붙여 ${b}도 알아듣게 말했어요`),[...others,W(w[3],'그대로 말하면 이해하기 어려워요')],'lfix',{ctx:`${a}: “${w[3]}”`})};
 const LT=['같은 분야 사람끼리 전문어를 쓰면 신속하고 효율적으로 소통할 수 있다','전문어를 쓰면 같은 분야 사람에게 더 정확하게 설명할 수 있다','노년층은 한자어와 전통적인 생활 모습을 반영한 어휘를 많이 쓴다','청소년층은 유행하는 방식으로 말을 변형하거나 새말을 만들어 쓴다','신조어·줄임말은 같은 세대끼리 친밀감을 줄 수 있다','세대 간 어휘 차이 때문에 소통이 어려워질 수 있다','상대의 세대와 분야를 고려해 알맞은 말을 골라 써야 한다'];
 const LF=[['전문어는 누구에게나 쉽게 이해된다','그 분야가 아닌 사람은 이해하기 어려워요'],['전문어는 일반인과 대화할 때 그대로 쓰는 것이 가장 좋다','일반인에게는 쉬운 말로 풀어야 해요'],['노년층은 신조어와 줄임말을 가장 많이 쓴다','신조어·줄임말은 청소년·청년층의 특징'],['청소년층은 주로 한자어와 전통적인 생활 어휘를 쓴다','그건 노년층의 특징'],['줄임말은 모든 세대가 똑같이 이해한다','다른 세대는 뜻을 모를 수 있어요'],['공식적인 자리에서도 줄임말을 쓰는 것이 바람직하다','공식적인 자리에선 줄임말을 자제해요'],['세대가 달라도 쓰는 어휘에는 차이가 없다','세대마다 즐겨 쓰는 어휘가 달라요']];
-GEN.lox=()=>{if(rint(0,1)){const f=pick(LF);return single('언어의 양상에 대한 설명으로 옳지 않은 것은?',{s:f[0],ok:true,why:'틀린 설명 → '+f[1],tag:'정답'},shuf(LT).slice(0,4).map(t=>({s:t,ok:false,why:'옳은 설명',tag:'옳음'})),'lox')}
+GEN.lox=()=>{if(rint(0,1)){const f=pick(LF);return single('언어의 양상에 대한 설명으로 옳지 않은 것은?',{s:f[0],ok:false,why:'틀린 설명 → '+f[1],tag:'❌'},shuf(LT).slice(0,4).map(t=>({s:t,ok:true,why:'옳은 설명',tag:'⭕ 옳음'})),'lox')}
  return single('언어의 양상에 대한 설명으로 옳은 것은?',R(pick(LT),'옳은 설명'),shuf(LF).slice(0,4).map(f=>W(f[0],f[1])),'lox')};
 GEN.lboki=()=>{const Y=['할머니와 이야기할 때는 줄임말 대신 원래 말로 풀어 말한다','의사는 환자에게 전문어를 쉬운 말로 바꾸거나 설명을 덧붙인다','모르는 어휘가 나오면 뜻을 묻고 서로 알려 준다','어른이 쓰는 한자어의 뜻을 알아보고 익힌다','발표처럼 공식적인 자리에서는 줄임말을 쓰지 않는다'];const N=['친구들이 쓰는 신조어를 할머니께 그대로 쓰면서 따라오시라고 한다','전문가는 일반인에게도 전문어만 써서 말한다','모르는 말이 나와도 아는 척하고 넘어간다','줄임말을 많이 쓸수록 세대 간 소통이 잘 된다','어른이 쓰는 옛날 말은 몰라도 되니 무시한다'];
  const c=rint(2,3);const its=shuf([...shuf(Y).slice(0,c).map(s=>({s,ok:true,why:'상대를 고려한 태도'})),...shuf(N).slice(0,5-c).map(s=>({s,ok:false,why:'상대를 고려하지 않은 태도'}))]);its.forEach((x,i)=>x.lab=KL[i]);const right=its.filter(x=>x.ok).map(x=>x.lab).join(', ');
@@ -159,7 +159,7 @@ TYPES.push(['lclass','어휘 분류','lang'],['lodd','성격이 다른 말','lan
 const CIR='㉠㉡㉢㉣㉤'.split('');
 GEN.ktable=()=>{const [s,m]=pick(SEN);const rows=m.map(x=>({f:x[0],ja:MK[x[1]].ja,si:MK[x[1]].si,p:x[2]}));const bad=rint(0,rows.length-1);const k=rint(0,1);
  const fake=rows.map((r,i)=>i!==bad?r:Object.assign({},r,k?{ja:r.ja==='자립'?'의존':'자립'}:{si:r.si==='실질'?'형식':'실질'}));
- const its=fake.map((r,i)=>({s:`${r.f} : ${r.ja} / ${r.si}`,ok:i===bad,why:i===bad?`${r.p} ‘${r.f}’ → ${rows[i].ja} 형태소이면서 ${rows[i].si} 형태소예요`:`${r.p} → 맞게 분석했어요`,tag:i===bad?'정답':'옳음'}));
+ const its=fake.map((r,i)=>({s:`${r.f} : ${r.ja} / ${r.si}`,ok:i!==bad,why:i===bad?`${r.p} ‘${r.f}’ → ${rows[i].ja} 형태소이면서 ${rows[i].si} 형태소예요`:`${r.p} → 맞게 분석했어요`,tag:i===bad?'정답':'옳음'}));
  const pickIt=[its[bad],...shuf(its.filter((_,i)=>i!==bad)).slice(0,4)];
  return fromItems(`‘${s}’를 형태소로 분석한 표예요. 잘못 분석한 것은?`,pickIt,()=>({a:its[bad].s}),'ktable',{ctx:'형태소 : 자립·의존 / 실질·형식\n'+fake.map(r=>`${r.f} : ${r.ja} / ${r.si}`).join('\n'),rules:['조사·어미 → 의존 + 형식','어간 → 의존 + 실질','명사·부사·관형사 → 자립 + 실질']})};
 GEN.anew=()=>{const P=wOf('p').filter(x=>!/만듦/.test(x[5]));const w=pick(P);const root=w[2].split(' + ')[w[4]==='pre'?1:0];
@@ -199,7 +199,7 @@ const GAL=['(가)','(나)','(다)','(라)','(마)'];
 const cmb=(right,labs,k0,k1)=>{const all=[right];let g=0;while(all.length<5&&g++<500){const c=shuf(labs).slice(0,rint(k0,k1)).sort((a,b)=>labs.indexOf(a)-labs.indexOf(b)).join(', ');if(!all.includes(c))all.push(c)}return shuf(all)};
 const prm=(right,n,f)=>{const all=[right];let g=0;while(all.length<5&&g++<500){const p=f(shuf([...Array(n).keys()]));if(!all.includes(p))all.push(p)}return shuf(all)};
 /* 1 true + 4 false or 1 false + 4 true */
-function tfQ(qT,qF,T,F,type,pt,extra){if(rint(0,1)){const f=pick(F);return single(qF,{s:f[0],ok:true,tag:'정답',why:'적절하지 않아요 → '+f[1]},shuf(T).slice(0,4).map(s=>({s,ok:false,tag:'적절함',why:'본문 내용과 맞아요'})),type,Object.assign({pt},extra||{}))}
+function tfQ(qT,qF,T,F,type,pt,extra){if(rint(0,1)){const f=pick(F);return single(qF,{s:f[0],ok:false,tag:'❌ 적절하지 않음',why:f[1]},shuf(T).slice(0,4).map(s=>({s,ok:true,tag:'⭕ 적절함',why:'본문 내용과 맞아요'})),type,Object.assign({pt},extra||{}))}
  return single(qT,R(pick(T),'본문 내용과 맞아요'),shuf(F).slice(0,4).map(f=>W(f[0],f[1])),type,Object.assign({pt},extra||{}))}
 /* 학생 대화형 */
 function talkQ(q,T,F,type,pt,extra){const pre=extra&&extra.pre?extra.pre+'\n\n':'';extra=Object.assign({},extra||{});delete extra.pre;const n=3;const k=rint(1,2);const its=shuf([...shuf(T).slice(0,k).map(s=>({s,ok:true,why:'바르게 말했어요'})),...shuf(F).slice(0,n-k).map(f=>({s:f[0],ok:false,why:f[1]}))]);its.forEach((x,i)=>x.lab=STU[i]);
@@ -244,7 +244,7 @@ const toTalk=s=>s.replace(/다\.$/,'대.');
 GEN.k_mtalk=()=>talkQ('윗글을 읽고 학생들이 나눈 대화이다. 바르게 말한 학생만을 고른 것은?',[...MT,...MST.slice(1,4)].map(toTalk),[...MF,...MSF.slice(0,3)].map(f=>[toTalk(f[0]),f[1]]),'k_mtalk',4.0,{pre:artTxt(null,true)});
 const MQG=['개인 인터넷 방송을 현명하게 시청하려면 어떤 태도가 필요할까?','청소년이 개인 인터넷 방송을 볼 때 주의할 점은 무엇일까?','라디오 방송과 개인 인터넷 방송은 소통 방식에서 어떤 차이가 있을까?','개인 인터넷 방송이 청소년에게 미치는 영향은 어느 정도일까?','텔레비전 방송도 시청자와 실시간으로 소통하려고 어떤 노력을 할까?'];
 const MQB=[['텔레비전 방송은 주로 어떤 내용을 다룰까?','이미 [다]에 나와 있어요 (대중적인 내용, 다양한 주제)'],['개인 인터넷 방송은 누가 만들 수 있을까?','이미 [나]에 나와 있어요 (누구나)'],['대표적인 대중매체에는 무엇이 있을까?','이미 [가]에 나와 있어요'],['개인 인터넷 방송의 시청자는 어떻게 방송에 참여할까?','이미 [라]에 나와 있어요 (채팅, 댓글)']];
-GEN.k_mq=()=>{const b=pick(MQB);return single('윗글을 읽은 뒤 더 알고 싶은 내용을 떠올린 것으로 적절하지 않은 것은?',{s:b[0],ok:true,tag:'정답',why:b[1]},shuf(MQG).slice(0,4).map(s=>({s,ok:false,tag:'적절함',why:'글의 내용을 넓혀 탐구할 수 있는 질문'})),'k_mq',{pt:3.6})};
+GEN.k_mq=()=>{const b=pick(MQB);return single('윗글을 읽은 뒤 더 알고 싶은 내용을 떠올린 것으로 적절하지 않은 것은?',{s:b[0],ok:false,tag:'❌ 적절하지 않음',why:b[1]},shuf(MQG).slice(0,4).map(s=>({s,ok:true,tag:'⭕ 적절함',why:'글의 내용을 넓혀 탐구할 수 있는 질문'})),'k_mq',{pt:3.6})};
 
 /* ---------- 주장하는 글쓰기 ---------- */
 const AT=['글쓴이는 자기 전에 스마트폰을 사용하는 습관이 건강에 문제를 일으킬 수 있다고 본다.','어두운 곳에서 스마트폰 화면을 집중해 보면 눈이 쉽게 피로해지고 시력이 떨어질 수 있다.','어두운 곳에서 잘못된 자세로 스마트폰을 사용하면 녹내장과 같은 눈 질환이 생길 수 있다.','화면에서 나오는 환한 빛은 잠을 잘 자도록 돕는 호르몬의 분비를 막는다.','글쓴이는 스마트폰이 공부에 도움이 되고 즐거움을 준다는 점도 인정하고 있다.','△△대학교 연구진에 따르면 자기 전에 스마트폰을 사용한 사람들은 수면 시간이 짧다.','잠에 들었더라도 뇌가 깨어 있으면 깊은 잠을 자기 어렵다.'];
@@ -265,14 +265,14 @@ const ADATA={나:{good:['어두운 곳에서 스마트폰을 오래 사용한 �
  다:{good:['자기 전 스마트폰 사용 시간이 길수록 수면 시간이 짧아진다는 조사 그래프','화면의 밝은 빛이 잠을 돕는 호르몬의 분비를 줄인다는 연구 결과','수면 부족이 청소년의 불안 증세와 관련 있다는 신문 기사','잠들기 전 뇌가 깨어 있으면 깊은 잠을 자기 어렵다는 수면 전문의 인터뷰'],topic:'수면'}};
 const ABAD=['학습용 스마트폰 앱이 학생들의 성적 향상에 도움이 된다는 설문 결과','올해 청소년이 가장 많이 내려받은 스마트폰 앱 순위','최신 스마트폰의 화면 크기와 해상도를 비교한 표','스마트폰 요금제별 가격을 정리한 자료','스마트폰으로 운동 기록을 관리하는 방법을 소개한 글'];
 GEN.k_adata=()=>{const k=pick(['나','다']);const d=ADATA[k];const b=pick(ABAD);
- return single(`[${k}]의 근거를 보완하기 위한 추가 자료로 적절하지 않은 것은?`,{s:b,ok:true,tag:'정답',why:`[${k}]의 근거(${d.topic} 문제)와 관련이 없는 자료예요`},shuf(d.good).map(s=>({s,ok:false,tag:'적절함',why:`[${k}]의 ${d.topic} 근거를 뒷받침해요`})),'k_adata',{pt:4.0,ctx:`[${k}] `+ESS[k]})};
+ return single(`[${k}]의 근거를 보완하기 위한 추가 자료로 적절하지 않은 것은?`,{s:b,ok:false,tag:'❌ 적절하지 않음',why:`[${k}]의 근거(${d.topic} 문제)와 관련이 없는 자료예요`},shuf(d.good).map(s=>({s,ok:true,tag:'⭕ 적절함',why:`[${k}]의 ${d.topic} 근거를 뒷받침해요`})),'k_adata',{pt:4.0,ctx:`[${k}] `+ESS[k]})};
 const AFIX={ㄱ:['제목 ‘자기 전, 스마트폰을 멀리하자’와 결론의 주장이 일치하는지 확인한다.','“내 친구가 그러는데”처럼 출처가 분명하지 않은 근거를 신뢰할 수 있는 연구 자료로 바꾼다.'],ㄴ:['[나]에 들어간 ‘요즘 나오는 스마트폰 게임은 정말 재미있다.’라는 문장을 삭제한다.','[다]의 중심 내용과 관련 없는 ‘스마트폰 요금제가 너무 비싸다.’라는 문장을 뺀다.'],ㄷ:['‘밤에 스마트폰을 보는 사람은 정말 한심하다.’처럼 지나치게 감정적인 표현을 고친다.','‘눈에 뭔가 안 좋은 일이 생길 수도 있다.’를 ‘안구 건조증이 생길 수 있다.’처럼 구체적으로 고친다.']};
 GEN.k_afix=()=>{const ks=shuf(['ㄱ','ㄴ','ㄷ']);const its=ks.map(k=>[k,pick(AFIX[k])]);const right=its.map((x,i)=>`${GAL[i]}-${x[0]}`).join(', ');
  const o=prm(right,3,p=>its.map((x,i)=>`${GAL[i]}-${['ㄱ','ㄴ','ㄷ'][p[i]]}`).join(', '));if(o.length<5){const ex2=['(가)-ㄱ, (나)-ㄱ, (다)-ㄴ','(가)-ㄷ, (나)-ㄷ, (다)-ㄱ'];ex2.forEach(x=>{if(o.length<5&&!o.includes(x))o.push(x)})}
  return {q:'<보기>의 고쳐쓰기 기준을 적용할 때, (가)~(다)의 활동과 기준을 바르게 짝지은 것은?',ctx:'<보기> ㄱ. 글 수준: 주제·목적이 일관되는가, 근거가 타당하고 믿을 만한가\nㄴ. 문단 수준: 문단의 중심 내용과 관련 없는 문장은 없는가\nㄷ. 문장·단어 수준: 감정적이거나 모호한 표현은 없는가\n\n'+its.map((x,i)=>`${GAL[i]} ${x[1]}`).join('\n'),o:shuf(o),a:right,ex:its.map((x,i)=>({s:`${GAL[i]} → ${x[0]}`,ok:true,why:x[1]})),type:'k_afix',pt:4.4}};
 const AQG=['자기 전에 스마트폰 대신 할 수 있는 좋은 습관에는 무엇이 있을까?','스마트폰의 야간 모드는 눈 건강에 도움이 될까?','청소년에게 알맞은 수면 시간은 얼마일까?','잠을 잘 자도록 돕는 호르몬은 어떻게 만들어질까?','스마트폰 사용 시간을 스스로 조절하는 방법에는 무엇이 있을까?'];
 const AQB=[['글쓴이가 자기 전 스마트폰 사용을 반대하는 근거는 무엇일까?','이미 [나], [다]에 근거가 나와 있어요'],['어두운 곳에서 잘못된 자세로 스마트폰을 보면 어떤 눈 질환이 생길까?','이미 [나]에 나와 있어요 (녹내장)'],['자기 전 스마트폰을 쓰면 왜 쉽게 잠들지 못할까?','이미 [다]에 나와 있어요 (호르몬 분비를 막음)']];
-GEN.k_aq=()=>{const b=pick(AQB);return single('윗글을 읽은 뒤 더 알고 싶은 내용을 떠올린 것으로 적절하지 않은 것은?',{s:b[0],ok:true,tag:'정답',why:b[1]},shuf(AQG).slice(0,4).map(s=>({s,ok:false,tag:'적절함',why:'글의 내용을 넓혀 탐구할 수 있는 질문'})),'k_aq',{pt:3.6})};
+GEN.k_aq=()=>{const b=pick(AQB);return single('윗글을 읽은 뒤 더 알고 싶은 내용을 떠올린 것으로 적절하지 않은 것은?',{s:b[0],ok:false,tag:'❌ 적절하지 않음',why:b[1]},shuf(AQG).slice(0,4).map(s=>({s,ok:true,tag:'⭕ 적절함',why:'글의 내용을 넓혀 탐구할 수 있는 질문'})),'k_aq',{pt:3.6})};
 
 /* ---------- 문법 킬러 ---------- */
 const XSEN=[['동생이 풋사과를 먹었다',[['동생','n'],['이','j'],['풋-','x'],['사과','n'],['를','j'],['먹-','s'],['-었-','e'],['-다','e']]],['아기가 맨손으로 잡았다',[['아기','n'],['가','j'],['맨-','x'],['손','n'],['으로','j'],['잡-','s'],['-았-','e'],['-다','e']]],['나는 풋고추를 먹는다',[['나','n'],['는','j'],['풋-','x'],['고추','n'],['를','j'],['먹-','s'],['-는-','e'],['-다','e']]],['욕심쟁이 형이 빵을 먹었다',[['욕심','n'],['-쟁이','x'],['형','n'],['이','j'],['빵','n'],['을','j'],['먹-','s'],['-었-','e'],['-다','e']]],['지우개가 책상 위에 있다',[['지우-','s'],['-개','x'],['가','j'],['책상','n'],['위','n'],['에','j'],['있-','s'],['-다','e']]],['꽃이 예쁘게 피었다',[['꽃','n'],['이','j'],['예쁘-','s'],['-게','e'],['피-','s'],['-었-','e'],['-다','e']]],['하늘이 매우 맑다',[['하늘','n'],['이','j'],['매우','n'],['맑-','s'],['-다','e']]],['철수가 책을 읽었다',[['철수','n'],['가','j'],['책','n'],['을','j'],['읽-','s'],['-었-','e'],['-다','e']]]];
@@ -297,8 +297,8 @@ const NETW={울:['v','‘우리’를 줄여 기존 어휘를 변형한 것'],�
 const NETK={v:'말을 줄이거나 발음을 변형해 기존 어휘를 변형한 것',s:'소리나 동작을 글자로 나타낸 것',n:'인터넷에서 유행하는 새말을 사용한 것'};
 const NETT=['{울} 반 단합 대회 장소 {찐맛집}으로 정했어! {넘} 기대된다 {짝짝}','{꿀팁} 알려 줘서 고마워 {꾸벅} 나도 그 영상 {봐야겠넹}. {넘} 유용하다!','{웅} 나도 갈래! 거기 {찐맛집}이래. {울} 동네 최고 {짝짝}','생일 축하해 {짝짝} 선물 {넘} {좋당}! 다음에 {꿀팁}도 알려 줘.','{웅} 숙제 다 했어! 이 {꿀팁} 진짜 {좋당} {꾸벅}'];
 GEN.k_lnet=()=>{const t=pick(NETT);const ws=[];let i=0;const txt=t.replace(/\{(.+?)\}/g,(_,w)=>{ws.push(w);return CIR[i++]+w});const bi=rint(0,3);
- const its=ws.map((w,j)=>{const [k,d]=NETW[w];if(j!==bi)return{s:`${CIR[j]}은 ${d}이다.`,ok:false,tag:'적절함',why:d};const wk=pick(Object.keys(NETK).filter(x=>x!==k));return{s:`${CIR[j]}은 ${NETK[wk]}이다.`,ok:true,tag:'정답',why:`${w} → ${d}`}});
- its.push({s:'㉠~㉣은 사적인 대화방에서는 쓸 수 있지만, 수업 시간의 학습 활동지에는 쓰지 않는 것이 알맞다.',ok:false,tag:'적절함',why:'상황에 맞는 어휘 사용'});
+ const its=ws.map((w,j)=>{const [k,d]=NETW[w];if(j!==bi)return{s:`${CIR[j]}은 ${d}이다.`,ok:true,tag:'⭕ 적절함',why:d};const wk=pick(Object.keys(NETK).filter(x=>x!==k));return{s:`${CIR[j]}은 ${NETK[wk]}이다.`,ok:false,tag:'❌ 적절하지 않음',why:`${w} → ${d}`}});
+ its.push({s:'㉠~㉣은 사적인 대화방에서는 쓸 수 있지만, 수업 시간의 학습 활동지에는 쓰지 않는 것이 알맞다.',ok:true,tag:'⭕ 적절함',why:'상황에 맞는 어휘 사용'});
  return Object.assign(fromItems('다음 대화방 글의 ㉠~㉣에 대한 설명으로 적절하지 않은 것은?',its,()=>({a:its[bi].s}),'k_lnet',{ctx:txt,pt:4.0}))};
 const NEWW=[['둘레길','ㄱ','둘레 + 길'],['소금빵','ㄱ','소금 + 빵'],['누리집','ㄱ','누리 + 집'],['누리꾼','ㄴ','누리 + -꾼'],['캠핑족','ㄴ','캠핑 + -족'],['먹방','ㄷ','먹는 방송'],['인강','ㄷ','인터넷 강의'],['문상','ㄷ','문화 상품권'],['생파','ㄷ','생일 파티'],['쫄볶이','ㄹ','쫄면 + 떡볶이'],['네티켓','ㄹ','네트워크 + 에티켓'],['엄빠','ㄹ','엄마 + 아빠']];
 const NEWK={ㄱ:'어근 + 어근 (합성)',ㄴ:'어근 + 접사 (파생)',ㄷ:'각 단어의 앞글자 따기',ㄹ:'앞 단어의 앞부분 + 뒤 단어의 뒷부분 (혼성)'};
@@ -306,7 +306,7 @@ const NEWB='<보기> ㄱ. 어근과 어근을 결합 (합성)  ㄴ. 어근에 �
 GEN.k_lnew=()=>{const m=rint(0,2);
  if(m===0){const w=pick(NEWW);return single(`새말 ‘${w[0]}’이(가) 만들어진 방식으로 알맞은 것은?`,R(NEWK[w[1]],`${w[0]} = ${w[2]}`),Object.keys(NEWK).filter(k=>k!==w[1]).map(k=>W(NEWK[k],'')).concat([W('외국어를 그대로 들여와 씀','')]),'k_lnew',{pt:3.6})}
  if(m===1){const same=shuf(NEWW.filter(x=>x[1]==='ㄷ')).slice(0,4);const odd=pick(NEWW.filter(x=>x[1]!=='ㄷ'&&(x[0]==='엄빠'||rint(0,2)===0)))||NEWW[11];
-  return single('새말이 만들어진 방식이 나머지 넷과 다른 것은?',{s:odd[0],ok:true,tag:'정답',why:`${odd[0]} = ${odd[2]} → ${NEWK[odd[1]]}`},same.map(x=>({s:x[0],ok:false,tag:'앞글자 따기',why:`${x[0]} = ${x[2]}`})),'k_lnew',{pt:4.4})}
+  return single('새말이 만들어진 방식이 나머지 넷과 다른 것은?',{s:odd[0],ok:true,tag:'다른 방식',why:`${odd[0]} = ${odd[2]} → ${NEWK[odd[1]]}`},same.map(x=>({s:x[0],ok:false,tag:'앞글자 따기',why:`${x[0]} = ${x[2]}`})),'k_lnew',{pt:4.4})}
  const ks=['ㄱ','ㄴ','ㄷ','ㄹ'];const its=shuf(ks.map(k=>pick(NEWW.filter(x=>x[1]===k))));const right=its.map((x,i)=>`${GAL[i]}-${x[1]}`).join(', ');
  return {q:'<보기>를 참고할 때, (가)~(라)의 새말과 만들어진 방식을 바르게 짝지은 것은?',ctx:NEWB+'\n\n'+its.map((x,i)=>`${GAL[i]} ${x[0]}`).join('  '),o:prm(right,4,p=>its.map((x,i)=>`${GAL[i]}-${ks[p[i]]}`).join(', ')),a:right,ex:its.map((x,i)=>({s:`${GAL[i]} ${x[0]} → ${x[1]}`,ok:true,why:x[2]})),type:'k_lnew',pt:4.4}};
 
