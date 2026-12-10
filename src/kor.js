@@ -335,6 +335,9 @@ TYPES.push(['k_mtf','기사문 내용 일치','media'],['k_mq','더 알고 싶�
  ['k_lfeat','어휘 양상 특징 (긴 선지)','lang'],['k_latt','언어 사용 태도 (학생 대화형)','lang'],['k_lnet','인터넷 어휘 ㉠~㉣','lang'],['k_lnew','새말의 형성 방식','lang']);
 
 {const ord=['media','arg','morph','word','affix','lang'];TYPES.sort((a,b)=>ord.indexOf(a[2])-ord.indexOf(b[2]))}
+{const LV={"msplit": 1, "mcount": 1, "mkind": 1, "mfind": 2, "wcount": 2, "wkind": 1, "wboki": 2, "asplit": 1, "apos": 1, "amean": 1, "apum": 2, "lclass": 1, "lodd": 1, "ldial": 2, "lfix": 2, "lox": 2, "lboki": 3, "ktable": 2, "anew": 2, "kfind": 2, "lpass": 2, "k_mtf": 1, "k_mq": 1, "k_msym": 2, "k_mstr": 2, "k_mvis": 2, "k_mtalk": 2, "k_mmeth": 3, "k_atf": 1, "k_aq": 1, "k_astep": 1, "k_asym": 2, "k_astr": 2, "k_adata": 2, "k_afix": 3, "k_cross": 3, "k_kill": 3, "k_lfeat": 2, "k_latt": 2, "k_lnet": 2, "k_lnew": 3};TYPES.forEach(t=>{t[3]=LV[t[0]]||2})}
 const SUBJ={key:'kor',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
  topics:[['media','매체의 특성 (기사문)'],['arg','주장하는 글쓰기'],['morph','형태소'],['word','단어의 짜임'],['affix','접사'],['lang','어휘의 양상·새말']],NOTE,GAMES,GEN,TYPES,
- bankSub:'서울대신중 기출 스타일(3.6 / 4.0 / 4.4점)로 매체·주장하는 글쓰기·문법·어휘 문제가 계속 새로 만들어져요.'};
+ lvNames:{1:'저난도',2:'중난도',3:'고난도'},
+ mock:{pts:{1:3.6,2:4.0,3:4.4},def:{1:8,2:10,3:7},presets:[['기본 (8·10·7)',[8,10,7]],['쉽게 (12·10·3)',[12,10,3]],['어렵게 (4·10·11)',[4,10,11]],['킬러만 (0·0·10)',[0,0,10]]]},
+ bankSub:'서울대신중 기출 스타일로 매체·주장하는 글쓰기·문법·어휘 문제가 계속 새로 만들어져요.'};
