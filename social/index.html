@@ -422,7 +422,7 @@ const SUBJ={key:'soc',tabs:[['note','개념 정리'],['blank','빈칸 채우기'
 
 if(!SUBJ.tabs.some(t=>t[0]==='types'))SUBJ.tabs.push(['types','유형 목록']);
 const st={tab:SUBJ.tabs[0][0],open:0,topic:SUBJ.topics[0][0],
- bank:{mock:false,mk:SUBJ.mock?Object.assign({},SUBJ.mock.def):{1:0,2:0,3:0},view:'setup',topics:new Set(SUBJ.topics.map(t=>t[0])),types:new Set(SUBJ.TYPES.map(t=>t[0])),lv:new Set(['1','2','3','4']),n:20,list:[],i:0,score:0,done:0,wrong:[],ans:null,sel:new Set(),inp:'',fromNote:false},
+ bank:{mock:false,mk:SUBJ.mock?Object.assign({},SUBJ.mock.def):{1:0,2:0,3:0},view:'setup',topics:new Set(SUBJ.topics.map(t=>t[0])),types:new Set(SUBJ.TYPES.map(t=>t[0])),lv:new Set(['1','2','3','4','5']),n:20,list:[],i:0,score:0,done:0,wrong:[],ans:null,sel:new Set(),inp:'',fromNote:false},
  game:{mode:SUBJ.GAMES.length?SUBJ.GAMES[0].id:'',queue:[],cur:null,ans:null,ok:0,bad:0,total:0,run:false,intro:false,inf:true},x:{}};
 let wrongNote=store.get(SUBJ.key+'_wrong',[]);let solved=store.get(SUBJ.key+'_solved',0);
 
@@ -482,8 +482,9 @@ const LVN=Object.assign({'1':'기본','2':'중','3':'상 (고난도)','4':'최�
 const visTypes=()=>SUBJ.TYPES.filter(t=>st.bank.topics.has(t[2]));
 const actTypes=()=>visTypes().filter(t=>st.bank.types.has(t[0])&&(!t[3]||st.bank.lv.has(String(t[3])))).map(t=>t[0]);
 function genQ(types){const t=pick(types);const q=SUBJ.GEN[t]();q.type=q.type||t;const td=SUBJ.TYPES.find(x=>x[0]===t);if(SUBJ.mock&&q.pt){const m=SUBJ.mock.pts;q.lv=+Object.keys(m).find(k=>m[k]===q.pt)||q.lv}if(td&&td[3])q.lv=q.lv||td[3];return q}
+const MLV=()=>SUBJ.mock?Object.keys(SUBJ.mock.pts).map(Number):[];
 function mockBuild(){const B=st.bank,M=SUBJ.mock;const list=[];const seen=new Set();const ts=SUBJ.TYPES.filter(t=>B.topics.has(t[2]));
- for(const L of [1,2,3]){const need=B.mk[L];const pref=ts.filter(t=>t[3]===L).map(t=>t[0]);const any=ts.map(t=>t[0]);let got=0,g=0;if(!any.length)continue;
+ for(const L of MLV()){const need=B.mk[L];const pref=ts.filter(t=>t[3]===L).map(t=>t[0]);const any=ts.map(t=>t[0]);let got=0,g=0;if(!any.length)continue;
   while(got<need&&g++<need*60){const q=genQ(pref.length&&g<need*40?pref:any);if(q.lv!==L)continue;const k=q.q+'|'+(q.ctx||'')+'|'+q.a;if(seen.has(k))continue;seen.add(k);q.pt=M.pts[L];list.push(q);got++}}
  return shuf(list)}
 function bankStart(list){const B=st.bank;B.list=list;B.i=0;B.score=0;B.done=0;B.earned=0;B.wrong=[];B.ans=null;B.sel=new Set();B.inp='';B.view='play';render();window.scrollTo(0,0)}
@@ -504,16 +505,16 @@ function rBank(){
  const B=st.bank;
  if(B.view==='setup'){
   const hasLv=SUBJ.TYPES.some(t=>t[3]);
-  const M=SUBJ.mock;const mkT=M?B.mk[1]+B.mk[2]+B.mk[3]:0;
+  const M=SUBJ.mock;const mkT=M?MLV().reduce((s,L)=>s+B.mk[L],0):0;
   const mockCard=M?`<div class="card"><h2>모의고사</h2><div class="mut">아래 ‘범위’에서 고른 단원으로 문제가 랜덤으로 나와요. 난이도별 문항 수를 직접 정할 수 있고, 배점은 모의고사에서만 붙어요.</div>
    <div class="chips" style="margin-top:10px">${M.presets.map(p=>`<button class="chip" data-mpre="${p[1].join(',')}">${p[0]}</button>`).join('')}</div>
-   ${[1,2,3].map(L=>`<div style="display:flex;align-items:center;margin-top:10px;gap:8px;flex-wrap:nowrap"><b style="width:64px">${LVN[L]}</b><span class="mut" style="width:44px">${M.pts[L].toFixed(1)}점</span><button class="chip" style="width:44px;flex:none;font-size:20px" data-mk="${L}:-1">−</button><b style="width:32px;text-align:center;font-size:18px">${B.mk[L]}</b><button class="chip" style="width:44px;flex:none;font-size:20px" data-mk="${L}:1">+</button><span class="mut">${mkT?Math.round(B.mk[L]/mkT*100):0}%</span></div>`).join('')}
-   <div class="mut" style="margin-top:10px">총 <b>${mkT}</b>문항 · 만점 ${[1,2,3].reduce((s,L)=>s+B.mk[L]*M.pts[L],0).toFixed(1)}점 (결과는 100점 만점으로도 보여 줘요)</div>
+   ${MLV().map(L=>`<div style="display:flex;align-items:center;margin-top:10px;gap:8px;flex-wrap:nowrap"><b style="width:64px">${LVN[L]}</b><span class="mut" style="width:44px">${M.pts[L].toFixed(1)}점</span><button class="chip" style="width:44px;flex:none;font-size:20px" data-mk="${L}:-1">−</button><b style="width:32px;text-align:center;font-size:18px">${B.mk[L]}</b><button class="chip" style="width:44px;flex:none;font-size:20px" data-mk="${L}:1">+</button><span class="mut">${mkT?Math.round(B.mk[L]/mkT*100):0}%</span></div>`).join('')}
+   <div class="mut" style="margin-top:10px">총 <b>${mkT}</b>문항 · 만점 ${MLV().reduce((s,L)=>s+B.mk[L]*M.pts[L],0).toFixed(1)}점 (결과는 100점 만점으로도 보여 줘요)</div>
    <button class="btn" style="width:100%;margin-top:12px" data-mstart="1"${mkT&&B.topics.size?'':' disabled'}>모의고사 시작</button></div>`:'';
   return mockCard+`<div class="card"><h2>문제은행</h2><div class="mut">${SUBJ.bankSub||'문제가 계속 새로 만들어져요. 많이 풀수록 늘어요.'}</div>
   <div class="stat" style="margin-top:8px"><span>지금까지 푼 문제 <b>${solved}</b></span><span>오답 노트 <b>${wrongNote.length}</b></span></div></div>
   <div class="card"><h3>범위</h3><div class="chips">${SUBJ.topics.map(([id,l])=>`<button class="chip${B.topics.has(id)?' on':''}" data-bto="${id}">${l}</button>`).join('')}</div>
-  ${hasLv?`<h3 style="margin-top:16px">난이도</h3><div class="chips">${['1','2','3','4'].filter(l=>SUBJ.TYPES.some(t=>String(t[3])===l)).map(l=>`<button class="chip${B.lv.has(l)?' on':''}" data-blv="${l}">${LVN[l]}</button>`).join('')}</div>`:''}
+  ${hasLv?`<h3 style="margin-top:16px">난이도</h3><div class="chips">${['1','2','3','4','5'].filter(l=>SUBJ.TYPES.some(t=>String(t[3])===l)).map(l=>`<button class="chip${B.lv.has(l)?' on':''}" data-blv="${l}">${LVN[l]}</button>`).join('')}</div>`:''}
   <h3 style="margin-top:16px">유형</h3><div class="chips"><button class="chip" data-ball="1">전체 켜기 / 끄기</button></div>
   ${SUBJ.topics.filter(([id])=>B.topics.has(id)).map(([id,l])=>`<div class="mut" style="margin:10px 0 6px">${l}</div><div class="chips">${SUBJ.TYPES.filter(t=>t[2]===id&&(!t[3]||B.lv.has(String(t[3])))).map(t=>`<button class="chip${B.types.has(t[0])?' on':''}" data-bt="${t[0]}">${t[1]}${t[3]?` <span class="mut">${LVN[t[3]].replace(/ \(.*\)/,'').replace('난도','')}</span>`:''}</button>`).join('')}</div>`).join('')}
   <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[50,'50문제'],[0,'무한 (그만할 때까지)']].map(([n,l])=>`<button class="chip${B.n===n?' on':''}" data-bn="${n}">${l}</button>`).join('')}</div>
@@ -538,7 +539,7 @@ function rBank(){
    <button class="btn" style="width:100%;margin-top:12px" data-bnext="1">${B.n===0&&!B.fromNote||B.i+1<B.list.length?'다음 문제':'결과 보기'}</button>`:''}</div>`;
  }
  const tot=B.done,p=tot?Math.round(B.score/tot*100):0;
- if(B.mock){const full=B.list.reduce((s,q)=>s+(q.pt||0),0);const h=full?Math.round(B.earned/full*1000)/10:0;const by=[1,2,3].map(L=>{const qs=B.list.filter(q=>q.lv===L);const ok=qs.filter(q=>q._ok).length;return qs.length?`<span>${LVN[L]} <b>${ok}/${qs.length}</b></span>`:''}).join('');
+ if(B.mock){const full=B.list.reduce((s,q)=>s+(q.pt||0),0);const h=full?Math.round(B.earned/full*1000)/10:0;const by=MLV().map(L=>{const qs=B.list.filter(q=>q.lv===L);const ok=qs.filter(q=>q._ok).length;return qs.length?`<span>${LVN[L]} <b>${ok}/${qs.length}</b></span>`:''}).join('');
   return `<div class="card pop" style="text-align:center"><div class="mut">모의고사 결과</div><div class="big">${h}점</div><div style="margin-top:6px">${B.earned.toFixed(1)} / ${full.toFixed(1)}점 · ${B.score}/${B.list.length}문항 정답</div><div class="stat" style="justify-content:center;margin-top:10px">${by}</div>${B.done<B.list.length?`<div class="mut" style="margin-top:6px">안 푼 ${B.list.length-B.done}문항은 틀린 것으로 계산했어요.</div>`:''}</div>
  <div class="row">${B.wrong.length?'<button class="btn" data-bretry="1">틀린 문제만 다시 풀기</button>':''}<button class="btn ghost" data-bnew="1">새로 풀기</button></div>`}
  return `<div class="card pop" style="text-align:center"><div class="mut">결과</div><div class="big">${B.score} / ${tot}</div><div style="font-size:18px;font-weight:700;margin-top:6px">${p>=90?'완벽해요!':p>=70?'좋아요! 틀린 것만 다시 보면 끝.':'괜찮아요. 많이 풀수록 늘어요.'}</div></div>
@@ -583,8 +584,8 @@ document.addEventListener('click',e=>{
  if(d.bt){B.types.has(d.bt)?B.types.delete(d.bt):B.types.add(d.bt);render();return}
  if(d.bn!==undefined){B.n=+d.bn;render();return}
  if(d.mstart){B.mock=true;B.fromNote=false;const L=mockBuild();if(!L.length)return;B.n=L.length;bankStart(L);return}
- if(d.mk){const [L,dv]=d.mk.split(':').map(Number);B.mk[L]=Math.max(0,Math.min(40,B.mk[L]+dv));render();return}
- if(d.mpre){const v=d.mpre.split(',').map(Number);B.mk={1:v[0],2:v[1],3:v[2]};render();return}
+ if(d.mk){const [L,dv]=d.mk.split(':').map(Number);B.mk[L]=Math.max(0,Math.min(40,(B.mk[L]||0)+dv));render();return}
+ if(d.mpre){const v=d.mpre.split(',').map(Number);B.mk={};MLV().forEach((L,i)=>B.mk[L]=v[i]||0);render();return}
  if(d.bstart){B.mock=false;B.fromNote=false;const ts=actTypes();if(!ts.length)return;bankStart(B.n===0?[genQ(ts)]:Array.from({length:B.n},()=>genQ(ts)));return}
  if(d.bwrong){B.mock=false;B.fromNote=true;bankStart(shuf(wrongNote).map(reshuf));return}
  if(d.bclear){wrongNote=[];store.set(SUBJ.key+'_wrong',[]);render();return}
