@@ -518,8 +518,34 @@ TYPES.push(['k_mtf','기사문 내용 일치','media'],['k_mq','더 알고 싶�
  ['k_cross','형태소 교차 분석 (킬러)','morph'],['k_kill','관형사 vs 접두사 (킬러)','word'],
  ['k_lfeat','어휘 양상 특징 (긴 선지)','lang'],['k_latt','언어 사용 태도 (학생 대화형)','lang'],['k_lnet','인터넷 어휘 ㉠~㉣','lang'],['k_lnew','새말의 형성 방식','lang']);
 
+/* ===== 국어 자료 해석·적용 고난도 ===== */
+/* 1. 기사문의 기준을 새로운 사례에 적용 */
+const HCASE=[['요리 방송 진행자 A가 혼자 집에서 촬영하며 시청자 채팅을 보고 즉석에서 다음 요리를 바꾸었다','개인 인터넷 방송','[라] 시청자 반응에 따라 내용을 바꿈 + [나] 개인이 주도해 제작'],
+ ['수십 명의 제작진이 참여한 저녁 뉴스가 편성표에 따라 정해진 시간에 방송되었다','텔레비전 방송','[나] 여러 전문가 참여 + [다] 편성표'],
+ ['중학생 지우가 좋아하는 종이접기 하나만 꾸준히 영상으로 만들어 올린다','개인 인터넷 방송','[나] 비전문가도 제작 + [다] 하나의 주제 집중'],
+ ['가족 모두가 함께 보는 주말 예능 프로그램이 폭넓은 시청자의 취향을 고려해 대중적인 소재를 다루었다','텔레비전 방송','[다] 여러 시청자 대상 → 대중적인 내용'],
+ ['게임 방송 진행자 C가 댓글로 시청자 투표를 받아 다음에 할 게임을 정했다','개인 인터넷 방송','[라] 시청자가 실시간으로 참여']];
+const HCF=[['방송 관련 전문가가 반드시 참여해야만 만들 수 있다','[나] 개인 인터넷 방송은 전문가가 꼭 참여할 필요는 없어요'],['시청자의 반응과 상관없이 정해진 내용만 일방적으로 전달한다','그건 텔레비전 방송의 특성이에요 [라]'],['시청자 한 명 한 명의 취향을 모두 고려해 내용을 정한다','[다] 텔레비전 방송은 그러기 어렵다고 했어요']];
+GEN.k_hcase=()=>{const sel=shuf(HCASE).slice(0,3);const lb=['A','B','C'];const right=sel.map((x,i)=>`${lb[i]}-${x[1]==='텔레비전 방송'?'TV':'인터넷'}`).join(', ');const all=new Set([right]);let g=0;
+ while(all.size<5&&g++<100){const s=sel.map((x,i)=>`${lb[i]}-${rint(0,1)?'TV':'인터넷'}`).join(', ');all.add(s)}
+ return single('윗글을 바탕으로 <보기>의 사례 A~C를 ‘텔레비전 방송(TV)’과 ‘개인 인터넷 방송(인터넷)’의 특성으로 분류한 것으로 가장 적절한 것은?',R(right,sel.map((x,i)=>`${lb[i]}: ${x[2]}`).join(' / ')),[...all].filter(x=>x!==right).map(x=>W(x,'')),'k_hcase',{pt:4.4,ctx:artTxt(['나','다','라'],false)+'\n\n<보기>\n'+sel.map((x,i)=>`${lb[i]}. ${x[0]}`).join('\n')})};
+/* 2. 그래프 자료 → 근거 활용 적절성 */
+function hBar(lab,val,unit,title){const W=330,H=200,bw=40,gap=(W-40)/lab.length;let g=`<line x1="30" y1="160" x2="${W-5}" y2="160" stroke="var(--ink)"/>`;const mx=Math.max(...val);
+ lab.forEach((l,i)=>{const h=val[i]/mx*120,x=40+i*gap;g+=`<rect x="${x}" y="${160-h}" width="${bw}" height="${h}" fill="var(--pri)" fill-opacity=".55" stroke="var(--ink)"/><text x="${x+bw/2}" y="${154-h}" font-size="12" text-anchor="middle" font-weight="700">${val[i]}</text><text x="${x+bw/2}" y="177" font-size="11" text-anchor="middle">${l}</text>`});
+ return `<div style="width:100%;display:block;text-align:center"><div style="font-weight:700;font-size:14px;margin-bottom:4px">${title}</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:360px;display:block;margin:auto" role="img" aria-label="막대그래프"><text x="4" y="12" font-size="11">(${unit})</text>${g}</svg></div>`}
+GEN.k_hgraph=()=>{const lab=['사용 안 함','30분 미만','30분~1시간','1시간 이상'];const b=rint(76,82)*5;const d=[0,rint(2,4)*5,rint(5,7)*5,rint(9,12)*5];const v=d.map(x=>b-x);const gap=v[0]-v[3];
+ const fig=hBar(lab,v,'분','자기 전 스마트폰 사용 시간에 따른 평균 수면 시간 (가상의 조사 결과)');
+ const T=[[`자기 전 스마트폰을 1시간 이상 쓰는 학생은 쓰지 않는 학생보다 평균 ${gap}분 덜 잔다는 점을 [다]에 덧붙여 ‘수면 부족’ 근거를 구체화한다`,`${v[0]} − ${v[3]} = ${gap}분`],['사용 시간이 길수록 평균 수면 시간이 줄어드는 경향을 보여 주어, [다]의 연구진 인용을 뒷받침하는 자료로 쓴다','경향을 정확히 읽었어요'],['자료의 출처와 조사 대상을 함께 밝혀 근거의 신뢰성을 높인다','주장하는 글의 근거는 믿을 만해야 해요'],[`스마트폰을 사용하지 않는 학생의 평균 수면 시간이 ${v[0]}분으로 가장 길다는 점을 제시한다`,'그래프와 일치해요']];
+ const F=[['이 자료를 근거로 자기 전 스마트폰을 쓰면 반드시 우울증이 생긴다고 단정한다','자료는 수면 시간만 보여 줘요 — 지나친 일반화'],['이 자료를 [나]에 넣어 스마트폰 사용이 녹내장의 원인임을 증명한다','자료는 수면 시간에 관한 것 — 눈 질환과 무관해요'],[`1시간 이상 쓰는 학생은 쓰지 않는 학생보다 ${gap*2}분 덜 잔다고 제시한다`,`실제 차이는 ${gap}분이에요`],['수면 시간 차이가 크지 않으므로 글쓴이의 주장이 틀렸다는 근거로 [라]에 넣는다','글쓴이 주장과 반대 방향의 활용이에요'],['자료의 수치가 학생마다 다를 수 있으므로 출처를 밝히지 않고 대략적인 내용만 쓴다','출처를 밝혀야 신뢰성이 높아져요']];
+ const q=tfQ('다음 자료를 윗글의 근거로 활용하려고 할 때, 활용 방안으로 가장 적절한 것은?','다음 자료를 윗글의 근거로 활용하려고 할 때, 활용 방안으로 적절하지 않은 것은?',T.map(t=>t[0]),F,'k_hgraph',4.4,{fig,ctx:'[다] '+ESS['다']});q.ex.forEach(x=>{const t=T.find(t=>t[0]===x.s);if(t)x.why=t[1]});return q};
+/* 3. 예상 반론 → 재반박 */
+const HCTR=[['“요즘 스마트폰에는 화면을 어둡게 하는 야간 모드가 있으니 자기 전에 써도 괜찮다.”','야간 모드를 써도 잠들기 전까지 스마트폰을 보면 뇌가 깨어 있어 깊은 잠을 자기 어렵다는 점을 들어 반박한다',[['야간 모드는 화면이 어두워지므로 글쓴이의 주장을 철회한다','반박이 아니라 주장 포기예요'],['스마트폰은 공부에 도움이 되므로 자기 전에도 써야 한다고 말한다','글쓴이의 주장과 반대예요'],['야간 모드를 만든 회사를 비난하는 감정적인 표현을 쓴다','감정적 표현은 근거가 될 수 없어요']]],
+ ['“나는 자기 전에 스마트폰을 써도 잠만 잘 잔다. 그러니 문제없다.”','개인 한 사람의 경험만으로 일반화할 수 없으며, 연구진의 조사처럼 여러 사람을 대상으로 한 자료를 근거로 반박한다',[['반론을 펼친 사람은 거짓말을 하고 있다고 말한다','근거 없는 비난이에요'],['그 사람의 경험이 맞으므로 글의 결론을 ‘스마트폰을 마음껏 쓰자’로 바꾼다','주장의 일관성이 깨져요'],['나도 한 번 잘 잔 적이 있다는 개인 경험으로 맞선다','개인 경험끼리 맞서면 타당성이 약해요']]],
+ ['“스마트폰으로 자기 전에 단어를 외우면 공부에 도움이 된다.”','공부에 도움이 되는 점은 인정하되, 눈 건강과 수면의 질을 해치는 문제가 더 크다는 근거로 자기 전 사용만은 줄이자고 반박한다',[['스마트폰은 공부에 전혀 도움이 되지 않는다고 단정한다','[가]에서 글쓴이도 공부에 도움이 된다고 인정했어요'],['단어 공부를 하는 학생은 시력이 나빠도 괜찮다고 말한다','주장과 근거가 맞지 않아요'],['반론과 관계없는 스마트폰 요금 문제를 근거로 든다','관련 없는 근거예요']]]];
+GEN.k_hcnt=()=>{const [c,r,F]=pick(HCTR);return single(`윗글에 대해 <보기>와 같은 반론이 나왔을 때, 글쓴이의 입장에서 재반박하는 방법으로 가장 적절한 것은?`,R(r,'주장(자기 전 사용 줄이기)을 유지하며 타당한 근거로 반박'),F.map(f=>W(f[0],f[1])).concat([W('반론이 나왔으므로 글의 제목을 ‘스마트폰을 마음껏 쓰자’로 바꾼다','주장이 뒤집혀요')]),'k_hcnt',{pt:4.4,ctx:essTxt(null,false)+'\n\n<보기> '+c})};
+TYPES.push(['k_hcase','기사 기준을 새 사례에 적용 (분류)','media',3,'적용·추론'],['k_hgraph','그래프 자료 → 근거 활용 적절성','arg',3,'지나친 일반화·수치 함정'],['k_hcnt','예상 반론 → 재반박','arg',3,'주장 유지 + 타당한 근거']);
 {const ord=['media','arg','morph','word','affix','lang'];TYPES.sort((a,b)=>ord.indexOf(a[2])-ord.indexOf(b[2]))}
-{const LV={"msplit": 1, "mcount": 1, "mkind": 1, "mfind": 2, "wcount": 2, "wkind": 1, "wboki": 2, "asplit": 1, "apos": 1, "amean": 1, "apum": 2, "lclass": 1, "lodd": 1, "ldial": 2, "lfix": 2, "lox": 2, "lboki": 3, "ktable": 2, "anew": 2, "kfind": 2, "lpass": 2, "k_mtf": 1, "k_mq": 1, "k_msym": 2, "k_mstr": 2, "k_mvis": 2, "k_mtalk": 2, "k_mmeth": 3, "k_atf": 1, "k_aq": 1, "k_astep": 1, "k_asym": 2, "k_astr": 2, "k_adata": 2, "k_afix": 3, "k_cross": 3, "k_kill": 3, "k_lfeat": 2, "k_latt": 2, "k_lnet": 2, "k_lnew": 3};TYPES.forEach(t=>{t[3]=LV[t[0]]||2})}
+{const LV={"msplit": 1, "mcount": 1, "mkind": 1, "mfind": 2, "wcount": 2, "wkind": 1, "wboki": 2, "asplit": 1, "apos": 1, "amean": 1, "apum": 2, "lclass": 1, "lodd": 1, "ldial": 2, "lfix": 2, "lox": 2, "lboki": 3, "ktable": 2, "anew": 2, "kfind": 2, "lpass": 2, "k_mtf": 1, "k_mq": 1, "k_msym": 2, "k_mstr": 2, "k_mvis": 2, "k_mtalk": 2, "k_mmeth": 3, "k_atf": 1, "k_aq": 1, "k_astep": 1, "k_asym": 2, "k_astr": 2, "k_adata": 2, "k_afix": 3, "k_cross": 3, "k_kill": 3, "k_lfeat": 2, "k_latt": 2, "k_lnet": 2, "k_lnew": 3, "k_hcase": 3, "k_hgraph": 3, "k_hcnt": 3};TYPES.forEach(t=>{t[3]=LV[t[0]]||2})}
 const SUBJ={key:'kor',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
  topics:[['media','매체의 특성 (기사문)'],['arg','주장하는 글쓰기'],['morph','형태소'],['word','단어의 짜임'],['affix','접사'],['lang','어휘의 양상·새말']],NOTE,GAMES,GEN,TYPES,
  lvNames:{1:'저난도',2:'중난도',3:'고난도'},

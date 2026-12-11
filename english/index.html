@@ -142,7 +142,6 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 <body>
 <header class="top">
   <a class="home" href="../">← 과목 선택</a>
-
   <h1>영어 Lesson 07·08 문제은행</h1>
   <div class="sub">비교급 · when · 의견/공감 대화 · 수여동사 · that · 많이 보고 많이 풀기</div>
 </header>
@@ -683,6 +682,51 @@ GEN.t_ko=()=>{const [T,F,src]=TX_KO[pick(['p7','p8'])];const f=pick(F);
 
 TYPES.push(['t_that','that 쓰임 구별 (접속사 vs 지시형용사)','txt'],['t_like','like 쓰임 구별 (전치사 vs 동사)','txt'],['t_resp','대화 질문에 알맞은 대답','txt'],['t_vocab','본문 어휘 빈칸 (반의어 함정)','txt'],['t_flow','대화 ⓐ~ⓔ 중 어색한 것','txt'],['t_agree','공감 표현 바꿔 쓰기','txt'],['t_ask','의견 묻기 표현 모두 고르기','txt'],['t_sug','제안하기 표현','txt'],['t_def','영영풀이 오답 찾기','txt'],['t_err1','단일 어법 오답 (미끼 정문)','txt'],['t_count','본문 변형 틀린 개수 세기','txt'],['t_all','본문 변형 어색한 것 모두 고르기','txt'],['t_ins','문장 삽입','txt'],['t_word','단어 배열 후 N번째 단어','txt'],['t_nogo','답할 수 없는 질문','txt'],['t_ko','한국어 세부 내용 불일치','txt']);
 
+/* ===== 지문 인용 고난도 (7·8과 본문) ===== */
+const PR8={ctx:'On the way home, Nick saw a pen on the street. He picked ⓐ__it__ up. He had an idea. "From today, your new name is frindle." The next day, he told his friends about his new word. By the end of the week, all his classmates were using ⓑ__it__. Mrs. Granger said, "Frindle is not a real word. You and your classmates should stop using ⓒ__it__." … When he turned 21, he received a package from Mrs. Granger. ⓓ__It__ had a pen, a letter, and a dictionary. There was a note on the dictionary. "See page 541." On ⓔ__that page__, he found the word frindle!',
+ R:[['ⓐ','the pen on the street','길에서 주운 펜'],['ⓑ','the word frindle','친구들이 쓰기 시작한 건 펜이 아니라 새 단어'],['ⓒ','the word frindle','선생님이 쓰지 말라고 한 건 단어'],['ⓓ','the package from Mrs. Granger','펜·편지·사전이 들어 있던 것 = 소포'],['ⓔ','page 541','쪽지에 적힌 쪽수']],
+ F:[['ⓐ','the word frindle','줍는 건 물건(펜) — 단어는 줍지 못해요'],['ⓑ','the pen on the street','반 친구들이 쓴 건 펜이 아니라 단어 frindle'],['ⓒ','the pen on the street','선생님은 단어 frindle을 쓰지 말라고 했어요'],['ⓓ','the dictionary','사전은 소포 안에 든 물건 중 하나'],['ⓓ','the letter','편지도 소포 안의 물건'],['ⓔ','page 451','541쪽이에요']]};
+const PR7={ctx:'Van Gogh had no money for a model, so he started to paint himself. He painted 36 self-portraits. ⓐ__They__ are all different. … When Kahlo was 18, she was in a terrible bus accident. Kahlo said to ⓑ__herself__, "I look weak. But I am stronger than anyone." … Van Gogh and Kahlo painted ⓒ__themselves__ for different reasons. But ⓓ__their__ paintings have one thing in common. ⓔ__They__ touch the hearts of many people.',
+ R:[['ⓐ','Van Gogh\'s 36 self-portraits','반 고흐의 자화상 36점'],['ⓑ','Kahlo','칼로가 자기 자신에게'],['ⓒ','Van Gogh and Kahlo','두 화가 자신'],['ⓓ','Van Gogh and Kahlo','두 화가의 그림'],['ⓔ','their paintings','많은 사람의 마음을 감동시키는 것 = 그림']],
+ F:[['ⓐ','models','모델은 돈이 없어 구하지 못했어요'],['ⓑ','the bus driver','칼로가 자기 자신에게 한 말'],['ⓔ','many people','감동시키는 주체는 그림, 사람들은 감동받는 쪽'],['ⓔ','Van Gogh and Kahlo','두 화가가 아니라 their paintings'],['ⓓ','many people','두 화가의 그림이에요']]};
+GEN.t_ref=()=>{const P=pick([PR7,PR8]);const src=P===PR7?'7과 본문 변형':'8과 본문 변형';const f2s=x=>`${x[0]} – ${x[1]}`;
+ if(rint(0,1)){const f=pick(P.F);const T=shuf(P.R.filter(r=>r[0]!==f[0])).slice(0,4);const items=shuf([{s:f2s(f),ok:false,tag:'❌ 알맞지 않음',why:f[2]},...T.map(r=>({s:f2s(r),ok:true,tag:'⭕ 알맞음',why:r[2]}))]).sort((a,b)=>CIRK.indexOf(a.s[0])-CIRK.indexOf(b.s[0]));
+  return {q:'밑줄 친 ⓐ~ⓔ가 가리키는 대상으로 알맞지 않은 것은?',ctx:`[${src}]\n`+P.ctx,o:items.map(x=>x.s),a:f2s(f),ex:items,keep:true,type:'t_ref',pt:4}}
+ const r=pick(P.R);const F=shuf(P.F.filter(f=>f[0]!==r[0])).slice(0,4);const items=[{s:f2s(r),ok:true,tag:'⭕ 알맞음',why:r[2]},...F.map(f=>({s:f2s(f),ok:false,tag:'❌ 알맞지 않음',why:f[2]}))].sort((a,b)=>CIRK.indexOf(a.s[0])-CIRK.indexOf(b.s[0]));
+ if(items.length<5)return GEN.t_ref();
+ return {q:'밑줄 친 ⓐ~ⓔ가 가리키는 대상으로 알맞은 것은?',ctx:`[${src}]\n`+P.ctx,o:items.map(x=>x.s),a:f2s(r),ex:items,keep:true,type:'t_ref',pt:4}};
+
+const TX_SAME=[['I am stronger than anyone.','7과 본문 (칼로)',['I am the strongest person.','No one is stronger than me.'],[['No one is weaker than me.','“나보다 약한 사람이 없다” = 내가 가장 약하다 — 반대!'],['Anyone is stronger than me.','누구든 나보다 강하다 — 반대'],['I am weaker than anyone.','“누구보다 약하다” — 반대'],['I am not as strong as anyone.','누구만큼도 강하지 않다 — 반대'],['Someone is stronger than me.','나보다 강한 사람이 있다 — 반대']]],
+ ['Her right leg became weaker than her left leg.','7과 본문 (칼로)',['Her left leg became stronger than her right leg.'],[['Her left leg became weaker than her right leg.','좌우가 바뀌었어요'],['Her right leg became stronger than her left leg.','약해진 건 오른쪽 다리'],['Her right leg became as strong as her left leg.','두 다리가 같아진 게 아니에요'],['Her left leg became weaker than her right leg was.','왼쪽이 약해진 게 아니에요']]],
+ ['Kahlo painted more self-portraits than Van Gogh.','7과 본문 응용 (55점 vs 36점)',['Van Gogh painted fewer self-portraits than Kahlo.'],[['Van Gogh painted more self-portraits than Kahlo.','반 고흐가 더 적게 그렸어요 (36점)'],['Kahlo painted fewer self-portraits than Van Gogh.','칼로가 더 많이 (55점)'],['Van Gogh painted as many self-portraits as Kahlo.','같은 수가 아니에요'],['Kahlo didn\'t paint as many self-portraits as Van Gogh.','칼로가 더 많이 그렸어요']]],
+ ['Models were too expensive for Van Gogh.','7과 본문 (반 고흐)',['Van Gogh didn\'t have enough money for a model.'],[['Models were cheap enough for Van Gogh.','비쌌어요 — 반대'],['Van Gogh had a lot of money for models.','돈이 없었어요'],['Van Gogh didn\'t want to paint people.','사람을 그리고 싶어 했어요'],['Models didn\'t want to work for Van Gogh.','모델이 거절한 게 아니라 돈 문제']]],
+ ['By the end of the week, all his classmates were using frindle.','8과 본문',['By the end of the week, every classmate of his was using frindle.'],[['By the end of the week, none of his classmates were using frindle.','모두 쓰고 있었어요 — 반대'],['By the end of the week, only Nick was using frindle.','반 친구 모두가 썼어요'],['By the end of the week, some of his classmates stopped using frindle.','그만둔 게 아니에요'],['At the beginning of the week, all his classmates were using frindle.','주말(끝) 무렵이에요']]]];
+GEN.t_same=()=>{const [s,src,T,F]=pick(TX_SAME);const t=pick(T);return single('다음 문장과 의미가 같은 것은?',{s:t,ok:true,tag:'⭕ 같은 의미',why:'비교 대상과 방향을 정확히 바꿨어요'},shuf(F).slice(0,4).map(f=>({s:f[0],ok:false,tag:'❌ 다른 의미',why:f[1]})),'t_same',{pt:4,ctx:`[${src}] ${s}`})};
+
+const TX_CW=[{src:'7과 본문',parts:['Van Gogh was not ','famous',' in his lifetime. He wanted to paint people, but models were too ','expensive','. He thought, "I don\'t have money for a model." So, Van Gogh started to paint ','himself','. … Kahlo said to herself, "I look ','weak','. But I am stronger than anyone." … Van Gogh and Kahlo painted themselves for ','different',' reasons.'],
+  sw:{1:['cheap','모델 살 돈이 없다고 했으니 모델은 비쌌어야(expensive) 해요'],3:['strong','뒤에 But(역접)으로 “누구보다 강하다”가 이어지니 앞은 약해 보인다(weak)여야 해요'],4:['the same','반 고흐는 돈이 없어서, 칼로는 강해지려고 — 이유가 서로 달라요(different)'],0:['famous','—']}},
+ {src:'8과 본문',parts:['On the way home, Nick saw a pen on the street. He ','picked up',' the pen. … By the end of the week, ','all',' his classmates were using it. Mrs. Granger said, "You and your classmates should ','stop',' using it." … When he turned 21, he ','received',' a package from Mrs. Granger. Nick couldn\'t ','believe',' his eyes. On that page, he found the word frindle!'],
+  sw:{1:['none of','바로 뒤에 선생님이 “반 친구들과 함께 쓰지 말라”고 했으니 모두(all) 쓰고 있었어요'],2:['start','선생님은 frindle이 진짜 단어가 아니라며 쓰지 말라고(stop) 했어요'],3:['sent','from Mrs. Granger(선생님으로부터) 소포를 받은(received) 거예요']}}];
+GEN.t_cw=()=>{const P=pick(TX_CW);const keys=Object.keys(P.sw).map(Number).filter(k=>P.sw[k][1]!=='—');const k=pick(keys);const n=(P.parts.length-1)/2|0;let out='',ex=[],j=0;
+ for(let i=0;i<P.parts.length;i++){if(i%2===0){out+=P.parts[i];continue}const lab=CIRK[j];const bad=j===k;const w=bad?P.sw[j][0]:P.parts[i];out+=`${lab}__${w}__`;ex.push({s:`${lab} ${w}`,ok:!bad,tag:bad?'❌ 문맥상 어색함':'⭕ 자연스러움',why:bad?P.sw[j][1]+` → ${P.parts[i]}`:'문맥에 맞아요'});j++}
+ return {q:'밑줄 친 ⓐ~ⓔ 중 문맥상 낱말의 쓰임이 적절하지 않은 것은?',ctx:`[${P.src} 변형]\n`+out,o:ex.map(x=>x.s),a:ex[k].s,ex,keep:true,type:'t_cw',pt:4}};
+
+const TX_DAT=[['Mrs. Granger','sent','a package','to','Nick',1],['Nick','told','his new word','to','his friends',1],['Nick','showed','the pen','to','his classmates',1],['Nick','bought','a new pen','for','his sister',1],['Jiho','made','snow ducks','for','Kate',1],['Nick','asked','a question','of','Mrs. Granger',1],['Mrs. Granger','gave','a dictionary','to','Nick',1],
+ ['Mrs. Granger','explained','the meaning of words','to','the students',0],['Nick','said','something funny','to','Mrs. Granger',0],['Mrs. Granger','introduced','a new dictionary','to','the class',0],['Nick','suggested','a new name','to','his friends',0]];
+GEN.t_dat=()=>{const [S,V,D,P,I,ok]=pick(TX_DAT);const NO='4형식으로 바꿀 수 없다';const right=ok?`${S} ${V} ${I} ${D}.`:NO;
+
+ const wr=ok?[[NO,`${V}는 4형식이 가능한 수여동사예요`],[`${S} ${V} ${D} ${I}.`,'4형식은 간접목적어(사람)가 먼저'],[`${S} ${V} ${I} ${P} ${D}.`,'4형식에는 전치사를 쓰지 않아요'],[`${S} ${V} ${D} ${P === 'to'?'for':'to'} ${I}.`,'4형식이 아니에요 (전치사가 있는 3형식 형태)']]
+  :[[`${S} ${V} ${I} ${D}.`,`${V}(say·explain·introduce·suggest)는 4형식으로 쓸 수 없어요 — 가장 흔한 함정!`],[`${S} ${V} ${D} ${I}.`,'어순도 틀리고 4형식 자체가 불가'],[`${S} ${V} ${I} ${P} ${D}.`,'전치사 위치도 틀렸어요'],[`${S} ${V} ${D} ${P === 'to'?'for':'to'} ${I}.`,'4형식이 아니에요 (전치사가 있는 3형식 형태)']];
+ return single('다음 문장을 4형식으로 바르게 바꾼 것은?',{s:right,ok:true,tag:'⭕ 알맞음',why:ok?`4형식: 주어 + 동사 + 간접목적어(${I}) + 직접목적어(${D}) — 전치사 ${P} 삭제`:`${V}는 4형식 불가 동사 (say·explain·introduce·suggest)`},wr.map(w=>({s:w[0],ok:false,tag:'❌ 알맞지 않음',why:w[1]})),'t_dat',{pt:4,ctx:`${S} ${V} ${D} ${P} ${I}.`})};
+
+const TX_INT=[['7과 본문','Kahlo said to herself, “I look weak. __But I am stronger than anyone.__”','스스로 마음을 다잡는 다짐(결심)',[['자신의 약함을 받아들이고 그림을 포기하겠다는 체념','바로 뒤에 자화상을 그리기 시작했어요'],['다른 사람들에게 자신이 강하다고 자랑하는 말','자기 자신에게(to herself) 한 말이에요'],['사고를 낸 버스 운전사를 원망하는 말','원망의 내용이 없어요'],['병원 생활이 지루하다는 불평','불평이 아니에요']]],
+ ['7과 본문','He thought, “__I don\'t have money for a model. What can I do?__”','모델을 구할 수 없는 상황에서 방법을 찾으려는 고민',[['모델 일을 하고 싶다는 바람','반 고흐는 화가예요'],['돈이 많아 무엇을 할지 모르겠다는 기쁨','돈이 없다고 했어요'],['다른 화가에게 그림을 팔겠다는 결심','본문에 없는 내용'],['파리로 이사한 것을 후회하는 마음','후회하는 내용이 아니에요']]],
+ ['8과 본문 (편지)','“I know that you\'re not happy. … But every good story needs a bad guy. __I played that role.__ I hope that you understand.”','자신이 일부러 악역을 맡았음을 밝히며 이해를 구함',[['Nick이 이야기 속 악당이었다고 꾸짖음','악역(bad guy)을 맡은 건 Granger 선생님 자신이에요'],['frindle이라는 단어가 정말 싫었다고 고백함','일부러 악역을 했다는 뜻 — 실제로는 Nick의 편'],['연극에서 맡은 배역을 자랑함','that role = 이야기 속 악역'],['Nick에게 다시는 새 단어를 만들지 말라고 경고함','이해를 구하는 편지예요']]],
+ ['8과 본문','Mrs. Granger said, “Frindle is not a real word. __You and your classmates should stop using it.__”','frindle 사용을 그만두라는 지시(충고)',[['frindle을 더 많이 쓰라는 격려','stop using = 그만 쓰다'],['frindle이 사전에 실렸다는 축하','그건 나중 이야기예요'],['새 단어를 함께 만들자는 제안','그만두라는 말이에요'],['펜을 잃어버린 것에 대한 걱정','관계없어요']]],
+ ['8과 본문','Mrs. Granger said, “You, me, and everyone in the country agreed on the meaning.” Nick thought, “__Really? I didn\'t agree.__”','선생님의 설명에 동의하지 않는 의문·반발',[['선생님의 설명에 완전히 동의함','I didn\'t agree — 동의하지 않았어요'],['단어의 뜻을 몰라 사전을 찾아보겠다는 다짐','본문에 없어요'],['선생님께 사과하는 마음','사과가 아니에요'],['친구들의 의견을 칭찬함','관계없어요']]]];
+GEN.t_int=()=>{const [src,txt,a,F]=pick(TX_INT);return single('밑줄 친 말에 담긴 화자의 의도나 심정으로 가장 알맞은 것은?',{s:a,ok:true,tag:'⭕ 알맞음',why:'앞뒤 문맥과 맞아요'},F.map(f=>({s:f[0],ok:false,tag:'❌ 알맞지 않음',why:f[1]})),'t_int',{pt:4,ctx:`[${src}]\n`+txt})};
+TYPES.push(['t_ref','대명사가 가리키는 대상 (it·they 함정)','txt'],['t_same','의미가 같은 문장 (비교급 함정)','txt'],['t_cw','문맥상 어색한 낱말 (반의어 함정)','txt'],['t_dat','4형식 바꾸기 (바꿀 수 없다 함정)','txt'],['t_int','인용 문장의 의도·심정 추론','txt']);
+
 function genQ(types){return GEN[pick(types)]()}
 
 /* ===== 개념 ===== */
@@ -999,6 +1043,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS
 renderTabs();render();
 window.__GEN=GEN;
 }
+
 </script>
 </body>
 </html>
