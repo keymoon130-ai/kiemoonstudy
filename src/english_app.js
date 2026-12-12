@@ -788,7 +788,7 @@ function rBank(){
   <div class="card"><h3>범위</h3><div class="chips">${[['07','Lesson 07 (비교급 · when · 의견/공감 대화)'],['08','Lesson 08 (수여동사 · that)']].map(([l,t])=>`<button class="chip${B.lessons.has(l)?' on':''}" data-bl="${l}">${t}</button>`).join('')}</div>
   <h3 style="margin-top:16px">유형</h3><div class="chips"><button class="chip${actTypes().length===visTypes().length?' on':''}" data-ball="1">전체</button><button class="chip" data-btxt="1">본문·대화 기출형만</button></div>
   ${[['txt','7·8과 본문·대화 기출형 (우리 학교 스타일)'],['mix','공통 (어법 종합)'],['07','Lesson 07'],['08','Lesson 08']].filter(([g])=>g==='mix'||g==='txt'||B.lessons.has(g)).map(([g,gl])=>`<div class="mut" style="margin:10px 0 6px">${gl}</div><div class="chips">${TYPES.filter(t=>t[2]===g).map(([id,l])=>`<button class="chip${B.types.has(id)?' on':''}" data-bt="${id}">${l}</button>`).join('')}</div>`).join('')}
-  <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[50,'50문제'],[0,'무한 (그만할 때까지)']].map(([n,l])=>`<button class="chip${B.n===n?' on':''}" data-bn="${n}">${l}</button>`).join('')}</div>
+  <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[50,'50문제'],[0,'무한 (그만할 때까지)']].map(([n,l])=>`<button class="chip${B.n===n?' on':''}" data-bn="${n}">${l}</button>`).join('')}</div><div><input id="ncnt" type="number" inputmode="numeric" min="1" max="999" placeholder="직접 입력 (예: 35)" value="${[10,20,50,0].includes(B.n)?'':B.n}" style="margin-top:8px;width:200px;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;background:var(--card,#fff);color:inherit"> <span class="mut">문제</span></div>
   <div class="row" style="margin-top:18px"><button class="btn" data-bstart="1"${actTypes().length?'':' disabled'}>시작하기 (${actTypes().length}개 유형)</button><button class="btn ghost" data-bwrong="1"${wrongNote.length?'':' disabled'}>오답 노트 풀기 (${wrongNote.length})</button></div>
   ${wrongNote.length?'<button class="chip" style="margin-top:10px" data-bclear="1">오답 노트 비우기</button>':''}</div>`;
  if(B.view==='play'){
@@ -882,6 +882,7 @@ document.addEventListener('click',e=>{
  if(d.bretry){B.fromNote=false;const w=B.wrong.map(reshuf);B.n=B.n===0?20:B.n;bankStart(shuf(w));return}
  if(d.bnew){B.view='setup';render();return}
 });
+document.addEventListener('input',e=>{if(e.target.id==='ncnt'){const v=parseInt(e.target.value,10);if(v>=1){st.bank.n=Math.min(v,999);document.querySelectorAll('[data-bn]').forEach(b=>b.classList.remove('on'))}}});
 document.addEventListener('keydown',e=>{
  if(e.target.id==='binp'){if(e.key==='Enter'){e.preventDefault();$('[data-bin]')?.click()}return}
  if(st.tab!=='bank'||st.bank.view!=='play')return;const B=st.bank;const q=curQ();

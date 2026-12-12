@@ -863,7 +863,7 @@ function rQuiz(){
    <button class="chip${z.units.size===UNITS.length?' on':''}" data-qall="1">전체</button>
    ${UNITS.map(u=>`<button class="chip${z.units.has(u.id)?' on':''}" data-qu="${u.id}">${u.no==='+'?'학습지':u.no+'단원'}</button>`).join('')}
   </div>
-  <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[30,'30문제'],[999,'전부']].map(([n,l])=>`<button class="chip${z.n===n?' on':''}" data-qn="${n}">${l}</button>`).join('')}</div>
+  <h3 style="margin-top:16px">문제 수</h3><div class="chips">${[[10,'10문제'],[20,'20문제'],[30,'30문제'],[999,'전부']].map(([n,l])=>`<button class="chip${z.n===n?' on':''}" data-qn="${n}">${l}</button>`).join('')}</div><div><input id="ncnt" type="number" inputmode="numeric" min="1" max="500" placeholder="직접 입력 (예: 35)" value="${[10,20,30,999].includes(z.n)?'':z.n}" style="margin-top:8px;width:200px;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;background:var(--card,#fff);color:inherit"> <span class="mut">문제</span></div>
   <h3 style="margin-top:16px">문제 종류</h3><div class="chips">
    <button class="chip${z.auto?' on':''}" data-qauto="1">교과서형 + 뜻·음 자동 문제</button>
    <button class="chip${z.auto===false?' on':''}" data-qauto="0">교과서형만 (${cnt}문제)</button>
@@ -1207,6 +1207,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='rq'){st.rv.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#rq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='dform'){e.preventDefault();drAnswer(($('#dinp')?.value||'').trim())}});
+document.addEventListener('input',e=>{if(e.target.id==='ncnt'){const v=parseInt(e.target.value,10);if(v>=1){st.quiz.n=Math.min(v,500);document.querySelectorAll('[data-qn]').forEach(b=>b.classList.remove('on'))}}});
 document.addEventListener('keydown',e=>{
  if(e.target.id==='qinp'&&e.key==='Enter'){e.preventDefault();$('[data-qtyp]')?.click();return}
  if(e.target.matches('input'))return;
