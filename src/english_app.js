@@ -577,6 +577,33 @@ const TX_INT=[['7과 본문','Kahlo said to herself, “I look weak. __But I am 
 GEN.t_int=()=>{const [src,txt,a,F]=pick(TX_INT);return single('밑줄 친 말에 담긴 화자의 의도나 심정으로 가장 알맞은 것은?',{s:a,ok:true,tag:'⭕ 알맞음',why:'앞뒤 문맥과 맞아요'},F.map(f=>({s:f[0],ok:false,tag:'❌ 알맞지 않음',why:f[1]})),'t_int',{pt:4,ctx:`[${src}]\n`+txt})};
 TYPES.push(['t_ref','대명사가 가리키는 대상 (it·they 함정)','txt'],['t_same','의미가 같은 문장 (비교급 함정)','txt'],['t_cw','문맥상 어색한 낱말 (반의어 함정)','txt'],['t_dat','4형식 바꾸기 (바꿀 수 없다 함정)','txt'],['t_int','인용 문장의 의도·심정 추론','txt']);
 
+/* ===== 가주어 It · 진주어 that절 ===== */
+const GZ=[['true','she likes cats','그녀가 고양이를 좋아한다는 것은 사실이다'],['important','you do your best','네가 최선을 다하는 것은 중요하다'],['strange','he is late again','그가 또 늦는 것은 이상하다'],['clear','he is honest','그가 정직하다는 것은 분명하다'],['surprising','Nick made a new word','Nick이 새 단어를 만들었다는 것은 놀랍다'],['sad','Van Gogh was poor','반 고흐가 가난했다는 것은 슬프다'],['amazing','Kahlo painted 55 self-portraits','칼로가 자화상을 55점 그렸다는 것은 놀랍다'],['interesting','frindle is in the dictionary','frindle이 사전에 있다는 것은 흥미롭다'],['certain','our team will win','우리 팀이 이길 것은 확실하다'],['lucky','we have a kind teacher','우리에게 친절한 선생님이 있다는 것은 운이 좋다'],['true','Mrs. Granger helped Nick','Granger 선생님이 Nick을 도왔다는 것은 사실이다'],['important','we use the same words','우리가 같은 단어를 쓰는 것은 중요하다']];
+const gzS=x=>x[1].charAt(0).toUpperCase()+x[1].slice(1);
+const GZOK=(t)=>({s:t,ok:true,tag:'⭕ 맞는 문장'}),GZNO=(t,why)=>({s:t,ok:false,tag:'❌ 틀린 문장',why});
+GEN.g_itconv=()=>{const x=pick(GZ);const ok=`It is ${x[0]} that ${x[1]}.`;
+ const W=[[`That is ${x[0]} it ${x[1]}.`,'가주어는 It, 진주어 앞은 that'],[`It is ${x[0]} what ${x[1]}.`,'진주어를 이끄는 건 what이 아니라 that'],[`This is ${x[0]} that ${x[1]}.`,'가주어는 This가 아니라 It'],[`It ${x[1]} is ${x[0]} that.`,'that절은 통째로 문장 뒤로 보내요'],[`It is that ${x[1]} ${x[0]}.`,'It is + 형용사 + that절 순서'],[`It is ${x[0]} that ${x[1]} is.`,'that절 뒤에 동사를 또 쓰지 않아요']];
+ return single(`다음 문장을 가주어 It을 써서 바르게 바꾼 것은?`,Object.assign(GZOK(ok),{why:'It(가주어) + is + 형용사 + that절(진주어)'}),shuf(W).slice(0,4).map(w=>GZNO(w[0],w[1])),'g_itconv',{ctx:`That ${x[1]} is ${x[0]}.`})};
+GEN.g_itrev=()=>{const x=pick(GZ);const ok=`That ${x[1]} is ${x[0]}.`;
+ const W=[[`That ${x[1]} are ${x[0]}.`,'that절 주어는 단수 취급 → is'],[`${gzS(x)} is ${x[0]} that.`,'that은 절 맨 앞에 와요'],[`It ${x[1]} is ${x[0]}.`,'가주어 It을 지우고 That으로 시작해요'],[`What ${x[1]} is ${x[0]}.`,'that 대신 what ✗'],[`That is ${x[0]} ${x[1]}.`,'That + 주어 + 동사가 한 덩어리 주어']];
+ return single('다음 문장을 that절이 주어 자리에 오도록 바르게 바꾼 것은?',Object.assign(GZOK(ok),{why:'That + 주어 + 동사 (단수 취급) + is + 형용사'}),shuf(W).slice(0,4).map(w=>GZNO(w[0],w[1])),'g_itrev',{ctx:`It is ${x[0]} that ${x[1]}.`})};
+const ITPRON=[['I found a pen on the street. It was blue.','앞에 나온 a pen을 가리키는 대명사'],['Nick made a new word. It was frindle.','앞에 나온 a new word를 가리키는 대명사'],['Look at this painting. It is a self-portrait.','앞에 나온 this painting'],['I have a new dictionary. It is very thick.','앞에 나온 a new dictionary'],['Mrs. Granger sent a package. It had a letter inside.','앞에 나온 a package']];
+GEN.g_itfunc=()=>{const odd=rint(0,1);const gz=shuf(GZ).slice(0,4).map(x=>({s:`It is ${x[0]} that ${x[1]}.`,why:'가주어 It (진주어 = that절, “그것”이라고 해석 ✗)'}));const pr=pick(ITPRON);
+ if(odd){const items=shuf([{s:pr[0],ok:false,tag:'❌ 쓰임이 다름',why:pr[1]+' → “그것”으로 해석'},...gz.map(g=>({s:g.s,ok:true,tag:'⭕ 가주어',why:g.why}))]);return {q:'밑줄 친 It의 쓰임이 나머지 넷과 다른 것은? (각 문장의 It)',o:items.map(x=>x.s),a:pr[0],ex:items,keep:true,type:'g_itfunc'}}
+ const g=gz[0];const ps=shuf(ITPRON).slice(0,4);const items=shuf([{s:g.s,ok:false,tag:'❌ 쓰임이 다름',why:g.why},...ps.map(p=>({s:p[0],ok:true,tag:'⭕ 대명사 it',why:p[1]}))]);return {q:'It의 쓰임이 나머지 넷과 다른 것은?',o:items.map(x=>x.s),a:g.s,ex:items,keep:true,type:'g_itfunc'}};
+GEN.g_iterr=()=>{const xs=shuf(GZ).slice(0,5);const kinds=[x=>[`It is ${x[0]} what ${x[1]}.`,'what ✗ → that'],x=>[`This is ${x[0]} that ${x[1]}.`,'가주어는 It'],x=>[`That ${x[1]} are ${x[0]}.`,'that절 주어는 단수 → is'],x=>[`It are ${x[0]} that ${x[1]}.`,'가주어 It → is']];
+ const k=pick(kinds);const bad=k(xs[0]);const goods=xs.slice(1).map((x,i)=>i%2?`That ${x[1]} is ${x[0]}.`:`It is ${x[0]} that ${x[1]}.`);
+ return single('어법상 틀린 문장은?',GZNO(bad[0],bad[1]),goods.map(g=>Object.assign(GZOK(g),{why:g.startsWith('It')?'It + is + 형용사 + that절':'That절 주어 + is (단수)'})),'g_iterr')};
+GEN.g_itko=()=>{const x=pick(GZ);const ok=`It is ${x[0]} that ${x[1]}.`;const oth=pick(GZ.filter(y=>y[0]!==x[0]));
+ const W=[[`It is ${oth[0]} that ${x[1]}.`,`${oth[0]} ≠ 우리말의 형용사`],[`${gzS(x)} is ${x[0]}.`,'that 없이 문장 두 개를 붙일 수 없어요'],[`It is ${x[0]} what ${x[1]}.`,'what ✗'],[`That is ${x[0]} that ${x[1]}.`,'가주어는 That이 아니라 It'],[`It ${x[1]} that is ${x[0]}.`,'어순 ✗']];
+ return single('다음 우리말을 가주어 It을 써서 바르게 영작한 것은?',Object.assign(GZOK(ok),{why:'It is + 형용사 + that + 주어 + 동사'}),shuf(W).slice(0,4).map(w=>GZNO(w[0],w[1])),'g_itko',{ctx:x[2]+'.'})};
+GEN.g_itcnt=()=>{const xs=shuf(GZ).slice(0,5);const kinds=[x=>`It is ${x[0]} what ${x[1]}.`,x=>`This is ${x[0]} that ${x[1]}.`,x=>`That ${x[1]} are ${x[0]}.`,x=>`It are ${x[0]} that ${x[1]}.`];const nb=rint(1,3);
+ const its=xs.map((x,i)=>i<nb?{s:pick(kinds)(x),bad:1}:{s:rint(0,1)?`It is ${x[0]} that ${x[1]}.`:`That ${x[1]} is ${x[0]}.`,bad:0});const L=shuf(its);const good=L.filter(x=>!x.bad).length;
+ const opts=['1개','2개','3개','4개','5개'];const ans=good+'개';
+ return {q:'다음 중 어법상 올바른 문장의 개수는?',ctx:L.map((x,i)=>`${'ⓐⓑⓒⓓⓔ'[i]} ${x.s}`).join('\n'),o:opts,a:ans,ex:L.map((x,i)=>({s:`${'ⓐⓑⓒⓓⓔ'[i]} ${x.s}`,ok:!x.bad,tag:x.bad?'❌ 틀린 문장':'⭕ 맞는 문장',why:x.bad?(x.s.includes(' what ')?'what ✗ → that':x.s.startsWith('This')?'가주어는 It':x.s.includes(' are ')?'단수 → is':'It → is'):'맞아요'})),keep:true,type:'g_itcnt'}};
+['g_itconv','g_itrev','g_itfunc','g_iterr','g_itko','g_itcnt'].forEach(id=>{const f=GEN[id];GEN[id]=()=>Object.assign(f(),{pt:4})});
+TYPES.push(['g_itconv','That절 주어 → 가주어 It 문장으로 바꾸기','08'],['g_itrev','가주어 It 문장 → That절 주어로 바꾸기','08'],['g_itfunc','It의 쓰임 구별 (가주어 vs 대명사)','08'],['g_iterr','가주어·진주어 어법상 틀린 문장','08'],['g_itko','우리말 → 가주어 It 영작','08'],['g_itcnt','가주어·진주어 올바른 문장 개수','08']);
+
 function genQ(types){return GEN[pick(types)]()}
 
 /* ===== 개념 ===== */
