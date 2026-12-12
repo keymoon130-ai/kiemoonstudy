@@ -764,7 +764,22 @@ GEN.vnets=()=>{const m=rint(0,1);
   return numIn(`그림은 밑면이 직각삼각형(세 변 ${a}, ${b}, ${c} cm)인 삼각기둥의 전개도예요. 높이가 ${h} cm일 때 겉넓이는?`,S,[a*b/2+(a+b+c)*h,(a+b+c)*h,S+a*b,a*b*h/2],' cm²','vnets',{fig,steps:[`밑넓이 ½×${a}×${b} = ${a*b/2}, 2개 = ${a*b}`,`옆넓이 = 가로 (${a}+${b}+${c}) × 세로 ${h} = ${(a+b+c)*h}`,`겉넓이 ${S}`]})}
  const r=rint(2,6),h=rint(3,10);return numIn(`원기둥의 전개도에서 옆면인 직사각형의 가로가 ${2*r}π cm, 세로가 ${h} cm일 때 이 원기둥의 겉넓이는?`,piStr(2*r*r+2*r*h,0),[piStr(2*r*h,0),piStr(r*r+2*r*h,0),piStr(4*r*r+2*r*h,0),piStr(2*r*r+r*h,0)],' cm²','vnets',{alt:piAlt(2*r*r+2*r*h,0),steps:[`옆면 가로 2πr = ${2*r}π → r = ${r}`,`밑넓이 π×${r}² × 2 = ${piStr(2*r*r,0)}`,`옆넓이 ${2*r}π × ${h} = ${piStr(2*r*h,0)}`,`합 ${piStr(2*r*r+2*r*h,0)}`]})};
 /* 그릇 기울이기 */
-GEN.vtilt=()=>{const a=rint(4,10),b=rint(3,8),h=a+rint(1,4),c=rint(2,h-1);const V=a*c*b/2;const m=rint(0,1);const fig=`<svg viewBox="0 0 260 ${h*14+40}" width="100%" style="max-width:240px" role="img" aria-label="기울인 그릇 옆모습"><rect x="60" y="20" width="${a*14}" height="${h*14}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path d="M60 ${20+h*14} L${60+a*14} ${20+h*14} L60 ${20+h*14-c*14}Z" fill="var(--pri)" fill-opacity=".35"/><text x="${60+a*7}" y="${h*14+36}" font-size="13" text-anchor="middle">${a}cm</text><text x="54" y="${20+h*14-c*7}" font-size="13" text-anchor="end">${c}cm</text><text x="${66+a*14}" y="${20+h*7}" font-size="13">${h}cm</text></svg>`;
+function tiltFig(a,b,h,c){/* 기울인 그릇을 옆에서 본 모습 (물의 윗면이 수평) */
+ const th=Math.atan2(c,a);const cs=Math.cos(th),sn=Math.sin(th);const R=([x,y])=>[x*cs-y*sn,x*sn+y*cs];
+ const F=[[0,0],[a,0],[a,h],[0,h]].map(R),W=[[0,0],[a,0],[0,c]].map(R);
+ const mnx=Math.min(...F.map(p=>p[0])),mxx=Math.max(...F.map(p=>p[0])),mny=Math.min(...F.map(p=>p[1])),mxy=Math.max(...F.map(p=>p[1]));
+ const k=Math.min(190/(mxx-mnx),170/(mxy-mny));const P=([x,y])=>[70+(x-mnx)*k,25+(mxy-y)*k];
+ const poly=(pts,st)=>`<path d="M${pts.map(p=>P(p).map(v=>v.toFixed(1)).join(' ')).join(' L')}Z" ${st}/>`;
+ let g=poly(W,'fill="var(--pri)" fill-opacity=".35" stroke="none"')+poly(F,'fill="none" stroke="var(--ink)" stroke-width="2"');
+ const s1=P(W[1]),s2=P(W[2]);g+=`<line x1="${s2[0].toFixed(1)}" y1="${s2[1].toFixed(1)}" x2="${s1[0].toFixed(1)}" y2="${s1[1].toFixed(1)}" stroke="var(--pri)" stroke-width="2"/>`;
+ const g0=P(F[0]);g+=`<line x1="20" y1="${(g0[1]+1).toFixed(1)}" x2="320" y2="${(g0[1]+1).toFixed(1)}" stroke="var(--line)" stroke-width="2"/>`;
+ const cen=P([(F[0][0]+F[2][0])/2,(F[0][1]+F[2][1])/2]);
+ const lab=(p1,p2,t,out,col)=>{const a1=P(p1),a2=P(p2);const m=[(a1[0]+a2[0])/2,(a1[1]+a2[1])/2];let nx=a2[1]-a1[1],ny=-(a2[0]-a1[0]);const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;if((m[0]-cen[0])*nx+(m[1]-cen[1])*ny<0){nx=-nx;ny=-ny}return `<text x="${(m[0]+nx*out).toFixed(1)}" y="${(m[1]+ny*out+4).toFixed(1)}" font-size="13" text-anchor="middle" font-weight="700" fill="${col||'var(--ink)'}">${t}</text>`};
+ g+=lab(F[0],F[1],`${a}cm`,16)+lab(F[1],F[2],`${h}cm`,20)+lab(F[0],R([0,c]),`${c}cm`,20,'var(--pri)');
+ {const t=P(R([a/3,c/3]));g+=`<text x="${t[0].toFixed(1)}" y="${(t[1]+4).toFixed(1)}" font-size="13" text-anchor="middle" fill="var(--pri)" font-weight="700">물</text>`}
+ const H=Math.ceil(50+(mxy-mny)*k);g+=`<text x="170" y="${H-4}" font-size="12" text-anchor="middle" fill="var(--mut,#667)">옆에서 본 모습 (앞뒤 깊이 ${b}cm)</text>`;
+ return `<svg viewBox="0 0 340 ${H}" width="100%" style="max-width:320px" role="img" aria-label="기울인 그릇을 옆에서 본 모습">${g}</svg>`}
+GEN.vtilt=()=>{const a=rint(4,10),b=rint(3,8),h=a+rint(1,4),c=rint(2,h-1);const V=a*c*b/2;const m=rint(0,1);const fig=tiltFig(a,b,h,c);
  if(m)return numIn(`가로 ${a} cm, 세로(안쪽 깊이) ${b} cm, 높이 ${h} cm인 직육면체 그릇에 물을 담아 그림처럼 기울였더니 물이 삼각기둥 모양이 되었어요. 물의 부피는?`,V,[a*c*b,a*b*h/2,V+a*b,a*c/2],' cm³','vtilt',{fig,steps:['물 = 밑면이 직각삼각형인 삼각기둥',`밑넓이 ½ × ${a} × ${c} = ${a*c/2}`,`× 깊이 ${b} = ${V}`]});
  return numIn(`가로 ${a} cm, 세로 ${b} cm, 높이 ${h} cm인 직육면체 그릇을 그림처럼 기울였을 때의 물을, 그릇을 바르게 놓으면 물의 높이는 몇 cm가 될까요?`,c/2,[c,c*2,h/2,c/3].map(v=>Math.round(v*10)/10),' cm','vtilt',{fig,steps:[`물의 부피 ½ × ${a} × ${c} × ${b} = ${V}`,`바르게 놓으면 ${a} × ${b} × 높이 = ${V}`,`높이 = ${c/2} cm`]})};
 /* 옮겨 담기 */
