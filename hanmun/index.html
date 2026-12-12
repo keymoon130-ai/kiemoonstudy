@@ -163,6 +163,7 @@ const UNITS=[
  L('한자 카드',[C('高','높을','고'),C('低','낮을','저'),C('長','길','장'),C('短','짧을','단'),C('內','안','내'),C('外','바깥','외'),
   C('左','왼','좌'),C('右','오른','우'),C('東','동녘','동'),C('西','서녘','서'),C('南','남녘','남'),C('北','북녘','북','달아날 <b>배</b>로도 읽어요')]),
  L('반의어(反義語) 한자',[C('有','있을','유'),C('無','없을','무'),C('多','많을','다'),C('少','적을','소'),C('強','강할','강'),C('弱','약할','약'),C('輕','가벼울','경'),C('重','무거울','중')]),
+ L('반의어로 된 단어 (병렬 관계)',[W('有無','유무','있음과 없음'),W('多少','다소','① 많음과 적음 ② 어느 정도'),W('強弱','강약','강함과 약함'),W('輕重','경중','① 가벼움과 무거움 ② 중요함과 중요하지 않음')]),
  L('어휘 Plus',[W('虛無','허무','텅 비어 아무것도 없음'),W('少量','소량','적은 분량'),W('重要','중요','귀중하고 요긴함'),W('弱肉強食','약육강식','약한 자가 강한 자에게 먹힘')]),
  L('여러 가지 뜻과 음: 北',[W('北極','북극','북쪽 끝','北 = 북녘 <b>북</b>'),W('北京','북경','중국의 수도','北 = 북녘 <b>북</b>'),W('北斗七星','북두칠성','북쪽 하늘의 일곱 별','北 = 북녘 <b>북</b>'),W('敗北','패배','싸움에 져서 달아남','北 = 달아날 <b>배</b>! “패북” 아니에요')])
 ]},
@@ -203,6 +204,7 @@ const UNITS=[
  T('계절별 24절기',['계절','절기'],[['봄 春','입춘 · 우수 · 경칩 · 춘분 · 청명 · 곡우'],['여름 夏','입하 · 소만 · 망종 · 하지 · 소서 · 대서'],['가을 秋','입추 · 처서 · 백로 · 추분 · 한로 · 상강'],['겨울 冬','입동 · 소설 · 대설 · 동지 · 소한 · 대한']]),
  T('꼭 알아둘 절기',['절기','특징'],[['경칩','개구리가 깨어남'],['춘분 · 추분','낮과 밤의 길이가 거의 같아짐'],['하지','낮이 가장 긺'],['처서 處暑','더위가 그침. “처서가 지나면 모기도 입이 비뚤어진다”'],['상강','서리가 내림'],['동지 冬至','밤이 가장 긺, 팥죽'],['소한 · 대한','“대한이 소한 집에 놀러 갔다 얼어 죽는다” (소한이 더 추움)']]),
  L('계절 한자',[C('春','봄','춘'),C('夏','여름','하'),C('秋','가을','추'),C('冬','겨울','동')]),
+ L('24절기 · 명절 · 국경일 한자',[W('立夏','입하','여름이 시작됨','立 = 설 립 → 계절이 “시작됨”'),W('夏至','하지','낮이 가장 긴 절기'),W('立秋','입추','가을이 시작됨'),W('春分','춘분','낮과 밤의 길이가 거의 같아짐 (봄)'),W('秋分','추분','낮과 밤의 길이가 거의 같아짐 (가을)'),W('立冬','입동','겨울이 시작됨'),W('寒食','한식','동지 후 105일째, 찬 음식을 먹는 명절'),W('三一節','삼일절','3월 1일 국경일'),W('制憲節','제헌절','헌법 제정을 기념하는 국경일, 7월 17일')]),
  L('전통문화(傳統文化) 한자',[C('畫','그림','화'),C('服','옷','복'),C('遺','남길','유'),C('舞','춤출','무'),C('歌','노래','가'),C('俗','풍속','속')]),
  L('어휘 Plus',[W('愛國歌','애국가','나라를 사랑하는 노래'),W('韓服','한복','우리나라 고유의 옷','<b>韓</b>(나라 한)! 漢服 ✗ (기출 함정)'),W('民俗','민속','민간의 풍속'),W('文化遺産','문화유산','다음 세대에 물려줄 문화','팔만대장경 = 세계 문화유산')]),
  K('간지(干支) 계산',`<p><b>천간</b>은 연도의 <b>끝자리</b>, <b>지지</b>는 연도를 <b>12로 나눈 나머지</b>로 찾아요. 자세한 표와 계산기는 <b>간지</b> 탭에 있어요.</p>
@@ -309,6 +311,12 @@ const KEYQ=['짜임이 나머지와 다른','판사 · 검사','회계사 · 변
  '간지에 대한 설명','甲丑년','임오군란','一石二鳥와 뜻이','수많은 지식','성어의 쓰임이','㉠ - ㉡','□死一生','청포도','성어에 대한 설명','수박 겉 핥기','삼촌이 경찰','一石二□',
  '까마귀에 해당','배 떨어진다”를','오디션','죽어서 (㉡)','走馬看□','樂의 음이 나머지','樂山樂水에서','실력 차이가','밑줄 친 北','“태평양”','“산에 오르다”','“산이 높다”'];
 const isKeyQ=q=>KEYQ.some(k=>q.includes(k));
+/* 예상 출제 (작년엔 안 나왔지만 나올 만한 것) */
+const PRED_LIST=['<b>순서만 바꾼 단어</b>: 落花(떨어지는 꽃, 수식) ↔ 花落(꽃이 떨어지다, 주술) · 明月(수식) ↔ 月明(주술)','<b>짜임별 대표 단어</b>: 술보 有名 · 多情 / 술목 卒業 · 協力 / 주술 家和萬事成(萬 = 모든) · 山高水長 / 병렬 有無 · 多少 · 強弱 · 輕重','<b>24절기 전체</b>: 계절별 6개 순서, 경칩(개구리) · 춘분·추분(낮밤 같음) · 하지(낮 최장) · 상강(서리) · 소한이 대한보다 추움 · 立 = 계절의 시작','<b>명절·국경일</b>: 寒食(동지 후 105일) · 三一節 · 制憲節(7/17)','<b>전통문화 한자</b>: 舞 춤출 무 · 歌 노래 가 · 俗 풍속 속 · 遺 남길 유','<b>감정 한자</b>: 怒 성낼 노 · 泣 울 읍 · 喜怒哀樂 · 慈悲 · 談笑','<b>성어·어휘</b>: 鷄卵有骨 · 角 뿔 · 蟲 벌레 · 卵 알 · 萬年雪 · 百貨店 · 五線紙 · 同時 · 時節','<b>한글날</b>: 訓民正音(백성을 가르치는 바른 소리) · 世宗大王 · 百姓 · 國之語音 異乎中國(나라의 말이 중국과 다르다)'];
+const PREDC=new Set('舞歌俗遺怒泣角蟲卵時間有無多少強弱輕重立至'.split(''));
+const PREDW=new Set(['落花','花落','月明','有名','多情','卒業','協力','家和萬事成','山高水長','有無','多少','強弱','輕重','立夏','夏至','立秋','春分','秋分','立冬','寒食','三一節','制憲節','喜怒哀樂','慈悲','談笑','鷄卵有骨','萬年雪','百貨店','五線紙','同時','時節','訓民正音','世宗大王','百姓']);
+const isPred=i=>i.c?PREDC.has(i.h):(PREDW.has(i.h)||i.h.startsWith('國之語音'));
+let _PQ=null;const isPredQ=q=>(_PQ||(_PQ=new Set(HQ.filter(x=>x[4]).map(x=>x[1])))).has(q);
 /* 시험 핵심 정리 */
 const KS=[
  {t:'간지 (작년 5문항, 최고 배점)',g:['천간 = <b>끝자리</b>: 4갑 5을 6병 7정 8무 9기 0경 1신 2임 3계','지지 = <b>÷12 나머지</b>: 4자 5축 6인 7묘 8진 9사 10오 11미 0신 1유 2술 3해','지지 동물: 子쥐 丑소 寅호랑이 卯토끼 辰용 巳뱀 午말 未양 申원숭이 酉닭 戌개 亥돼지','지지 음: 戌 = <b>술</b>(무 ✗) · 午 = 오 · 辰 = 진 · 申 = 신 · 己 = 기','조합은 <b>60개</b>(120개 ✗) · 홀수끼리, 짝수끼리만 → 甲丑년 없음','몇 번째인지: 임 = 9번째 천간, 오 = 7번째 지지 · 1년 뒤 간지(임오 → 계미) · 환갑 = 60년 뒤','예: 2063 계미 · 1882 임오 · 1592 임진'],p:['지지 시간: 子 23~01시, 午 11~13시','2026 병오 (말띠)']},
@@ -487,7 +495,39 @@ const HQ=[
 ['u13','國之語音 異乎中國의 뜻으로 알맞은 것은?',['나라의 말이 중국과 다르다','나라의 글자가 중국에서 왔다','우리말은 중국말과 같다','중국의 소리가 나라에 퍼졌다','나라의 말을 기록한다'],'國之語音(나라의 말소리가) 異乎中國(중국과 다르다)'],
 ['u13','訓民正音의 음으로 바른 것은?',['훈민정음','훈민정언','천민정음','훈인정음','훈민장음'],'訓 가르칠 훈, 民 백성 민, 正 바를 정, 音 소리 음'],
 ['u13','훈민정음을 세상에 널리 펴 알린 것을 뜻하는 단어는?',['頒布','創製','記錄','歷史','文化'],'頒布 반포 / 創製 창제는 처음 만듦'],
-['u13','한글과 어순이 같은 짜임이 아닌 것은?',['술목 관계','주술 관계','병렬 관계','수식 관계'],'술목·술보는 어순이 달라요.']
+['u13','한글과 어순이 같은 짜임이 아닌 것은?',['술목 관계','주술 관계','병렬 관계','수식 관계'],'술목·술보는 어순이 달라요.'],
+['u9','24절기 중 개구리가 겨울잠에서 깨어난다는 절기는?',['경칩','곡우','우수','청명','입춘'],'경칩 = 개구리가 깨어남 (봄 절기)',1],
+['u9','낮이 가장 긴 절기는?',['하지(夏至)','동지(冬至)','춘분(春分)','입하(立夏)','대서'],'하지 = 낮 최장, 동지 = 밤 최장',1],
+['u9','낮과 밤의 길이가 거의 같아지는 절기끼리 짝지은 것은?',['춘분 · 추분','입춘 · 입추','하지 · 동지','청명 · 한로','경칩 · 백로'],'춘분(봄)·추분(가을) = 낮과 밤이 거의 같음',1],
+['u9','서리가 내리기 시작한다는 절기는?',['상강','백로','한로','소설','처서'],'상강(霜降) = 서리가 내림 · 처서 = 더위가 그침',1],
+['u9','“대한이 소한 집에 놀러 갔다 얼어 죽는다”는 속담과 관련해 옳은 것은?',['소한이 대한보다 더 추울 때가 많다','대한이 소한보다 항상 더 춥다','소한과 대한은 여름 절기이다','대한은 24절기의 첫째 절기이다','소한은 음력을 기준으로 정한다'],'이름은 대한(큰 추위)이지만 실제로는 소한이 더 추운 때가 많다는 속담',1],
+['u9','가을 절기가 아닌 것은?',['소설','입추','처서','백로','상강'],'소설은 겨울 절기 (입동 · 소설 · 대설 · 동지 · 소한 · 대한)',1],
+['u9','여름 절기를 차례대로 바르게 나열한 것은?',['입하 → 소만 → 망종 → 하지 → 소서 → 대서','입하 → 망종 → 소만 → 하지 → 대서 → 소서','입하 → 하지 → 소만 → 망종 → 소서 → 대서','소만 → 입하 → 망종 → 하지 → 소서 → 대서','입하 → 소만 → 하지 → 망종 → 소서 → 대서'],'여름: 입하 · 소만 · 망종 · 하지 · 소서 · 대서',1],
+['u9','봄 절기를 차례대로 바르게 나열한 것은?',['입춘 → 우수 → 경칩 → 춘분 → 청명 → 곡우','입춘 → 경칩 → 우수 → 춘분 → 곡우 → 청명','우수 → 입춘 → 경칩 → 춘분 → 청명 → 곡우','입춘 → 우수 → 춘분 → 경칩 → 청명 → 곡우','입춘 → 우수 → 경칩 → 청명 → 춘분 → 곡우'],'봄: 입춘 · 우수 · 경칩 · 춘분 · 청명 · 곡우',1],
+['u9','이십사절기에 대한 설명으로 옳지 않은 것은?',['음력을 기준으로 정한다','태양의 위치에 따라 한 해를 나눈다','농사에 활용되었다','계절마다 6개씩 있다','입춘이 첫째 절기이다'],'24절기는 태양의 위치에 따라 정해서 양력 기준이에요',1],
+['u9','立夏 · 立秋 · 立冬에 공통으로 들어간 立이 나타내는 의미로 알맞은 것은?',['계절이 시작됨','계절이 끝남','날씨가 추워짐','비가 많이 옴','낮이 길어짐'],'立(설 립): 그 계절이 “시작됨”을 나타내요',1],
+['u9','동지(冬至)에 대한 설명으로 옳은 것은?',['밤이 가장 길고 팥죽을 먹는다','낮이 가장 길다','개구리가 깨어난다','더위가 그친다','24절기의 첫째 절기이다'],'동지 = 밤 최장, 팥죽 · 하지 = 낮 최장',1],
+['u9','동지로부터 105일째 되는 날로, 찬 음식을 먹는 명절은?',['寒食 (한식)','端午 (단오)','元日 (설날)','秋夕 (추석)','立春 (입춘)'],'寒(찰 한) 食(먹을 식) = 찬 음식',1],
+['u9','헌법을 만든 것을 기념하는 국경일과 날짜를 바르게 짝지은 것은?',['制憲節 · 7월 17일','光復節 · 8월 15일','開天節 · 10월 3일','三一節 · 3월 1일','制憲節 · 10월 9일'],'제헌절 = 헌법 제정 기념, 7월 17일 (10월 9일은 한글날)',1],
+['u13','落花와 花落의 짜임을 차례대로 바르게 짝지은 것은?',['수식 관계 · 주술 관계','주술 관계 · 수식 관계','수식 관계 · 수식 관계','술목 관계 · 주술 관계','병렬 관계 · 술보 관계'],'落花 = 떨어지는 꽃(수식) · 花落 = 꽃이 떨어지다(주술). 글자 순서가 바뀌면 짜임도 바뀌어요',1],
+['u13','“달이 밝다”라는 뜻의 단어와 그 짜임을 바르게 짝지은 것은?',['月明 · 주술 관계','明月 · 주술 관계','明月 · 수식 관계','月明 · 수식 관계','月明 · 술목 관계'],'月明 = 달이 밝다(주술) · 明月 = 밝은 달(수식)',1],
+['u8','단어의 짜임이 下校와 같은 것은?',['有名','讀書','高山','長短','月明'],'下校(학교에서 내려옴) · 有名(이름이 있음) = 술보 관계',1],
+['u8','단어의 짜임이 卒業과 같은 것끼리 짝지은 것은?',['協力 · 讀書','入學 · 有名','高山 · 明月','多情 · 下校','長短 · 有無'],'卒業(학업을 마침) · 協力 · 讀書 = 술목 관계 (“~을/를 ~하다”)',1],
+['u8','단어의 짜임이 나머지 넷과 다른 것은?',['卒業','有名','多情','入學','下校'],'卒業은 술목 관계, 나머지는 술보 관계예요',1],
+['u7','家和萬事成에서 萬의 뜻으로 알맞은 것은?',['많은, 모든','숫자 10,000','만약','가득 찬','오래된'],'家和萬事成 = 집안이 화목하면 모든 일이 이루어짐 (萬 = 많은, 모든)',1],
+['u7','山高水長의 짜임으로 알맞은 것은?',['주술 관계','수식 관계','병렬 관계','술목 관계','술보 관계'],'山高(산이 높다) + 水長(물이 길다) = 주술 관계',1],
+['u6','단어의 짜임이 병렬 관계가 아닌 것은?',['多情','有無','多少','強弱','輕重'],'多情 = 정이 많음(술보), 나머지는 반대되는 글자를 나란히 놓은 병렬 관계',1],
+['u6','“일의 輕重을 따져 순서를 정하다.”에서 輕重의 뜻으로 알맞은 것은?',['중요함과 중요하지 않음','강함과 약함','많음과 적음','있음과 없음','길고 짧음'],'輕重 = ① 가벼움과 무거움 ② 중요함과 중요하지 않음',1],
+['u10','감정을 나타내는 한자의 뜻과 음이 바르지 않은 것은?',['泣 - 웃을 읍','怒 - 성낼 노','喜 - 기쁠 희','哀 - 슬플 애','笑 - 웃음 소'],'泣 = 울 읍 (웃음은 笑)',1],
+['u10','喜怒哀樂에 들어 있지 않은 감정은?',['두려움','기쁨','노여움','슬픔','즐거움'],'喜 기쁨 · 怒 노여움 · 哀 슬픔 · 樂 즐거움',1],
+['u10','“남을 깊이 사랑하고 가엾게 여김”을 뜻하는 단어는?',['慈悲','喜悲','談笑','快樂','憎惡'],'慈悲 = 자비 · 喜悲 = 기쁨과 슬픔',1],
+['u12','“달걀에도 뼈가 있다”는 뜻으로, 운수가 나쁜 사람은 좋은 기회를 만나도 일이 잘 안 됨을 이르는 성어는?',['鷄卵有骨','烏飛梨落','鳥足之血','九牛一毛','虎死留皮'],'鷄(닭 계) 卵(알 란) 有(있을 유) 骨(뼈 골)',1],
+['u12','동물 한자의 뜻이 바르지 않은 것은?',['卵 - 벌레','角 - 뿔','鷄 - 닭','犬 - 개','羊 - 양'],'卵 = 알 란 · 벌레는 蟲(벌레 충)',1],
+['u11','숫자 한자가 들어간 단어의 읽기가 바르지 않은 것은?',['萬年雪 - 백년설','百貨店 - 백화점','五線紙 - 오선지','十中八九 - 십중팔구','一擧兩得 - 일거양득'],'萬年雪 = 만년설 (萬 만 만)',1],
+['u11','“같은 때”를 뜻하는 단어는?',['同時','時節','時間','同苦','間食'],'同時 = 같은 때 · 時節 = 때, 계절',1],
+['u13','訓民正音의 뜻으로 알맞은 것은?',['백성을 가르치는 바른 소리','바른 백성을 가르치는 글','백성이 만든 바른 글자','나라의 말을 바르게 함','임금이 백성에게 내린 소리'],'訓(가르칠 훈) 民(백성 민) 正(바를 정) 音(소리 음)',1],
+['u13','“國之語音 異乎中國”의 뜻으로 알맞은 것은?',['나라의 말이 중국과 다르다','나라의 말과 글이 중국과 같다','중국의 글자를 배워야 한다','나라의 소리가 중국에서 왔다','백성이 글자를 모른다'],'國之語音(나라의 말소리가) 異乎中國(중국과 다르다)',1],
+['u13','“나라의 일반 국민”을 뜻하는 한자어는?',['百姓','民俗','世宗','正音','萬事'],'百姓 = 백성 · 訓民正音의 民도 백성',1]
 ];
 
 /* 간지 */
@@ -566,6 +606,9 @@ function rKey(){
  const max=Math.max(...TREND.rows.map(r=>r[1]));
  return `<div class="card"><h2>시험 핵심</h2><div class="mut">작년(2025) 기말 기출을 분석해서 자주 나오는 것만 모았어요. <span class="tag">기출</span>은 작년에 실제로 나온 것, <span class="tag" style="background:var(--warnS);color:var(--warn)">예상</span>은 교과서 문제·필기에서 강조돼 나올 만한 것이에요.</div>
  <div class="row" style="margin-top:12px"><button class="btn" data-kq="1">핵심 문제 풀기</button><button class="btn ghost" data-kd="1">핵심 한자 외우기</button><button class="btn ghost" data-kr="1">핵심 카드 복습</button></div></div>
+ <section class="card"><h3><span class="tag" style="background:var(--warnS);color:var(--warn)">예상</span> 작년엔 안 나왔지만 나올 만한 것</h3>
+  <ol style="margin:6px 0 0;padding-left:1.3em;line-height:1.75">${PRED_LIST.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <div class="row" style="margin-top:10px"><button class="btn" data-kp="1">예상 문제 풀기 (${HQ.filter(q=>q[4]).length}문제)</button></div></section>
  <section class="card"><h3>작년 기출 경향 분석</h3>
   <div class="mut" style="margin:-6px 0 10px">선택형 27문항 · 문항당 3.3~4.2점</div>
   <div style="font-weight:700;margin-bottom:6px">단원별 문항 수</div>
@@ -590,7 +633,7 @@ const lab=i=>i.m+' '+i.r;
 const CFT={};CF.forEach(c=>c.p.forEach(([h])=>{if(h.length===1&&!CFT[h])CFT[h]=esc(c.w)}));
 const ALT={'륙':['육'],'란':['난'],'락':['낙'],'량':['양'],'룡':['용'],'리':['이'],'로':['노'],'노':['로'],'력':['역']};
 const HALT={'北':['배'],'惡':['악'],'樂':['악','요'],'復':['부']};
-function drPool(){const D=st.dr;return DCH.filter(c=>D.units.has(c.u)&&(!D.key||KEYC.has(c.h)))}
+function drPool(){const D=st.dr;return DCH.filter(c=>D.units.has(c.u)&&(!D.key||KEYC.has(c.h))&&(!D.pred||PREDC.has(c.h)))}
 function drStart(){const D=st.dr;D.queue=shuf(drPool());D.total=D.queue.length;D.ok=0;D.bad=0;D.run=true;drNext()}
 function drNext(){
  const D=st.dr;D.ans=null;D.inp='';D.cur=D.queue.shift()||null;if(!D.cur)return;
@@ -626,7 +669,7 @@ function rDrill(){
  const head=`<div class="card"><h2>한자 외우기</h2><div class="mut">한 글자씩 외우고, 바로 문제로 확인해요. 틀린 한자는 조금 뒤에 다시 나와요.</div>
   <div class="chips" style="margin-top:10px">${modes.map(([m,l])=>`<button class="chip${D.mode===m?' on':''}" data-dm="${m}">${l}</button>`).join('')}</div>
   <div class="chips" style="margin-top:10px"><button class="chip${D.units.size===DUNITS.length?' on':''}" data-dall="1">전체</button>${DUNITS.map(([id,l])=>`<button class="chip${D.units.has(id)?' on':''}" data-du="${id}">${l}</button>`).join('')}
-  <button class="chip${D.key?' on':''}" data-dkey="1">자주 나오는 것만</button></div>
+  <button class="chip${D.key?' on':''}" data-dkey="1">자주 나오는 것만</button><button class="chip${D.pred?' on':''}" data-dpred="1">예상 출제만</button></div>
   <div class="mut" style="margin-top:8px">한자 ${pool.length}자</div></div>`;
  if(!pool.length)return head+`<div class="card mut">고른 범위에 한자가 없어요. 범위를 다시 골라 주세요.</div>`;
  if(D.mode==='one'){
@@ -675,7 +718,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 let setsDone=store.get('hm_sets',{});
 const EXW={'離陸':'이륙','山高':'산고'};
 const rgLab=h=>{if(h.length===1&&LBL.has(h))return lab(LBL.get(h));const w=ALL.find(x=>!x.c&&x.h===h);return w?w.r:(EXW[h]||'')};
-function lnPool(){const L=st.ln;return DCH.filter(c=>L.units.has(c.u)&&(!L.key||KEYC.has(c.h)))}
+function lnPool(){const L=st.ln;return DCH.filter(c=>L.units.has(c.u)&&(!L.key||KEYC.has(c.h))&&(!L.pred||PREDC.has(c.h)))}
 const setKey=set=>set.map(c=>c.h).join('');
 function lnBegin(si){const L=st.ln;L.si=si;L.step='see';L.rq=[];L.qs=[];L.qi=0;L.qans=null;L.rev=false}
 function lcCard(c,show){return `<div class="lc"><div class="hj">${esc(c.h)}</div>${show?`<div class="lb">${esc(c.m)} <span class="rd">${esc(c.r)}</span></div>${MN[c.h]?`<div class="mnem">${esc(MN[c.h])}</div>`:''}${(CFT[c.h]||c.n)?`<div class="mut">${CFT[c.h]||c.n}</div>`:''}`:''}</div>`}
@@ -683,7 +726,7 @@ function rLearn(){
  const L=st.ln;
  const modes=[['set','5자씩 외우기'],['flash','순간 노출'],['rg','관계로 묶기'],['story','성어 이야기']];
  const rangeChips=`<div class="chips" style="margin-top:10px"><button class="chip${L.units.size===DUNITS.length?' on':''}" data-lall="1">전체</button>${DUNITS.map(([id,l])=>`<button class="chip${L.units.has(id)?' on':''}" data-lu="${id}">${l}</button>`).join('')}
-  <button class="chip${L.key?' on':''}" data-lkey="1">자주 나오는 것만</button></div>`;
+  <button class="chip${L.key?' on':''}" data-lkey="1">자주 나오는 것만</button><button class="chip${L.pred?' on':''}" data-lpred="1">예상 출제만</button></div>`;
  const head=`<div class="card"><h2>처음 외우기</h2><div class="mut">문제를 풀기 전에 먼저 머리에 넣는 단계예요. 짧게 보고, 가리고 떠올리고, 바로 확인해요.</div>
   <div class="chips" style="margin-top:10px">${modes.map(([m,l])=>`<button class="chip${L.mode===m?' on':''}" data-lm="${m}">${l}</button>`).join('')}</div>
   ${L.mode==='set'||L.mode==='flash'?rangeChips:''}</div>`;
@@ -801,6 +844,7 @@ function startQuiz(list){const z=st.quiz;z.list=list;z.i=0;z.score=0;z.wrong=[];
 function buildQuiz(){
  const z=st.quiz;const items=ALL.filter(i=>z.units.has(i.u));
  if(z.key){const p=shuf(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return z.n>=999?p:p.slice(0,z.n)}
+ if(z.pred){const p=shuf(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isPredQ(q.q)));return z.n>=999?p:p.slice(0,z.n)}
  if(z.auto==='ch'){const m=new Map();[...ALL,...EXC].filter(i=>i.c&&z.units.has(i.u)&&i.h.length===1).forEach(i=>{if(!m.has(i.h))m.set(i.h,i)});const lab=x=>x.m+' '+x.r;
   const p=shuf([...m.values()]).map(it=>mk(`이 한자의 뜻과 음은?\n“${it.h}”`,lab(it),distinct(CH,lab,lab(it),4,x=>x.h!==it.h&&x.r!==it.r),`${it.h} = ${it.m} ${it.r}`,it.u));return z.n>=999?p:p.slice(0,z.n)}
  let pool=hand(z.units);
@@ -814,8 +858,8 @@ function rQuiz(){
   const cnt=HQ.filter(q=>z.units.has(q[0])).length;
   return `<div class="card"><h2>문제 풀기</h2><div class="mut">기출 스타일 5지선다. 고르면 바로 채점하고 해설이 나와요. 숫자 키 1~5로도 고를 수 있어요.</div></div>
   <div class="card"><h3>범위</h3><div class="chips" style="margin-bottom:10px">
-   <button class="chip${z.key?' on':''}" data-qkey="1">시험에 자주 나오는 문제만 (${HQ.filter(q=>isKeyQ(q[1])).length}문제)</button></div>
-  ${z.key?'<div class="mut">단원 선택과 상관없이 자주 나오는 문제만 나와요.</div>':''}<div class="chips"${z.key?' style="opacity:.45"':''}>
+   <button class="chip${z.key?' on':''}" data-qkey="1">시험에 자주 나오는 문제만 (${HQ.filter(q=>isKeyQ(q[1])).length}문제)</button><button class="chip${z.pred?' on':''}" data-qpred="1">예상 출제 문제만 (${HQ.filter(q=>q[4]).length}문제)</button></div>
+  ${z.key?'<div class="mut">단원 선택과 상관없이 자주 나오는 문제만 나와요.</div>':''}${z.pred?'<div class="mut">단원 선택과 상관없이 예상 출제 문제만 나와요.</div>':''}<div class="chips"${z.key||z.pred?' style="opacity:.45"':''}>
    <button class="chip${z.units.size===UNITS.length?' on':''}" data-qall="1">전체</button>
    ${UNITS.map(u=>`<button class="chip${z.units.has(u.id)?' on':''}" data-qu="${u.id}">${u.no==='+'?'학습지':u.no+'단원'}</button>`).join('')}
   </div>
@@ -859,16 +903,16 @@ function answer(i,typed){
 }
 
 /* ---------- 전단원 복습 ---------- */
-function buildDeck(){const r=st.rv;const seen=new Set();r.deck=shuf(ALL.filter(i=>r.units.has(i.u)&&(r.kind==='all'||(r.kind==='c'?i.c:!i.c))&&(!r.key||isKey(i))).filter(i=>{const k=i.h+i.r;if(seen.has(k))return false;seen.add(k);return true}));r.cur=0;r.flip=false;r.known=0}
+function buildDeck(){const r=st.rv;const seen=new Set();r.deck=shuf(ALL.filter(i=>r.units.has(i.u)&&(r.kind==='all'||(r.kind==='c'?i.c:!i.c))&&(!r.key||isKey(i))&&(!r.pred||isPred(i))).filter(i=>{const k=i.h+i.r;if(seen.has(k))return false;seen.add(k);return true}));r.cur=0;r.flip=false;r.known=0}
 function rReview(){
  const r=st.rv;
  const head=`<div class="card"><h2>전단원 복습</h2><div class="mut">카드를 넘기며 외우거나, 전체를 한눈에 훑어보세요.</div>
   <div class="chips" style="margin-top:10px">${[['card','카드 복습'],['list','한눈에 보기 · 검색']].map(([m,l])=>`<button class="chip${r.mode===m?' on':''}" data-rm="${m}">${l}</button>`).join('')}</div>
   <div class="chips" style="margin-top:10px"><button class="chip${r.units.size===UNITS.length?' on':''}" data-rall="1">전체</button>${UNITS.map(u=>`<button class="chip${r.units.has(u.id)?' on':''}" data-ru="${u.id}">${u.no==='+'?'학습지':u.no+'단원'}</button>`).join('')}</div>
   <div class="chips" style="margin-top:10px">${[['all','전부'],['c','한자만'],['w','단어·성어만']].map(([k,l])=>`<button class="chip${r.kind===k?' on':''}" data-rk="${k}">${l}</button>`).join('')}
-  <button class="chip${r.key?' on':''}" data-rkey="1">자주 나오는 것만</button></div></div>`;
+  <button class="chip${r.key?' on':''}" data-rkey="1">자주 나오는 것만</button><button class="chip${r.pred?' on':''}" data-rpred="1">예상 출제만</button></div></div>`;
  if(r.mode==='list'){
-  const qq=r.q.trim();const list=ALL.filter(i=>r.units.has(i.u)&&(r.kind==='all'||(r.kind==='c'?i.c:!i.c))&&(!r.key||isKey(i))&&(!qq||(i.h+i.r+i.m).includes(qq)));
+  const qq=r.q.trim();const list=ALL.filter(i=>r.units.has(i.u)&&(r.kind==='all'||(r.kind==='c'?i.c:!i.c))&&(!r.key||isKey(i))&&(!r.pred||isPred(i))&&(!qq||(i.h+i.r+i.m).includes(qq)));
   return head+`<div class="card"><input class="inp" id="rq" placeholder="한자, 음, 뜻으로 검색 (예: 까마귀, 樂)" value="${esc(r.q)}" style="font-size:16px;font-weight:500" aria-label="검색">
    <div class="mut" style="margin:8px 0">${list.length}개</div>
    <div class="scroll"><table><thead><tr><th>한자</th><th>음</th><th>뜻</th><th>단원</th></tr></thead><tbody>${list.map(i=>`<tr><td class="hj" style="font-size:20px">${esc(i.h)}</td><td class="rd">${esc(i.r)}</td><td>${esc(i.c?i.m+' '+i.r:i.m)}</td><td class="mut">${esc(uName(i.u))}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -972,9 +1016,10 @@ function gjCard(){
 
 /* ---------- 유형 목록 ---------- */
 const TL=(()=>{const L=[];
- UNITS.forEach(u=>{const n=HQ.filter(q=>q[0]===u.id).length;if(!n)return;L.push({g:0,id:'q_'+u.id,l:`${u.no==='+'?'학습지':u.no+'단원'} ${u.name} 교과서형`,d:`${u.sub||''} · ${n}문제`,ex:()=>{const q=pick(hand(new Set([u.id])));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.units=new Set([u.id]);z.auto=false;z.key=false;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}})});
- L.push({g:0,id:'q_key',l:'시험에 자주 나오는 문제 모음',d:'작년 기출과 출제 단골만',ex:()=>{const q=pick(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.key=true;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}});
- const dr=(m,l,d,ex)=>L.push({g:1,id:'d_'+m,l,d,ex,go:()=>{const D=st.dr;D.mode=m;D.units=new Set(DUNITS.map(u=>u[0]));D.key=false;go('drill');drStart();render()}});
+ UNITS.forEach(u=>{const n=HQ.filter(q=>q[0]===u.id).length;if(!n)return;L.push({g:0,id:'q_'+u.id,l:`${u.no==='+'?'학습지':u.no+'단원'} ${u.name} 교과서형`,d:`${u.sub||''} · ${n}문제`,ex:()=>{const q=pick(hand(new Set([u.id])));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.units=new Set([u.id]);z.auto=false;z.key=false;z.pred=false;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}})});
+ L.push({g:0,id:'q_key',l:'시험에 자주 나오는 문제 모음',d:'작년 기출과 출제 단골만',ex:()=>{const q=pick(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.key=true;z.pred=false;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}});
+ L.push({g:0,id:'q_pred',l:'예상 출제 문제 모음',d:'작년엔 안 나왔지만 나올 만한 것 (절기 · 짜임 · 감정 · 한글날 등)',ex:()=>{const q=pick(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isPredQ(q.q)));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.pred=true;z.key=false;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}});
+ const dr=(m,l,d,ex)=>L.push({g:1,id:'d_'+m,l,d,ex,go:()=>{const D=st.dr;D.mode=m;D.units=new Set(DUNITS.map(u=>u[0]));D.key=false;D.pred=false;go('drill');drStart();render()}});
  dr('name','이 한자의 이름은? (뜻·음 고르기)','한자를 보고 뜻과 음 고르기',()=>{const c=pick(DCH);return{p:`${c.h} 의 뜻과 음은?`,a:`${c.m} ${c.r}`}});
  dr('shape','알맞은 모양은? (한자 고르기)','뜻과 음을 보고 모양이 비슷한 한자 중 고르기',()=>{const c=pick(DCH);return{p:`‘${c.m} ${c.r}’에 알맞은 한자는?`,a:c.h}});
  dr('type','음 직접 쓰기','한자를 보고 음을 한글로 쓰기',()=>{const c=pick(DCH);return{p:`${c.h} 의 음은?`,a:c.r}});
@@ -1082,6 +1127,7 @@ document.addEventListener('click',e=>{
  if(d.lall){LN.units=LN.units.size===DUNITS.length?new Set([DUNITS[0][0]]):new Set(DUNITS.map(u=>u[0]));lreset();render();return}
  if(d.lu){if(LN.units.has(d.lu)){if(LN.units.size>1)LN.units.delete(d.lu)}else LN.units.add(d.lu);lreset();render();return}
  if(d.lkey){LN.key=!LN.key;lreset();render();return}
+ if(d.lpred){LN.pred=!LN.pred;lreset();render();return}
  if(d.lrh){LN.rgHide=!LN.rgHide;render();return}
  if(d.ls!==undefined){LN.story=+d.ls;render();return}
  if(d.lset!==undefined){lnBegin(+d.lset);render();return}
@@ -1099,7 +1145,8 @@ document.addEventListener('click',e=>{
  if(d.fno){F.bad++;F.queue.splice(Math.min(3,F.queue.length),0,F.cur);flNext();return}
  if(d.fquit){F.run=false;clearTimeout(F.timer);render();return}
  const D=st.dr;
- if(d.kq){st.quiz.key=true;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
+ if(d.kp){st.quiz.pred=true;st.quiz.key=false;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
+ if(d.kq){st.quiz.key=true;st.quiz.pred=false;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
  if(d.kd){D.key=true;D.units=new Set(DUNITS.map(u=>u[0]));D.mode='mix';D.run=false;go('drill');return}
  if(d.kr){const r=st.rv;r.key=true;r.mode='card';r.units=new Set(UNITS.map(u=>u.id));r.kind='all';buildDeck();go('review');return}
  const reset=()=>{D.run=false;D.cur=null;D.oi=0;D.peek=false};
@@ -1107,6 +1154,7 @@ document.addEventListener('click',e=>{
  if(d.dall){D.units=D.units.size===DUNITS.length?new Set([DUNITS[0][0]]):new Set(DUNITS.map(u=>u[0]));reset();render();return}
  if(d.du){if(D.units.has(d.du)){if(D.units.size>1)D.units.delete(d.du)}else D.units.add(d.du);reset();render();return}
  if(d.dkey){D.key=!D.key;reset();render();return}
+ if(d.dpred){D.pred=!D.pred;reset();render();return}
  if(d.dpeek){D.peek=!D.peek;render();return}
  if(d.dprev||d.dnext1||d.drand){const n=drPool().length;D.oi=d.dprev?(D.oi-1+n)%n:d.dnext1?(D.oi+1)%n:Math.floor(Math.random()*n);D.peek=false;render();return}
  if(d.dstart){drStart();render();return}
@@ -1115,7 +1163,8 @@ document.addEventListener('click',e=>{
  if(d.dnext){drNext();render();return}
  if(d.dquit){reset();render();return}
  const z=st.quiz;
- if(d.qkey){z.key=!z.key;render();return}
+ if(d.qkey){z.key=!z.key;if(z.key)z.pred=false;render();return}
+ if(d.qpred){z.pred=!z.pred;if(z.pred)z.key=false;render();return}
  if(d.qall){z.units=z.units.size===UNITS.length?new Set():new Set(UNITS.map(u=>u.id));render();return}
  if(d.qu){z.units.has(d.qu)?z.units.delete(d.qu):z.units.add(d.qu);render();return}
  if(d.qn){z.n=+d.qn;render();return}
@@ -1135,6 +1184,7 @@ document.addEventListener('click',e=>{
  if(d.ru){if(r.units.has(d.ru)){if(r.units.size>1)r.units.delete(d.ru)}else r.units.add(d.ru);buildDeck();render();return}
  if(d.rk){r.kind=d.rk;buildDeck();render();return}
  if(d.rkey){r.key=!r.key;buildDeck();render();return}
+ if(d.rpred){r.pred=!r.pred;buildDeck();render();return}
  if(d.rflip){r.flip=!r.flip;render();return}
  if(d.ryes){r.known++;r.cur++;r.flip=false;render();return}
  if(d.rno){const it=r.deck.splice(r.cur,1)[0];const pos=Math.min(r.deck.length,r.cur+4);r.deck.splice(pos,0,it);r.flip=false;render();return}
