@@ -1259,6 +1259,99 @@ GEN.y_ring=()=>{for(let g=0;g<300;g++){const th=pick([60,72,90,120,135,144,150])
 TYPES.push(['y_zig','기출 3번 변형: 평행사변형 + 같은 길이 지그재그','poly',4,'a → 3a/2 → 2a → 5a/2'],['y_ring','기출 7번 변형: 동심원 부채꼴 띠 거꾸로','circ',4,'½ × (호 + 호) × d'],['y_eq','기출 9번 변형: 반원 4등분 · 반지름 거꾸로','circ',4,'대칭 삼각형 옮기기'],['y_frust','기출 17번 변형: 직사각형 뿔대 · 사다리꼴 기둥','vol',4,'귀퉁이 사각뿔 4개']);
 ['y_zig','y_ring','y_eq','y_frust'].forEach(id=>{const f=GEN[id];GEN[id]=()=>{let q;for(let i=0;i<40;i++){q=f();if(q&&(q.input||(q.o&&q.o.length===5&&new Set(q.o).size===5)))return q}return q}});
 
+
+/* ===== 구조가 안 보이는 기괴한 도형 (중1 2학기 범위) ===== */
+const W4={
+ fit(pts,W,H,m){m=m||28;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const k=Math.min((W-2*m)/((x1-x0)||1),(H-2*m)/((y1-y0)||1));const ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2;return {k,P:p=>[ox+(p[0]-x0)*k,oy+(y1-p[1])*k]}},
+ ang(P,Q,R){const u=[Q[0]-P[0],Q[1]-P[1]],v=[R[0]-P[0],R[1]-P[1]];return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/Math.hypot(...u)/Math.hypot(...v))))*180/Math.PI},
+ poly(n,s){/* A=(0,0), B=(s,0), 반시계 방향 */const V=[[0,0],[s,0]];let d=0;for(let i=2;i<n;i++){d+=360/n;const p=V[i-1];V.push([p[0]+s*Math.cos(d*Math.PI/180),p[1]+s*Math.sin(d*Math.PI/180)])}return V},
+ lab(c,p,t,col){/* 중심 c에서 바깥쪽으로 라벨 */const d=[p[0]-c[0],p[1]-c[1]];const L=Math.hypot(...d)||1;return ZT(p[0]+d[0]/L*13,p[1]+d[1]/L*13+4,t,col)},
+ path(pts){return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+'Z'},
+ int(v){return Math.abs(v-Math.round(v))<1e-6}
+};
+const NGK={3:'정삼각형',4:'정사각형',5:'정오각형',6:'정육각형',8:'정팔각형',10:'정십각형',12:'정십이각형'};
+const VN='ABCDEFGHIJKL';
+
+/* 1. 정다각형 안에 정삼각형 */
+GEN.w_eqin=()=>{for(let g=0;g<50;g++){const n=pick([4,5,5,6,10]);const I=180-360/n;const V=W4.poly(n,1);const F=[0.5,Math.sqrt(3)/2];const m=rint(0,2);
+  const C=V[2],L=V[n-1];let q,ans,st,extra=[];const bF=(240-I)/2;
+  if(m===0){if(n===6)continue;ans=W4.ang(F,C,L);q=`그림과 같이 ${NGK[n]} ${VN.slice(0,n).split('').join('')}의 내부에 정삼각형 ABP를 그렸어요. ∠CP${VN[n-1]}의 크기는?`;st=[`${NGK[n]}의 한 내각 = ${I}°`,`∠PBC = ${I}° − 60° = ${I-60}°`,`BP = BA = BC (정삼각형의 변 = 정다각형의 변) → △BCP는 이등변삼각형!`,`∠BPC = (180° − ${I-60}°) ÷ 2 = ${bF}°, 같은 방법으로 ∠AP${VN[n-1]} = ${bF}°`,`P 주위의 각: 360° − 60° − ${bF}° × 2 = ${360-60-2*bF}°`];extra=[[F,C],[F,L]]}
+  else if(m===1){ans=W4.ang(C,F,V[3]);q=`그림과 같이 ${NGK[n]} ${VN.slice(0,n).split('').join('')}의 내부에 정삼각형 ABP를 그렸어요. ∠PCD의 크기는?`;st=[`${NGK[n]}의 한 내각 = ${I}°`,`BP = BC → △BCP는 이등변삼각형 (구조가 숨어 있어요)`,`∠PBC = ${I-60}° → ∠BCP = (180° − ${I-60}°) ÷ 2 = ${bF}°`,`∠PCD = ${I}° − ${bF}° = ${I-bF}°`];extra=[[F,C]]}
+  else{if(n!==5)continue;const D=V[3];ans=W4.ang(F,C,D);q='그림과 같이 정오각형 ABCDE의 내부에 정삼각형 ABP를 그렸어요. ∠CPD의 크기는?';st=['BP = BC → △BCP 이등변: ∠BCP = (180° − 48°) ÷ 2 = 66° → ∠PCD = 108° − 66° = 42°','정오각형은 D와 AB의 중점을 잇는 선에 대해 대칭이고, P도 그 위에 있어요 → ∠CDP = 108° ÷ 2 = 54°','△CPD: ∠CPD = 180° − 42° − 54° = 84°'];extra=[[F,C],[F,D]]}
+  if(!W4.int(ans))continue;ans=Math.round(ans);
+  const {P}=W4.fit(V.concat([F]),260,230);const PV=V.map(P),PF=P(F);const cen=P(V.reduce((s,p)=>[s[0]+p[0]/n,s[1]+p[1]/n],[0,0]));
+  let fig=`<path d="${W4.path(PV)}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path d="${W4.path([PV[0],PV[1],PF])}" fill="var(--pri)" fill-opacity=".18" stroke="var(--ink)" stroke-width="1.6"/>`+extra.map(([a,b])=>ZL(P(a),P(b))).join('')+PV.map((p,i)=>W4.lab(cen,p,VN[i])).join('')+ZT(PF[0],PF[1]-8,'P');
+  return numIn(q,ans,[bF,I-60,180-ans,ans-10,360-ans,I].filter(v=>v>0&&v<360&&v!==ans&&W4.int(v)),'°','w_eqin',{fig:ZSV(260,230,fig),steps:st})}};
+
+/* 2. 한 변을 공유하는 두 정다각형 */
+const TWIN=[[5,4],[4,5],[5,6],[6,5],[6,4],[4,6],[5,3],[4,3],[10,5],[5,10],[8,4],[12,6],[6,12],[12,4]];
+GEN.w_twin=()=>{for(let g=0;g<80;g++){const [n1,n2]=pick(TWIN);const I1=180-360/n1,I2=180-360/n2;const V1=W4.poly(n1,1);const V2=W4.poly(n2,1).map(p=>[p[0],-p[1]]);/* 아래쪽으로 */
+  const A=V1[0],E=V1[n1-1],Dd=V1[n1-2],Q=V2[n2-1];const aEQ=W4.ang(E,A,Q),dEQ=W4.ang(E,Dd,Q),eAQ=W4.ang(A,E,Q);if(!W4.int(aEQ)||!W4.int(dEQ)||eAQ<5)continue;const m=rint(0,1);
+  const ans=Math.round(m?dEQ:aEQ);const ea=Math.round(eAQ);const out=360-I1-I2;
+  const st=[`${NGK[n1]}의 한 내각 ${I1}°, ${NGK[n2]}의 한 내각 ${I2}°`,`점 A 주위: ∠EAQ = 360° − ${I1}° − ${I2}°${out>180?` = ${out}° → 삼각형 쪽 각은 360° − ${out}° = ${ea}°`:` = ${ea}°`}`,`AE = AB = AQ (두 정다각형의 변의 길이가 같아요) → △AEQ는 이등변삼각형!`,`∠AEQ = (180° − ${ea}°) ÷ 2 = ${Math.round(aEQ)}°`];
+  if(m)st.push(Math.round(dEQ)===Math.round(I1-aEQ)?`∠DEQ = ∠DEA − ∠AEQ = ${I1}° − ${Math.round(aEQ)}° = ${ans}°`:`∠DEQ = ∠DEA + ∠AEQ = ${I1}° + ${Math.round(aEQ)}° = ${ans}°`);
+  const lab1=['A','B',...['C','F','G','H','I','J','K','L'].slice(0,n1-4),'D','E'];
+  const lab2=['A','B',...'PRSTUVWXYZ'.split('').slice(0,n2-3),'Q'];
+  if(n1===3)continue;
+  const {P}=W4.fit(V1.concat(V2),270,270);const c1=P(V1.reduce((s,p)=>[s[0]+p[0]/n1,s[1]+p[1]/n1],[0,0])),c2=P(V2.reduce((s,p)=>[s[0]+p[0]/n2,s[1]+p[1]/n2],[0,0]));
+  let fig=`<path d="${W4.path(V1.map(P))}" fill="var(--pri)" fill-opacity=".12" stroke="var(--ink)" stroke-width="1.7"/><path d="${W4.path(V2.map(P))}" fill="none" stroke="var(--ink)" stroke-width="1.7"/>`+ZL(P(E),P(Q));
+  V1.forEach((p,i)=>{if(i>1)fig+=W4.lab(c1,P(p),lab1[i])});V2.forEach((p,i)=>{if(i>1)fig+=W4.lab(c2,P(p),lab2[i])});fig+=ZT(P(A)[0]-10,P(A)[1]+4,'A')+ZT(P(V1[1])[0]+10,P(V1[1])[1]+4,'B');
+  const q=`그림은 ${NGK[n1]}과 ${NGK[n2]}이 변 AB를 공유하도록 붙여 놓은 것이에요. 두 점 E, Q를 이었을 때, ${m?'∠DEQ':'∠AEQ'}의 크기는?`;
+  return numIn(q,ans,[ea,180-ans,Math.round(aEQ)*2,I1-ans,(I1+I2)/2,out].filter(v=>v>0&&v<360&&v!==ans&&W4.int(v)).map(Math.round),'°','w_twin',{fig:ZSV(270,270,fig),steps:st})}};
+
+/* 3. 평행선 사이 꺾인 선 + 두 이등분선 */
+GEN.w_bisz=()=>{for(let g=0;g<100;g++){const al=2*rint(12,35),be=2*rint(12,35);const C0=al+be;if(C0>150)continue;const H=4;const R=d=>d*Math.PI/180;const A=[0,H];const t=H*0.5/Math.sin(R(al));const C=[A[0]+t*Math.cos(R(al)),A[1]-t*Math.sin(R(al))];const s=C[1]/Math.sin(R(be));const B=[C[0]-s*Math.cos(R(be)),0];
+  const dA=[Math.cos(R(al/2)),-Math.sin(R(al/2))],dB=[Math.cos(R(be/2)),Math.sin(R(be/2))];const den=dA[0]*dB[1]-dA[1]*dB[0];const tt=((B[0]-A[0])*dB[1]-(B[1]-A[1])*dB[0])/den;const Pp=[A[0]+tt*dA[0],A[1]+tt*dA[1]];
+  const x=W4.ang(Pp,A,B);if(Math.abs(x-C0/2)>1e-6)continue;const m=rint(0,1);
+  const xs=[A[0],B[0],C[0],Pp[0]];const lo=Math.min(...xs)-1.2,hi=Math.max(...xs)+1.5;const {P}=W4.fit([[lo,H],[hi,0]],300,200,24);
+  let fig=ZL(P([lo,H]),P([hi,H]))+ZL(P([lo,0]),P([hi,0]))+ZL(P(A),P(C))+ZL(P(C),P(B))+ZL(P(A),P(Pp),1)+ZL(P(B),P(Pp),1);
+  fig+=ZT(P(A)[0],P(A)[1]-8,'A')+ZT(P(B)[0],P(B)[1]+16,'B')+ZT(P(C)[0]+12,P(C)[1]+4,'C')+ZT(P(Pp)[0]+12,P(Pp)[1]+4,'P')+ZT(P([hi,H])[0]+10,P([hi,H])[1]+4,'l')+ZT(P([hi,0])[0]+10,P([hi,0])[1]+4,'m');
+  const pre='그림에서 l∥m이고, AP는 직선 l과 AC가 이루는 각(∠C 쪽)의 이등분선, BP는 직선 m과 BC가 이루는 각(∠C 쪽)의 이등분선이에요.';
+  const st=['점 C를 지나고 l에 평행한 보조선을 그어요 (구조가 여기서 보여요)',`엇각 → ∠ACB = (l과 AC가 이루는 각) + (m과 BC가 이루는 각)`,'점 P를 지나는 평행선도 그으면 → ∠APB = (그 두 각의 절반) + (절반)','∴ ∠APB = ½ × ∠ACB — 두 각이 각각 얼마인지 몰라도 돼요!'];
+  if(m===0)return numIn(`${pre} ∠ACB = ${C0}°일 때, ∠APB의 크기는?`,C0/2,[C0,180-C0,90-C0/2,180-C0/2,C0/3|0].filter(v=>v!==C0/2),'°','w_bisz',{fig:ZSV(300,200,fig),steps:[...st,`∠APB = ${C0}° ÷ 2 = ${C0/2}°`]});
+  return numIn(`${pre} ∠APB = ${C0/2}°이고 직선 l과 AC가 이루는 각이 ${al}°일 때, 직선 m과 BC가 이루는 각의 크기는?`,be,[C0/2-al/2|0,C0-al/2,al,C0/2,180-C0].filter(v=>v>0&&v!==be),'°','w_bisz',{fig:ZSV(300,200,fig),steps:[...st,`∠ACB = 2 × ${C0/2}° = ${C0}°`,`${C0}° − ${al}° = ${be}°`]})}};
+
+/* 4. 정사각형 + 사분원 + 반원: 두 부분의 차 */
+GEN.w_diff=()=>{const a=pick([4,8,12,16]);const k=180/a,o=[20,20];const X=x=>o[0]+x*k,Y=y=>o[1]+(a-y)*k;const R=a*k;
+ const quarter=`M${X(0)} ${Y(0)} L${X(a)} ${Y(0)} A${R} ${R} 0 0 0 ${X(0)} ${Y(a)} Z`;const r=R/2;const semi=`M${X(a)} ${Y(0)} A${r} ${r} 0 0 1 ${X(a)} ${Y(a)} Z`;
+ const id='wd'+rint(1,1e6);
+ let fig=`<defs><clipPath id="${id}"><path d="${quarter}"/></clipPath></defs><path d="${quarter}" fill="#9fc3ff" fill-opacity=".55"/><path d="${semi}" fill="#ffb38a" fill-opacity=".75"/><path d="${semi}" fill="#fff" clip-path="url(#${id})"/>`;
+ fig+=`<rect x="${X(0)}" y="${Y(a)}" width="${R}" height="${R}" fill="none" stroke="var(--ink)" stroke-width="1.7"/><path d="${quarter}" fill="none" stroke="var(--ink)" stroke-width="1.3"/><path d="${semi}" fill="none" stroke="var(--ink)" stroke-width="1.3"/>`;
+ fig+=ZT(X(a*0.93),Y(a*0.86),'㉮')+ZT(X(a*0.3),Y(a*0.35),'㉯')+ZT(X(0)-9,Y(a)+4,'A')+ZT(X(0)-9,Y(0)+6,'B')+ZT(X(a)+9,Y(0)+6,'C')+ZT(X(a)+9,Y(a)+4,'D');
+ const v=a*a/8;
+ const st=['㉮, ㉯를 각각 구할 수는 없어요 — 둘 다에 공통인 흰 부분 W를 생각해요','반원 = ㉮ + W, 사분원 = ㉯ + W',`㉯ − ㉮ = (사분원) − (반원) = ¼ × π × ${a}² − ½ × π × ${a/2}²`,`= ${piStr(a*a/4,0)} − ${piStr(a*a/8,0)} = ${piStr(v,0)}`];
+ return numIn(`한 변이 ${a}cm인 정사각형 ABCD 안에 점 B를 중심으로 하는 사분원과 CD를 지름으로 하는 반원을 그렸어요. 색칠한 두 부분 ㉯와 ㉮의 넓이의 차(㉯ − ㉮)는?`,piStr(v,0),[piStr(a*a/4,0),piStr(a*a/2,0),piStr(v,-a*a/4),piStr(a*a/16,0),piStr(3*a*a/8,0)].filter(x=>x!==piStr(v,0)&&!/\./.test(x)),'cm²','w_diff',{fig:ZSV(220,220,fig),alt:piAlt(v,0),steps:st})};
+
+/* 5. 사분원 안의 두 반원: 안 덮인 부분 = 겹친 부분 */
+GEN.w_lens=()=>{const r=pick([4,8,12,16]);const k=180/r,o=[25,15];const X=x=>o[0]+x*k,Y=y=>o[1]+(r-y)*k;const R=r*k;
+ const quarter=`M${X(0)} ${Y(0)} L${X(r)} ${Y(0)} A${R} ${R} 0 0 0 ${X(0)} ${Y(r)} Z`;const s1=`M${X(0)} ${Y(0)} L${X(r)} ${Y(0)} A${R/2} ${R/2} 0 0 0 ${X(0)} ${Y(0)} Z`,s2=`M${X(0)} ${Y(0)} L${X(0)} ${Y(r)} A${R/2} ${R/2} 0 0 1 ${X(0)} ${Y(0)} Z`;
+ let fig=`<path d="${quarter}" fill="var(--pri)" fill-opacity=".35"/><path d="${s1}" fill="#fff"/><path d="${s2}" fill="#fff"/><path d="${quarter}" fill="none" stroke="var(--ink)" stroke-width="1.7"/><path d="${s1}" fill="none" stroke="var(--ink)" stroke-width="1.3"/><path d="${s2}" fill="none" stroke="var(--ink)" stroke-width="1.3"/>`;
+ fig+=ZT(X(0)-9,Y(0)+6,'O')+ZT(X(r)+9,Y(0)+6,'A')+ZT(X(0)-9,Y(r)+4,'B');
+ const v1=r*r/8,v2=r*r/4;const m=rint(0,1);
+ const st=['색칠한 부분을 직접 구하기 어려워요 → 두 반원의 넓이 합과 사분원의 넓이를 비교',`두 반원의 합 = 2 × ½ × π × ${r/2}² = ${piStr(r*r/4,0)}, 사분원 = ¼ × π × ${r}² = ${piStr(r*r/4,0)} → 같아요!`,'사분원 = 색칠한 부분 + (두 반원의 합) − (두 반원이 겹친 부분) → 색칠한 부분 = 겹친 부분',`겹친 부분 = 2 × (반지름 ${r/2}인 사분원 − 직각이등변삼각형) = 2 × (${piStr(r*r/16,0)} − ${r*r/8})`,`= ${piStr(v1,-v2)}`];
+ if(m===0)return numIn(`반지름이 ${r}cm인 사분원 OAB 안에 OA, OB를 각각 지름으로 하는 반원을 그렸어요. 색칠한 부분(두 반원 밖의 부분)의 넓이는?`,piStr(v1,-v2),[piStr(r*r/4,-v2),piStr(v1,0),piStr(r*r/4,0),piStr(v1,-v2/2),piStr(r*r/16,-r*r/8)].filter(x=>x!==piStr(v1,-v2)),'cm²','w_lens',{fig:ZSV(220,210,fig),alt:piAlt(v1,-v2),steps:st});
+ return numIn(`반지름이 ${r}cm인 사분원 OAB 안에 OA, OB를 각각 지름으로 하는 반원을 그렸어요. 색칠한 부분(두 반원 밖의 부분)의 둘레의 길이는?`,piStr(r,0),[piStr(r/2,0),piStr(r,r),piStr(3*r/2,0),piStr(r/2,r),piStr(2*r,0)].filter(x=>x!==piStr(r,0)),'cm','w_lens',{fig:ZSV(220,210,fig),alt:piAlt(r,0),steps:[`큰 호 = 2π × ${r} × ¼ = ${piStr(r/2,0)}`,`두 반원의 호 중 색칠한 부분에 닿는 건 각각 반쪽(사분원 호) → 2 × 2π × ${r/2} × ¼ = ${piStr(r/2,0)}`,`합 = ${piStr(r,0)} (선분 OA, OB는 색칠한 부분의 둘레가 아니에요)`]})};
+
+/* 6. 세 방향으로 뚫린 정육면체 */
+function tunFig(a,b){const k=110/a;const O=[70,150];const ex=[k,0],ey=[k*0.55,-k*0.4],ez=[0,-k];const P=(x,y,z)=>[O[0]+x*ex[0]+y*ey[0]+z*ez[0],O[1]+x*ex[1]+y*ey[1]+z*ez[1]];const pth=a=>W4.path(a);const h=(a-b)/2;
+ const F=[[P(0,0,0),P(a,0,0),P(a,0,a),P(0,0,a)],[P(a,0,0),P(a,a,0),P(a,a,a),P(a,0,a)],[P(0,0,a),P(a,0,a),P(a,a,a),P(0,a,a)]];
+ const H=[[P(h,0,h),P(h+b,0,h),P(h+b,0,h+b),P(h,0,h+b)],[P(a,h,h),P(a,h+b,h),P(a,h+b,h+b),P(a,h,h+b)],[P(h,h,a),P(h+b,h,a),P(h+b,h+b,a),P(h,h+b,a)]];
+ const sh=['#dbe7ff','#c4d6fb','#eef3ff'];return ZSV(240,210,F.map((f,i)=>`<path d="${pth(f)}" fill="${sh[i]}" stroke="var(--ink)" stroke-width="1.5"/>`).join('')+H.map(f=>`<path d="${pth(f)}" fill="#556" fill-opacity=".75" stroke="var(--ink)" stroke-width="1.2"/>`).join('')+ZT(P(a/2,0,0)[0],P(a/2,0,0)[1]+16,a+'cm')+ZT(P(h+b/2,0,h)[0],P(h+b/2,0,h)[1]+14,b+'cm','var(--bad)',11))}
+GEN.w_tunnel=()=>{const [a,b]=pick([[3,1],[5,1],[5,3],[6,2],[7,3],[9,3],[8,2],[7,1]]);const m=rint(0,1);const pre=`한 모서리가 ${a}cm인 정육면체의 세 쌍의 마주 보는 면 한가운데에서, 한 변이 ${b}cm인 정사각형 모양으로 반대쪽 면까지 곧게 구멍을 뚫었어요.`;
+ if(m===0){const V=a**3-3*b*b*a+2*b**3;return numIn(`${pre} 남은 입체도형의 부피는?`,V,[a**3-3*b*b*a,a**3-3*b*b*a+b**3,a**3-b*b*a,a**3-3*b**3,a**3-3*b*b*a+3*b**3].filter(v=>v!==V),'cm³','w_tunnel',{fig:tunFig(a,b),steps:[`구멍 하나 = ${b} × ${b} × ${a} = ${b*b*a}, 세 개면 ${3*b*b*a}`,`그런데 세 구멍이 한가운데 ${b}×${b}×${b} 정육면체에서 겹쳐요 — 3번 뺐으니 2번(${2*b**3}) 더해야 해요`,`${a**3} − ${3*b*b*a} + ${2*b**3} = ${V}cm³`]})}
+ const S=6*a*a-6*b*b+12*b*(a-b);return numIn(`${pre} 남은 입체도형의 겉넓이는?`,S,[6*a*a,6*a*a-6*b*b,6*a*a-6*b*b+12*a*b,6*a*a+12*b*(a-b),S+6*b*b].filter(v=>v!==S),'cm²','w_tunnel',{fig:tunFig(a,b),steps:[`바깥 면: 6 × (${a}² − ${b}²) = ${6*(a*a-b*b)}`,'구멍 안쪽 벽: 한 구멍은 가운데 교차 부분을 빼고 길이 '+`${a} − ${b} = ${a-b}`+'만큼 벽이 있어요',`벽 4개 × 폭 ${b} × 길이 ${a-b} × 구멍 3개 = ${12*b*(a-b)}`,`합 = ${S}cm² (가운데에서 구멍이 만나는 걸 빼먹으면 함정)`]})};
+
+/* 7. 부메랑 두 개가 이어진 모양 */
+GEN.w_dart=()=>{for(let g=0;g<300;g++){const a=rint(15,35),b=rint(20,45),c1=rint(15,35),c2=rint(15,35),d=rint(20,45),e=rint(15,35);const X=a+b+c1,Y=c2+d+e;if(X>=160||Y>=160)continue;const ans=c1+c2;
+  const pts={A:[0,3],B:[1.2,0],C:[3,2.6],D:[4.8,0],E:[6,3],P:[1.5,1.7],Q:[4.5,1.7]};const {P}=W4.fit(Object.values(pts),300,180,26);const Pp=k=>P(pts[k]);
+  let fig=ZL(Pp('A'),Pp('B'))+ZL(Pp('B'),Pp('C'))+ZL(Pp('A'),Pp('P'))+ZL(Pp('P'),Pp('C'))+ZL(Pp('C'),Pp('D'))+ZL(Pp('D'),Pp('E'))+ZL(Pp('C'),Pp('Q'))+ZL(Pp('Q'),Pp('E'));
+  fig+=ZT(Pp('A')[0]-10,Pp('A')[1],'A')+ZT(Pp('B')[0],Pp('B')[1]+16,'B')+ZT(Pp('C')[0],Pp('C')[1]-8,'C')+ZT(Pp('D')[0],Pp('D')[1]+16,'D')+ZT(Pp('E')[0]+10,Pp('E')[1],'E')+ZT(Pp('P')[0],Pp('P')[1]+17,'P')+ZT(Pp('Q')[0],Pp('Q')[1]+17,'Q');
+  fig+=ZT(Pp('P')[0],Pp('P')[1]-10,X+'°','var(--priT)',12)+ZT(Pp('Q')[0],Pp('Q')[1]-10,Y+'°','var(--priT)',12);
+  return numIn(`그림에서 ∠APC = ${X}°, ∠CQE = ${Y}°(오목하게 들어간 쪽의 각)이고, ∠PAB = ${a}°, ∠ABC = ${b}°, ∠CDE = ${d}°, ∠DEQ = ${e}°예요. ∠BCP + ∠QCD의 크기는?`,ans,[X+Y-a-b,X+Y,360-X-Y,X-a-b,180-ans].filter(v=>v>0&&v!==ans),'°','w_dart',{fig:ZSV(300,180,fig),steps:['A, B, C, P로 이루어진 부메랑(오목사각형)을 찾아요','선분 BP를 연장하면 삼각형의 외각이 두 번 나와요 → 오목한 각 ∠APC = ∠PAB + ∠ABC + ∠BCP',`${X}° = ${a}° + ${b}° + ∠BCP → ∠BCP = ${c1}°`,`오른쪽 부메랑도 같은 방법: ${Y}° = ∠QCD + ${d}° + ${e}° → ∠QCD = ${c2}°`,`합 = ${ans}°`]})}};
+
+TYPES.push(['w_eqin','정다각형 안의 정삼각형 (숨은 이등변)','poly',4,'BP = BC'],['w_twin','변을 공유한 두 정다각형','poly',4,'AE = AQ 이등변'],['w_dart','부메랑 두 개가 이어진 모양','poly',4,'오목한 각 = 세 끝의 합'],['w_bisz','평행선 사이 꺾인 선의 두 이등분선','poly',4,'∠P = ½∠C'],['w_diff','사분원 · 반원 색칠 부분의 차','circ',4,'공통 부분 지우기'],['w_lens','사분원 안 두 반원: 안 덮인 부분','circ',4,'두 반원 합 = 사분원'],['w_tunnel','세 방향으로 뚫린 정육면체','vol',4,'가운데 겹침']);
+['w_eqin','w_twin','w_dart','w_bisz','w_diff','w_lens','w_tunnel'].forEach(id=>{const f=GEN[id];GEN[id]=()=>{let q;for(let i=0;i<40;i++){q=f();if(q&&(q.input||(q.o&&q.o.length===5&&new Set(q.o).size===5)))return q}return q}});
+
 {const ord=['poly','circ','solid','vol'];const ix=new Map(TYPES.map((x,i)=>[x,i]));TYPES.sort((p,q)=>ord.indexOf(p[2])-ord.indexOf(q[2])||(p[3]||0)-(q[3]||0)||ix.get(p)-ix.get(q))}
 const SUBJ={key:'math',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
  topics:[['poly','다각형'],['circ','원과 부채꼴'],['solid','다면체와 회전체 (단면·전개도 포함)'],['vol','겉넓이와 부피']],NOTE,GAMES,GEN,TYPES,
