@@ -1070,6 +1070,103 @@ TYPES.push(['h_tri','삼등분선이 만드는 사각형의 각 (실전 킬러)'
  ['h_ball','공이 든 원기둥 → 남은 물','vol',4,'항상 ⅓'],['h_cone','잘린 원뿔 부피 (킬러)','vol',4,'¾ 원뿔 + 삼각뿔'],['h_paint','페인트 통 수 (원기둥 + 반구)','vol',4,'가린 면 빼기'],['h_fill','원뿔 그릇 물 채우는 시간','vol',4,'더 필요한 시간'],['h_can','캔 → 원뿔 컵 나누기','vol',4,'줄어든 높이'],['h_fold3','정사각형 접어 삼각뿔','vol',3,'겉넓이 함정'],['h_space','줄에 매단 공이 움직이는 공간','vol',4,'⅞ · ¾ · ½ 구']);
 ['h_chord','h_ratio','h_quad','h_tri','h_ring','h_ab','h_ext','h_rot','h_ball','h_cone','h_paint','h_fill','h_can','h_fold3','h_cube','h_space'].forEach(id=>{const f=GEN[id];GEN[id]=()=>{let q;for(let i=0;i<40;i++){q=f();if(q&&(q.input||(q.o&&q.o.length===5&&new Set(q.o).size===5)))return q}return q}});
 
+
+/* ===== 실전 응용 킬러 2 (중1 2학기 범위) ===== */
+const Q2arc=(O,k,r,d1,d2)=>{let t='';for(let i=0;i<=36;i++){const d=(d1+(d2-d1)*i/36)*Math.PI/180;t+=(i?' L':'M')+(O[0]+r*k*Math.cos(d)).toFixed(1)+' '+(O[1]-r*k*Math.sin(d)).toFixed(1)}return t};
+const Q2sec=(O,k,r,d1,d2,st)=>`<path d="M${O[0].toFixed(1)} ${O[1].toFixed(1)} ${Q2arc(O,k,r,d1,d2).replace(/^M/,'L')} Z" ${st||zsh}/>`;
+const Q2pi=(n,d)=>{const f=Hfr(n,d);return f==='1'?'π':f+'π'};
+const Q2gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+
+/* 1. 염소 끈 */
+function goatFig(a,b,L){const k=170/(2*L),O=[20+L*k,20+L*k];const P=(x,y)=>[O[0]+x*k,O[1]-y*k];
+ let g=Q2sec(O,k,L,90,360)+Q2sec(P(a,0),k,L-a,0,90)+(L>b?Q2sec(P(0,b),k,L-b,0,90):'');
+ g+=`<rect x="${O[0]}" y="${(O[1]-b*k).toFixed(1)}" width="${(a*k).toFixed(1)}" height="${(b*k).toFixed(1)}" fill="var(--ink)" fill-opacity=".55"/>`+HP(O,'var(--bad)');
+ g+=ZT(O[0]+a*k/2,O[1]+14,`${a}m`)+ZT(O[0]-14,O[1]-b*k/2,`${b}m`)+ZT(O[0]+a*k/2,O[1]-b*k/2+5,'창고','#fff');
+ const W=20+L*k+Math.max(L,a+(L-a))*k+10;return ZSV(Math.max(W,210),210,g)}
+GEN.h_goat=()=>{for(let g=0;g<300;g++){const a=rint(4,10),b=rint(3,a),L=rint(a+1,a+b);if(L<=b)continue;const S=3*L*L+(L-a)**2+(L-b)**2;if(S%4)continue;const ar=S/4;const m=rint(0,1);
+  const st=[`창고를 피해서 갈 수 있는 큰 부분: 반지름 ${L}, 중심각 270° → ¾ × π × ${L}² = ${3*L*L/4}π`,`줄이 가로 ${a}m 모서리에 걸리면 남는 줄 ${L-a}m → 사분원 ¼ × π × ${L-a}² = ${(L-a)**2/4}π`,`줄이 세로 ${b}m 모서리에 걸리면 남는 줄 ${L-b}m → 사분원 ¼ × π × ${L-b}² = ${(L-b)**2/4}π`,`${L-a} ≤ ${b}이므로 두 사분원은 창고 뒤에서 겹치지 않아요`,`합 = ${ar}π`];
+  if(3*L*L%4||(L-a)**2%4||(L-b)**2%4)st.splice(0,3,`큰 부분 ¾π×${L}², 작은 사분원 ¼π×${L-a}², ¼π×${L-b}²`);
+  if(m===0)return numIn(`가로 ${a}m, 세로 ${b}m인 직사각형 모양 창고의 한 꼭짓점에 길이 ${L}m인 줄로 염소를 묶어 놓았어요. 염소가 창고 밖에서 움직일 수 있는 영역의 최대 넓이는? (단, 염소의 크기와 줄의 두께는 생각하지 않아요.)`,piStr(ar,0),[piStr(3*L*L/4,0),piStr(L*L,0),piStr((3*L*L+(L-a)**2)/4,0),piStr((3*L*L+2*(L-a)**2)/4,0),piStr((3*L*L+(L-a)**2+(L-b)**2)/2,0)].filter(x=>!/\./.test(x)),'m²','h_goat',{fig:goatFig(a,b,L),alt:piAlt(ar,0),steps:st});
+  return numIn(`가로 ${a}m, 세로 ${b}m인 직사각형 모양 창고의 한 꼭짓점에 길이 ${L}m인 줄로 염소를 묶어 놓았어요. 염소가 창고 밖에서 움직일 수 있는 영역의 둘레의 길이는? (창고와 맞닿은 부분은 빼고, 곡선 부분만 생각해요.)`,piStr((3*L+(L-a)+(L-b))/2,0),[piStr(3*L/2,0),piStr(2*L,0),piStr((3*L+(L-a))/2,0),piStr(3*L+(L-a)+(L-b),0)].filter(x=>!/\./.test(x)),'m','h_goat',{fig:goatFig(a,b,L),alt:piAlt((3*L+(L-a)+(L-b))/2,0),steps:[`큰 호: 2π × ${L} × ¾ = ${Q2pi(3*L,2)}`,`작은 호: 2π × ${L-a} × ¼ = ${Q2pi(L-a,2)}, 2π × ${L-b} × ¼ = ${Q2pi(L-b,2)}`,`합 = ${piStr((3*L+(L-a)+(L-b))/2,0)}`]})}};
+{const f=GEN.h_goat;GEN.h_goat=()=>{for(;;){const q=f();if(!/\./.test(q.a))return q}}}
+
+/* 2. 직사각형 안쪽을 굴러가는 원 */
+function Q2rollFig(a,b,r){const k=Math.min(190/a,150/b);const o=[15,15];const W=a*k,H=b*k;const rr=r*k;
+ let g=`<rect x="${o[0]}" y="${o[1]}" width="${W.toFixed(1)}" height="${H.toFixed(1)}" fill="var(--pri)" fill-opacity=".25" stroke="var(--ink)" stroke-width="1.7"/>`;
+ const ix=o[0]+2*rr,iy=o[1]+2*rr,iw=W-4*rr,ih=H-4*rr;g+=`<rect x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" width="${iw.toFixed(1)}" height="${ih.toFixed(1)}" fill="#fff" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
+ [[o[0],o[1]],[o[0]+W,o[1]],[o[0],o[1]+H],[o[0]+W,o[1]+H]].forEach(([x,y])=>{const sx=x===o[0]?1:-1,sy=y===o[1]?1:-1;const cx=x+sx*rr,cy=y+sy*rr;g+=`<path d="M${x} ${y} L${cx} ${y} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 ${sx*sy>0?0:1} ${x} ${cy} Z" fill="#fff" stroke="none"/>`});
+ g+=`<circle cx="${(o[0]+W/2).toFixed(1)}" cy="${(o[1]+rr).toFixed(1)}" r="${rr.toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`;
+ return ZSV(W+30,H+30,g)}
+GEN.h_roll=()=>{for(let g=0;g<100;g++){const r=rint(1,3),a=rint(6,14)*r/r,b=rint(5,12);if(a<4*r+2||b<4*r+2||a<b)continue;const m=rint(0,1);const nm=a===b?`한 변의 길이가 ${a}cm인 정사각형`:`가로 ${a}cm, 세로 ${b}cm인 직사각형`;
+  const pre=`반지름이 ${r}cm인 원이 ${nm}의 안쪽에서 변에 닿은 채로 미끄러지지 않고 한 바퀴 돌았어요.`;
+  if(m===0){const P=2*(a-2*r)+2*(b-2*r);return numIn(`${pre} 원의 중심이 움직인 거리는?`,P,[2*a+2*b,P+2*r,2*(a-r)+2*(b-r),2*(a-4*r)+2*(b-4*r)].filter(v=>v>0&&v!==P),'cm','h_roll',{fig:Q2rollFig(a,b,r),steps:['안쪽에서는 꼭짓점에서 원이 회전하지 않고 방향만 바꿔요 → 곡선 부분 없음 (바깥쪽과 다른 함정!)',`중심은 각 변에서 ${r}cm 떨어진 직사각형을 그려요: 가로 ${a} − ${2*r} = ${a-2*r}, 세로 ${b} − ${2*r} = ${b-2*r}`,`둘레 = 2 × (${a-2*r} + ${b-2*r}) = ${P}cm`]})}
+  const A=a*b-(a-4*r)*(b-4*r)-4*r*r;return numIn(`${pre} 원이 지나간 부분의 넓이는?`,piStr(r*r,A),[String(a*b-(a-4*r)*(b-4*r)),piStr(r*r,A-r*r),piStr(-r*r,a*b-(a-4*r)*(b-4*r)),piStr(4*r*r,A),piStr(r*r,a*b-(a-2*r)*(b-2*r)-4*r*r)],'cm²','h_roll',{fig:Q2rollFig(a,b,r),alt:piAlt(r*r,A),steps:[`가운데 원이 닿지 못하는 직사각형: (${a} − ${4*r}) × (${b} − ${4*r}) = ${(a-4*r)*(b-4*r)}`,`네 모서리에도 원이 닿지 못하는 부분이 있어요: 한 변 ${r}인 정사각형 − 사분원 → ${r*r} − ¼π${r}²`,`네 개 합 = ${4*r*r} − ${piStr(r*r,0)}`,`넓이 = ${a*b} − ${(a-4*r)*(b-4*r)} − (${4*r*r} − ${piStr(r*r,0)}) = ${piStr(r*r,A)}`]})}};
+/* 4. 다면체 조건 거꾸로 */
+const SOL={'각기둥':{면:[1,2],모서리:[3,0],꼭짓점:[2,0]},'각뿔':{면:[1,1],모서리:[2,0],꼭짓점:[1,1]},'각뿔대':{면:[1,2],모서리:[3,0],꼭짓점:[2,0]}};
+GEN.h_polyrev=()=>{for(let g=0;g<100;g++){const S=Object.keys(SOL);const s1=pick(S),s2=pick(S.filter(x=>x!==s1)),s3=pick(S);const A=['면','모서리','꼭짓점'];const a1=pick(A),a2=pick(A),a3=pick(A);if(s3===s1&&a3===a1||s3===s2&&a3===a2)continue;const n=rint(5,12);
+  const f=(s,a)=>SOL[s][a][0]*n+SOL[s][a][1];const tot=f(s1,a1)+f(s2,a2);const co=SOL[s1][a1][0]+SOL[s2][a2][0],cs=SOL[s1][a1][1]+SOL[s2][a2][1];const ans=f(s3,a3);
+  const ex=(s,a)=>`${s}의 ${a} = ${SOL[s][a][0]===1?'':SOL[s][a][0]}n${SOL[s][a][1]?' + '+SOL[s][a][1]:''}`;
+  return numIn(`밑면의 모양이 모두 같은 각기둥, 각뿔, 각뿔대가 있어요. ${s1}의 ${a1}의 개수와 ${s2}의 ${a2}의 개수의 합이 ${tot}일 때, ${s3}의 ${a3}의 개수는?`,ans,[ans+1,ans-1,ans+2,tot-ans,f(s3,a3==='면'?'모서리':'면')].filter(v=>v>0&&v!==ans),'개','h_polyrev',{steps:['밑면을 n각형이라 하면',ex(s1,a1)+', '+ex(s2,a2),`합 = ${co}n${cs?' + '+cs:''} = ${tot} → n = ${n}`,`${ex(s3,a3)} = ${ans}`]})}};
+
+/* 5. 회전체 (원기둥 + 반구 모양 홈) */
+function revFig(R,h,r){const k=Math.min(150/h,110/R);const ax=60,top=20;const X=x=>ax+x*k,Y=y=>top+(h-y)*k;
+ const d=`M${X(r)} ${Y(h)} L${X(R)} ${Y(h)} L${X(R)} ${Y(0)} L${X(0)} ${Y(0)} L${X(0)} ${Y(h-r)} ${Q2arc([X(0),Y(h)],k,r,270,360).replace(/^M[^L]*/,'')}`;
+ let g=`<line x1="${ax}" y1="8" x2="${ax}" y2="${Y(0)+12}" stroke="var(--ink)" stroke-dasharray="6 4"/><path d="${d}Z" ${zsh}/>`+ZT(X(R/2+r/2),Y(h)-6,`${R}`)+ZT(X(R)+12,Y(h/2),`${h}`)+ZT(X(r/2),Y(h)+14,`${r}`)+ZT(ax-10,8,'l');
+ return ZSV(X(R)+40,Y(0)+24,g)}
+GEN.h_revcut=()=>{for(let g=0;g<100;g++){const R=rint(3,9),h=rint(4,10),r=pick([3,6]);if(r>=R||r>=h)continue;const m=rint(0,1);const pre=`가로 ${R}cm, 세로 ${h}cm인 직사각형에서 한 꼭짓점을 중심으로 하는 반지름 ${r}cm인 사분원을 잘라 낸 도형을 직선 l을 회전축으로 하여 1회전시켰어요.`;
+  if(m===0){const S=2*R*h+2*R*R+r*r;return numIn(`${pre} 생기는 회전체의 겉넓이는?`,piStr(S,0),[piStr(2*R*h+2*R*R-r*r,0),piStr(2*R*h+2*R*R+3*r*r,0),piStr(2*R*h+2*R*R+2*r*r,0),piStr(2*R*h+2*R*R,0),piStr(R*h+2*R*R+r*r,0)],'cm²','h_revcut',{fig:revFig(R,h,r),alt:piAlt(S,0),steps:['원기둥 윗면에 반구 모양의 홈이 파인 입체예요',`옆넓이 2π × ${R} × ${h} = ${2*R*h}π, 밑면 π × ${R}² = ${R*R}π`,`윗면(고리) = π × ${R}² − π × ${r}² = ${R*R-r*r}π`,`홈(반구 곡면) = ½ × 4π × ${r}² = ${2*r*r}π`,`합 = ${S}π (홈을 빼먹거나 윗면을 통째로 더하면 함정)`]})}
+  const V=R*R*h-2*r*r*r/3;return numIn(`${pre} 생기는 회전체의 부피는?`,piStr(V,0),[piStr(R*R*h-4*r**3/3,0),piStr(R*R*h-r**3/3,0),piStr(R*R*h,0),piStr(R*R*h+2*r**3/3,0)],'cm³','h_revcut',{fig:revFig(R,h,r),alt:piAlt(V,0),steps:[`원기둥 π × ${R}² × ${h} = ${R*R*h}π`,`반구 = ½ × ⁴⁄₃π × ${r}³ = ${2*r**3/3}π`,`${R*R*h}π − ${2*r**3/3}π = ${V}π`]})}};
+
+/* 6. 육상 트랙 */
+function trackFig(L,r,w,K){const sp=5;const k=Math.min(150/(L+2*r),45/r);const c1=[110-L*k/2,80],c2=[110+L*k/2,80];let g='';
+ for(let j=K;j>=0;j--){const p=r*k+j*sp;g+=`<line x1="${c1[0].toFixed(1)}" y1="${c1[1]}" x2="${c2[0].toFixed(1)}" y2="${c2[1]}" stroke="var(--ink)" stroke-width="${(2*p+1.4).toFixed(1)}" stroke-linecap="round"/><line x1="${c1[0].toFixed(1)}" y1="${c1[1]}" x2="${c2[0].toFixed(1)}" y2="${c2[1]}" stroke="${j===0?'#9fd39a':'#f3c9a8'}" stroke-width="${(2*p-1.4).toFixed(1)}" stroke-linecap="round"/>`}
+ g+=ZT(110,85,`${L}m`)+ZT(c1[0],c1[1]+5,`r=${r}`,'var(--ink)',11)+ZT(c2[0]+r*k+K*sp/2,c2[1]+4,`${K}`,'var(--ink)',10);return ZSV(220,160,g)}
+GEN.h_track=()=>{const L=pick([80,84,90,100]),r=pick([30,32,35,36]),w=pick([1,2]),K=rint(3,6);const m=rint(0,2);
+ const pre=`그림과 같이 직선 구간의 길이가 ${L}m이고 양 끝이 반원인 트랙이 있어요. 1번 레인 안쪽 반원의 반지름은 ${r}m이고, 레인의 폭은 ${w}m예요. (각 선수는 자기 레인의 안쪽 선을 따라 달린다고 해요.)`;
+ if(m===0)return numIn(`${pre} 1번 레인과 ${K}번 레인 선수가 같은 거리만큼 달려 한 바퀴를 돌고 같은 곳에서 끝나게 하려면, ${K}번 레인 선수의 출발선을 1번 레인보다 몇 m 앞에 그려야 하나요?`,piStr(2*w*(K-1),0),[piStr(w*(K-1),0),piStr(2*w*K,0),piStr(4*w*(K-1),0),String(2*w*(K-1)),piStr(w*K,0)].filter(x=>x!=='0'),'m','h_track',{fig:trackFig(L,r,w,K),alt:piAlt(2*w*(K-1),0),steps:['직선 구간은 모든 레인이 같아요 → 차이는 곡선(반원 2개 = 원 1개)에서만',`${K}번 레인 반지름 = ${r} + ${w} × ${K-1} = ${r+w*(K-1)}`,`둘레 차이 = 2π × ${r+w*(K-1)} − 2π × ${r} = ${2*w*(K-1)}π`,'반지름 '+r+'과 직선 길이는 답과 상관없어요 (함정)']});
+ if(m===1)return numIn(`${pre} 곡선 구간을 반 바퀴(반원 1개)만 지나는 경기에서 ${K}번 레인 선수의 출발선을 1번 레인보다 몇 m 앞에 그려야 하나요?`,piStr(w*(K-1),0),[piStr(2*w*(K-1),0),piStr(w*K,0),piStr(w*(K-1)/2,0),String(w*(K-1))].filter(x=>!/\./.test(x)),'m','h_track',{fig:trackFig(L,r,w,K),alt:piAlt(w*(K-1),0),steps:['반원 1개만 차이 → π × (반지름 차)',`반지름 차 = ${w} × ${K-1} = ${w*(K-1)} → ${piStr(w*(K-1),0)}`]});
+ return numIn(`${pre} ${K}번 레인을 따라 한 바퀴 달린 거리는?`,piStr(2*(r+w*(K-1)),2*L),[piStr(2*(r+w*K),2*L),piStr(r+w*(K-1),2*L),piStr(2*(r+w*(K-1)),L),piStr(2*r,2*L)],'m','h_track',{fig:trackFig(L,r,w,K),alt:piAlt(2*(r+w*(K-1)),2*L),steps:[`${K}번 레인 반지름 = ${r} + ${w} × (${K} − 1) = ${r+w*(K-1)} (${K}배 아님!)`,`직선 2개 = ${2*L}, 반원 2개 = 원 = ${2*(r+w*(K-1))}π`]})};
+
+/* 7. 다면체 꼭짓점 깎기 (축구공) */
+const TRN=[['정사면체',4,6,4,3],['정육면체',6,12,8,3],['정팔면체',8,12,6,4],['정십이면체',12,30,20,3],['정이십면체',20,30,12,5]];
+GEN.h_trunc=()=>{const [nm,F,E,V,d]=pick(TRN);const nF=F+V,nE=E+V*d,nV=V*d;const m=rint(0,2);const pre=`${nm}의 각 꼭짓점을 그 꼭짓점에 모인 모서리의 길이의 ⅓이 되는 지점들을 지나는 평면으로 모두 잘라 냈어요.`;
+ const st=[`${nm}: 면 ${F}, 모서리 ${E}, 꼭짓점 ${V}, 한 꼭짓점에 모인 면(모서리) ${d}개`,`꼭짓점 하나를 자를 때마다 ${['','','','삼','사','오'][d]}각형 면 1개가 새로 생기고, 모서리 ${d}개가 늘고, 꼭짓점 1개가 ${d}개로 바뀌어요`];
+ if(m===0)return numIn(`${pre} 생긴 입체도형의 모서리의 개수는?`,nE,[E+V,E*d,nE-V,nE+V,2*E+V].filter(v=>v!==nE),'개','h_trunc',{steps:[...st,`모서리 = ${E} + ${V} × ${d} = ${nE}`]});
+ if(m===1)return numIn(`${pre} 생긴 입체도형의 꼭짓점의 개수는?`,nV,[V+d,V*d+V,E*2,nV-d].filter(v=>v!==nV),'개','h_trunc',{steps:[...st,`꼭짓점 = ${V} × ${d} = ${nV}`]});
+ if(m===2)return numIn(`${pre} 생긴 입체도형의 면의 개수는?`,nF,[F,F+E,F+V*d,V].filter(v=>v!==nF),'개','h_trunc',{steps:[...st,`면 = ${F} + ${V} = ${nF}`]});
+};
+
+/* 8. 원통 묶는 끈 */
+const BELT=[['line2','2개를 한 줄로',4],['line3','3개를 한 줄로',8],['line4','4개를 한 줄로',12],['tri','3개를 삼각형 모양으로',6],['sq','4개를 정사각형 모양으로',8],['hex','7개를 육각형 모양으로(가운데 1개, 둘레 6개)',12]];
+function beltFig(t,r){const k=14;const C={line2:[[0,0],[2,0]],line3:[[0,0],[2,0],[4,0]],line4:[[0,0],[2,0],[4,0],[6,0]],tri:[[0,0],[2,0],[1,Math.sqrt(3)]],sq:[[0,0],[2,0],[2,2],[0,2]],hex:[[0,0],...[0,1,2,3,4,5].map(i=>[2*Math.cos(i*Math.PI/3),2*Math.sin(i*Math.PI/3)])]}[t];
+ const hull={line2:[0,1],line3:[0,2],line4:[0,3],tri:[0,1,2],sq:[0,1,2,3],hex:[1,2,3,4,5,6]}[t];const xs=C.map(p=>p[0]),ys=C.map(p=>p[1]);const mnx=Math.min(...xs),mny=Math.min(...ys);
+ const P=p=>[30+(p[0]-mnx)*k*1.6,30+(Math.max(...ys)-p[1])*k*1.6];const rr=k*1.6;const H=hull.map(i=>P(C[i]));const d='M'+H.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')+(H.length>2?'Z':'');
+ let g=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="${(2*rr+3).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="#fff" stroke="#fff" stroke-width="${(2*rr-0.5).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ C.forEach(p=>{const q=P(p);g+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(rr-1).toFixed(1)}" fill="var(--pri)" fill-opacity=".2" stroke="var(--ink)" stroke-width="1.4"/>`});
+ const W=Math.max(...C.map(p=>P(p)[0]))+30,Hh=Math.max(...C.map(p=>P(p)[1]))+30;return ZSV(W,Hh,g)}
+GEN.h_belt=()=>{const [t,nm,c]=pick(BELT);const r=rint(2,9);const st=r*c;const m=rint(0,1);
+ if(m===0)return numIn(`밑면의 반지름이 ${r}cm인 원기둥 모양의 통 ${nm} 붙여 놓고 끈으로 팽팽하게 한 바퀴 묶었어요. 필요한 끈의 최소 길이는? (매듭은 생각하지 않아요.)`,piStr(2*r,st),[piStr(r,st),piStr(2*r*(t==='hex'?6:t==='sq'?4:t==='tri'?3:1),st),piStr(2*r,st/2),piStr(2*r,2*st),piStr(4*r,st)],'cm','h_belt',{fig:beltFig(t,r),alt:piAlt(2*r,st),steps:['직선 부분: 맞닿은 두 원의 중심 사이 거리 = 지름',`직선 부분의 합 = 지름 ${2*r} × ${c/2} = ${st}`,'곡선 부분: 바깥쪽을 도는 호들의 중심각을 모두 더하면 360° → 원 1개의 둘레',`곡선 = 2π × ${r} = ${2*r}π`,`합 = ${piStr(2*r,st)}`]});
+ return numIn(`밑면의 반지름이 ${r}cm인 원기둥 모양의 통 ${nm} 붙여 놓고 끈으로 팽팽하게 한 바퀴 묶었어요. 끈 중에서 통에 닿아 있는 곡선 부분의 길이의 합은?`,piStr(2*r,0),[piStr(2*r*(t==='hex'?6:t==='sq'?4:t==='tri'?3:2),0),piStr(r,0),piStr(4*r,0),piStr(2*r,st)].filter(x=>x!==piStr(2*r,0)),'cm','h_belt',{fig:beltFig(t,r),alt:piAlt(2*r,0),steps:['바깥 원마다 닿은 호의 중심각을 모두 더하면 360° (끈이 한 바퀴 방향을 바꾸므로)',`통이 몇 개든 곡선 합 = 2π × ${r} = ${piStr(2*r,0)}`]})};
+
+/* 9. 원뿔 굴리기 */
+GEN.h_coneroll=()=>{const r=rint(2,8),k=pick([2,3,4,5,6]);const l=k*r;const m=rint(0,2);const pre=`밑면의 반지름이 ${r}cm인 원뿔을 꼭짓점 O를 중심으로 바닥 위에서 굴렸더니 ${k}바퀴 돌고 처음 자리로 돌아왔어요.`;
+ const st=[`원뿔이 굴러간 자취 = 반지름이 모선의 길이인 원`,`원의 둘레 = 밑면 둘레 × ${k} → 2π × (모선) = 2π × ${r} × ${k}`,`모선의 길이 = ${l}cm`];
+ if(m===0)return numIn(`${pre} 이 원뿔의 겉넓이는?`,piStr(r*r+r*l,0),[piStr(r*l,0),piStr(r*r+2*r*l,0),piStr(r*r+l*l,0),piStr(2*r*r+r*l,0)],'cm²','h_coneroll',{alt:piAlt(r*r+r*l,0),steps:[...st,`옆넓이 = π × ${r} × ${l} = ${r*l}π, 밑넓이 = ${r*r}π`,`겉넓이 = ${r*r+r*l}π`]});
+ if(m===1)return numIn(`${pre} 이 원뿔의 전개도에서 옆면인 부채꼴의 중심각의 크기는?`,360/k,[360*k,360/(k+1),180/k,90*k].filter(v=>Number.isInteger(v)&&v<360&&v!==360/k),'°','h_coneroll',{steps:[...st,`중심각 = 360° × ${r}/${l} = ${360/k}°`]});
+ return numIn(`${pre} 원뿔이 지나간 부분(바닥 위의 원)의 넓이는?`,piStr(l*l,0),[piStr(r*r*k,0),piStr(r*l,0),piStr(r*r,0),piStr(2*l*l,0)],'cm²','h_coneroll',{alt:piAlt(l*l,0),steps:[...st,`π × ${l}² = ${l*l}π`]})};
+
+/* 10. 색칠한 두 부분 넓이가 같다 */
+function Q2eqFig(r){const k=120/r,O=[30,150];const x=Math.PI*r/4;const d=`M${O[0]} ${O[1]} L${O[0]+r*k} ${O[1]} ${Q2arc(O,k,r,0,90).replace(/^M[^L]*/,'')} Z M${O[0]} ${O[1]} L${(O[0]+x*k).toFixed(1)} ${O[1]} L${(O[0]+x*k).toFixed(1)} ${O[1]-r*k} L${O[0]} ${O[1]-r*k} Z`;
+ return ZSV(170,175,`<path d="${d}" fill="var(--pri)" fill-opacity=".3" fill-rule="evenodd" stroke="var(--ink)" stroke-width="1.6"/>`+ZT(O[0]-8,O[1]+14,'A')+ZT(O[0]+x*k,O[1]+14,'B')+ZT(O[0]+x*k+6,O[1]-r*k-4,'C')+ZT(O[0]-8,O[1]-r*k,'D')+ZT(O[0]+r*k,O[1]+14,'E'))}
+GEN.h_eqarea=()=>{const r=pick([4,8,12,16,20]);const m=rint(0,1);const pre=`직사각형 ABCD와 점 A를 중심으로 하고 반지름이 AD = ${r}cm인 사분원 ADE가 있어요(E는 AB의 연장선 위). 색칠한 두 부분의 넓이가 같을 때,`;
+ const st=['색칠한 두 부분에 겹친 부분(흰 부분)을 각각 더하면','(사분원 넓이) = (직사각형 넓이) ← 핵심!',`¼ × π × ${r}² = ${r*r/4}π = ${r} × AB`];
+ if(m===0)return numIn(`${pre} AB의 길이는?`,piStr(r/4,0),[piStr(r/2,0),piStr(r,0),piStr(r/8,0),String(r/2),piStr(r*r/4,0)],'cm','h_eqarea',{fig:Q2eqFig(r),alt:piAlt(r/4,0),steps:[...st,`AB = ${piStr(r/4,0)}`]});
+ return numIn(`${pre} 직사각형 ABCD의 둘레의 길이는?`,piStr(r/2,2*r),[piStr(r/4,2*r),piStr(r/2,r),piStr(r,2*r),piStr(r/4,r)],'cm','h_eqarea',{fig:Q2eqFig(r),alt:piAlt(r/2,2*r),steps:[...st,`AB = ${piStr(r/4,0)}`,`둘레 = 2 × (${piStr(r/4,0)} + ${r}) = ${piStr(r/2,2*r)}`]})};
+
+TYPES.push(['h_goat','줄에 묶인 염소가 움직이는 넓이','circ',4,'¾원 + 사분원 2개'],['h_roll','직사각형 안쪽을 굴러가는 원','circ',4,'모서리에 못 닿는 부분'],['h_track','육상 트랙 출발선 앞당기기','circ',4,'곡선 차이만'],['h_belt','원통 묶는 끈의 길이','circ',4,'곡선 합 = 원 1개'],['h_eqarea','색칠한 두 부분 넓이가 같다','circ',4,'사분원 = 직사각형'],
+ ['h_polyrev','조건으로 다면체 거꾸로 찾기','solid',4,'n으로 식 세우기'],['h_trunc','다면체 꼭짓점 깎기 (축구공)','solid',4,'면 + V, 모서리 + Vd'],['h_revcut','홈 파인 회전체 겉넓이·부피','vol',4,'홈 곡면 + 고리'],['h_coneroll','원뿔 굴리기','vol',4,'모선 = k × 반지름']);
+['h_goat','h_roll','h_track','h_belt','h_eqarea','h_polyrev','h_trunc','h_revcut','h_coneroll'].forEach(id=>{const f=GEN[id];GEN[id]=()=>{let q;for(let i=0;i<40;i++){q=f();if(q&&(q.input||(q.o&&q.o.length===5&&new Set(q.o).size===5)))return q}return q}});
+
 {const ord=['poly','circ','solid','vol'];const ix=new Map(TYPES.map((x,i)=>[x,i]));TYPES.sort((p,q)=>ord.indexOf(p[2])-ord.indexOf(q[2])||(p[3]||0)-(q[3]||0)||ix.get(p)-ix.get(q))}
 const SUBJ={key:'math',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
  topics:[['poly','다각형'],['circ','원과 부채꼴'],['solid','다면체와 회전체 (단면·전개도 포함)'],['vol','겉넓이와 부피']],NOTE,GAMES,GEN,TYPES,
