@@ -810,7 +810,7 @@ function rBank(){
   const right=done&&B.right;
   return `<div class="card pop"><div class="stat"><span>${B.i+1} / ${tot}</span><span>맞힘 <b>${B.score}</b></span><span>${tyNo(q.type)} ${esc((TYPES.find(t=>t[0]===q.type)||['',''])[1])}</span><button class="chip" style="margin-left:auto" data-bquit="1">그만하기</button></div>
    ${tot!=='∞'?`<div class="bar"><i style="width:${(B.i/B.list.length*100).toFixed(1)}%"></i></div>`:'<div style="height:12px"></div>'}
-   <div class="q">${q.pt?`<span class="tag" style="${q.pt===4?'background:var(--bad);color:#fff':''}">${q.pt}점</span>`:''}${esc(q.q)}${q.multi?' <span class="tag">모두 고르기</span>':''}</div>
+   <div class="q">${esc(q.q)}${q.multi?' <span class="tag">모두 고르기</span>':''}</div>
    ${q.ctx?`<div class="card" style="margin:12px 0 0;border:1px solid var(--line);white-space:pre-line;font-size:17px;line-height:1.7">${fmt(q.ctx)}</div>`:''}
    ${body}
    ${done?`<div class="exp ${right?'ok':'bad'}"><b>${right?'정답이에요!':'아쉬워요'}</b>${!right?`<div>정답: ${q.order?esc(q.a):q.multi?q.a.map(fmt).join(' / '):fmt(q.a)}</div>`:''}${expHTML(q)}</div>
