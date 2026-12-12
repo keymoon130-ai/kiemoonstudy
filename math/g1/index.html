@@ -1167,6 +1167,54 @@ TYPES.push(['h_goat','줄에 묶인 염소가 움직이는 넓이','circ',4,'¾�
  ['h_polyrev','조건으로 다면체 거꾸로 찾기','solid',4,'n으로 식 세우기'],['h_trunc','다면체 꼭짓점 깎기 (축구공)','solid',4,'면 + V, 모서리 + Vd'],['h_revcut','홈 파인 회전체 겉넓이·부피','vol',4,'홈 곡면 + 고리'],['h_coneroll','원뿔 굴리기','vol',4,'모선 = k × 반지름']);
 ['h_goat','h_roll','h_track','h_belt','h_eqarea','h_polyrev','h_trunc','h_revcut','h_coneroll'].forEach(id=>{const f=GEN[id];GEN[id]=()=>{let q;for(let i=0;i<40;i++){q=f();if(q&&(q.input||(q.o&&q.o.length===5&&new Set(q.o).size===5)))return q}return q}});
 
+
+/* ===== 기출 변형 3 (3·7·9·17번 모양 바꾸기) ===== */
+/* A. 3번 변형: 평행사변형 + 같은 길이 지그재그 */
+function y_zigFig(a,mark){const R=d=>d*Math.PI/180;const s=1,ha=R(a/2);const ul=[Math.cos(ha),-Math.sin(ha)],um=[Math.cos(ha),Math.sin(ha)],ub=[1,0];
+ const AB=s,AD=2*s*Math.cos(ha),AE=s+2*s*Math.cos(R(a)),AG=AD+2*s*Math.cos(R(1.5*a)),AH=AE+2*s*Math.cos(R(2*a));const k=250/(AH*Math.cos(ha)+0.3);const O=[20,110];
+ const P=(u,t)=>[O[0]+u[0]*t*k,O[1]+u[1]*t*k];const A=O,B=P(ul,AB),C=P(um,AB),D=P(ub,AD),E=P(ul,AE),F=P(um,AE),G=P(ub,AG),H=P(ul,AH),I=P(um,AH),Le=P(ul,AH+0.35),Me=P(um,AH+0.35);
+ let g=ZL(A,Le)+ZL(A,Me)+ZL(B,D)+ZL(C,D)+ZL(D,E)+ZL(D,F)+ZL(E,G)+ZL(F,G)+ZL(G,H)+ZL(G,I);
+ [[A,'A',-10,4],[B,'B',0,-8],[C,'C',0,16],[D,'D',0,16],[E,'E',0,-8],[F,'F',0,17],[G,'G',12,4],[H,'H',0,-8],[I,'I',0,17]].forEach(([p,t,dx,dy])=>g+=ZT(p[0]+dx,p[1]+dy,t));
+ g+=ZT(Le[0]+8,Le[1],'l')+ZT(Me[0]+8,Me[1]+4,'m');return ZSV(300,220,g)}
+GEN.y_zig=()=>{const m=rint(0,4);const pre='그림에서 점 A, B, E, H는 직선 l 위의 점이고, 점 A, C, F, I는 직선 m 위의 점이에요. BD = CD = ED = FD = EG = FG = HG = IG이고, 사각형 ACDB는 평행사변형이에요.';
+ const base=['평행사변형 ACDB에서 BD = CD → 네 변이 모두 같아요(마름모) → AD는 ∠A의 이등분선, AB = BD','∠A = a라 하면 △ABD: ∠BAD = ∠BDA = a/2 → B에서의 외각 ∠DBE = a','BD = ED → ∠DEB = a, D에서: ∠EDG = a/2 + a = 3a/2 (외각)','ED = EG → ∠EGD = 3a/2, E에서: ∠GEH = a/2 + 3a/2 = 2a (외각)','EG = HG → ∠GHE = 2a, G에서 GH와 AG 연장선이 이루는 각 = a/2 + 2a = 5a/2'];
+ if(m===4){const x=pick([10,12,15,18,20,22,25,30]);const n=Math.ceil(90/x)-1;return numIn(`∠XAY = ${x}°일 때, 반직선 AX 위의 점 P₁에서 시작하여 AP₁ = P₁P₂ = P₂P₃ = ⋯ 이 되도록 두 반직선 AX, AY 위를 번갈아 오가며 점 P₂, P₃, ⋯을 잡으려고 해요. 같은 길이의 선분(AP₁ 포함)은 최대 몇 개까지 그릴 수 있나요?`,n+1,[n,n+2,Math.floor(180/x),Math.floor(90/x)].filter(v=>v>0&&v!==n+1),'개','y_zig',{steps:['선분이 하나 늘 때마다 이등변삼각형의 밑각이 x, 2x, 3x, ⋯로 커져요','이등변삼각형이 만들어지려면 밑각 < 90°',`${n} × ${x}° = ${n*x}° < 90°, ${n+1} × ${x}° = ${(n+1)*x}° ≥ 90°`,`밑각이 ${n}x까지 가능 → 선분은 AP₁ 포함 ${n+1}개`]})}
+ for(;;){const a=pick([12,14,16,18,20,22,24,26,28,30,32,34]);const fig=y_zigFig(a);
+  if(m===0){if(5*a>=180)continue;return numIn(`${pre} ∠HGI = ${5*a}°일 때, ∠EDF의 크기는? (∠HGI는 점 A의 반대쪽을 향한 각)`,3*a,[a,2*a,5*a/2|0,4*a,180-3*a].filter(v=>v>0&&v!==3*a),'°','y_zig',{fig,steps:[...base,`∠HGI = 2 × 5a/2 = 5a = ${5*a}° → a = ${a}°`,`∠EDF = 2 × ∠EDG = 3a = ${3*a}°`]})}
+  if(m===1)return numIn(`${pre} ∠BAC = ${a}°일 때, ∠DEG의 크기는?`,180-3*a,[3*a,180-2*a,2*a,180-a].filter(v=>v!==180-3*a),'°','y_zig',{fig,steps:[...base.slice(0,3),'EDFG도 네 변이 같은 마름모 → ∠EDF = 3a',`이웃한 두 각의 합 180° → ∠DEG = 180° − ${3*a}° = ${180-3*a}°`]});
+  if(m===2){if(5*a>=180)continue;return numIn(`${pre} ∠EGF = ${3*a}°일 때, ∠HGI의 크기는? (∠HGI는 점 A의 반대쪽을 향한 각)`,5*a,[3*a,4*a,6*a,180-3*a].filter(v=>v>0&&v<360&&v!==5*a),'°','y_zig',{fig,steps:[...base,'EDFG는 마름모 → ∠EGF = ∠EDF = 3a',`3a = ${3*a}° → a = ${a}°`,`∠HGI = 5a = ${5*a}°`]})}
+  return numIn(`${pre} ∠BDC = ${a}°일 때, ∠EHG의 크기는?`,2*a,[a,3*a,180-2*a,180-a].filter(v=>v!==2*a),'°','y_zig',{fig,steps:['마름모의 마주 보는 각은 같아요 → ∠BAC = ∠BDC = '+a+'° (함정: 180° − a 아님)',...base.slice(1),`∠EHG = 2a = ${2*a}°`]})}};
+
+/* B. 17번 변형: 직사각형 밑면 뿔대 · 사다리꼴 기둥 */
+GEN.y_frust=()=>{for(let g=0;g<200;g++){const t=rint(1,3);const a=2*t*rint(1,3),b=a+2*t*rint(1,2);const kk=rint(1,2);const E=a*kk/2,F=b*kk/2;if(!Number.isInteger(E)||!Number.isInteger(F))continue;const h=pick([3,6,9]);
+  const A=a+2*E,B=b+2*F;const c1=a*b*h,c2=F*h*a,c3=E*h*b,c4=4*E*F*h/3;const V=c1+c2+c3+c4;if(!Number.isInteger(V))continue;const m=rint(0,2);
+  const st=[`가운데 직육면체: ${a} × ${b} × ${h} = ${c1}`,`길이 ${a}인 변 쪽 삼각기둥 2개: 2 × (½ × ${F} × ${h}) × ${a} = ${c2}`,`길이 ${b}인 변 쪽 삼각기둥 2개: 2 × (½ × ${E} × ${h}) × ${b} = ${c3}`,`네 귀퉁이 사각뿔 4개: 4 × ⅓ × ${E} × ${F} × ${h} = ${c4}`];
+  if(m===0)return numIn(`윗면이 가로 ${a}, 세로 ${b}인 직사각형, 아랫면이 가로 ${A}, 세로 ${B}인 직사각형이고 높이가 ${h}인 사각뿔대가 있어요. 윗면의 각 변을 포함하고 밑면에 수직인 평면으로 잘라 부피를 구하면?`,V,[c1+c2+c3,V+c4,A*B*h,(a*b+A*B)*h/2,c1+2*c2+c4,V-c4/2].filter(v=>Number.isInteger(v)&&v!==V),'','y_frust',{steps:[...st,`합 = ${V}`,'가로·세로 쪽 삼각기둥의 길이가 서로 달라요 — 정사각뿔대처럼 4개를 똑같이 계산하면 함정']});
+  if(m===1)return numIn(`윗면이 가로 ${a}, 세로 ${b}인 직사각형, 아랫면이 가로 ${A}, 세로 ${B}인 직사각형인 사각뿔대의 부피가 ${V}${/[2459]$/.test(String(V))&&!/0$/.test(String(V))?'예요':'이에요'}. 윗면의 각 변을 포함하고 밑면에 수직인 평면으로 잘라서 생각할 때, 이 사각뿔대의 높이는?`,h,[h+3,2*h,h+1,Math.round(V/(A*B))].filter(v=>v>0&&v!==h),'','y_frust',{steps:[`높이를 h라 하면 직육면체 ${a*b}h + 삼각기둥 ${F*a}h + ${E*b}h + 사각뿔 ${4*E*F}/3 h`,`= ${Hfr(3*(a*b+F*a+E*b)+4*E*F,3)} h = ${V}`,`h = ${h}`]});
+  const w=a,L=b,d=E;const Vp=(w+(w+2*d))*h/2*L;return numIn(`윗면이 가로 ${w}, 세로 ${L}인 직사각형이고 아랫면이 가로 ${w+2*d}, 세로 ${L}인 직사각형이며 높이가 ${h}인 입체도형이 있어요. 가로 방향의 두 옆면만 비스듬하고 나머지 두 옆면은 밑면에 수직이에요. 이 입체도형의 부피는?`,Vp,[w*L*h,(w+2*d)*L*h,Vp+4*d*d*h/3|0,w*L*h+d*h*L/2|0].filter(v=>v!==Vp),'','y_frust',{steps:['세로 방향 옆면이 수직 → 앞뒤 면이 합동인 사다리꼴 → 사다리꼴을 밑면으로 하는 사각기둥이에요 (뿔대 아님! 귀퉁이 사각뿔 없음)',`사다리꼴 넓이 = (${w} + ${w+2*d}) × ${h} ÷ 2 = ${(2*w+2*d)*h/2}`,`부피 = ${(2*w+2*d)*h/2} × ${L} = ${Vp}`]})}};
+
+/* C. 9번 변형: 반원 4등분 · 거꾸로 반지름 · 호의 길이로 주기 */
+function y_semiFig(){const c=[150,150],R=120;let g=`<path d="M${c[0]-R} ${c[1]} L${c[0]+R} ${c[1]} ${zArc(c,R,0,180)}" fill="none" stroke="var(--ink)" stroke-width="1.7"/>`;
+ const Cp=zpp(c,R,135),Dp=zpp(c,R,45);const E=[Cp[0],c[1]],F=[Dp[0],c[1]];g=`<path d="M${E[0].toFixed(1)} ${E[1]} L${Cp[0].toFixed(1)} ${Cp[1].toFixed(1)} ${zArc(c,R,135,45)} L${F[0].toFixed(1)} ${F[1]} Z" ${zsh}/>`+g;
+ g+=ZL(Cp,E)+ZL(Dp,F)+HP(c)+ZT(c[0],c[1]+16,'O')+ZT(c[0]-R-8,c[1]+14,'A')+ZT(c[0]+R+8,c[1]+14,'B')+ZT(Cp[0]-8,Cp[1]-6,'C')+ZT(Dp[0]+8,Dp[1]-6,'D')+ZT(E[0],E[1]+16,'E')+ZT(F[0],F[1]+16,'F');return ZSV(300,175,g)}
+GEN.y_eq=()=>{const m=rint(0,2);
+ if(m===0){const r=pick([2,4,6,8,10]);return numIn(`지름 AB의 길이가 ${2*r}cm인 반원 O에서 호 AB를 4등분하는 세 점 중 A에 가장 가까운 점을 C, B에 가장 가까운 점을 D라 하고, C, D에서 지름 AB에 내린 수선의 발을 각각 E, F라 했어요. 선분 CE, DF, EF와 호 CD로 둘러싸인 색칠한 부분의 넓이는?`,piStr(r*r/4,r*r/2),[piStr(r*r/4,0),piStr(r*r/2,0),piStr(r*r/4,r*r),piStr(r*r/2,r*r/2),piStr(r*r/4,-r*r/2)],'cm²','y_eq',{fig:y_semiFig(),alt:piAlt(r*r/4,r*r/2),steps:[`4등분 → ∠AOC = 45°, ∠COD = 90°, ∠DOB = 45°`,`색칠한 부분 = 부채꼴 COD + △OCE + △ODF (사분원 문제와 달리 두 삼각형이 빠지지 않고 더해져요!)`,`부채꼴 COD = π × ${r}² × 90/360 = ${piStr(r*r/4,0)}`,`△OCE: ∠COE = 45°인 직각이등변삼각형, 빗변 OC = ${r} → 넓이 = ${r}² ÷ 4 = ${r*r/4}`,`합 = ${piStr(r*r/4,0)} + ${r*r/4} × 2 = ${piStr(r*r/4,r*r/2)}`]})}
+ const [n,i]=pick([[3,1],[6,1],[6,2],[4,1]]);const ang=(n-2*i)*90/n;const r=pick([6,12]);const S=r*r*ang/360;if(!Number.isInteger(S))return GEN.y_eq();const ord=['','첫','두','세'];
+ const desc=`중심각이 90°인 부채꼴 AOB에서 호 AB를 ${n}등분하는 점 중 A에서 ${ord[i]} 번째 점과 B에서 ${ord[i]} 번째 점을 각각 C, D라 하고, C, D에서 선분 OA에 내린 수선의 발을 E, F라 했어요.`;
+ const st=[`두 점은 ∠AOC = ∠BOD로 대칭 → △OCE ≡ △ODF (넓이 같음)`,`색칠한 부분(CE, DF, EF, 호 CD) = 부채꼴 COD`,`∠COD = 90° − 2 × ${i*90/n}° = ${ang}°`];
+ if(m===1)return numIn(`${desc} 선분 CE, DF, EF와 호 CD로 둘러싸인 부분의 넓이가 ${piStr(S,0)}cm²일 때, 부채꼴 AOB의 반지름의 길이는?`,r,[r/2,2*r,r+3,Math.round(Math.sqrt(S*4)),r-3].filter(v=>v>0&&v!==r),'cm','y_eq',{fig:eqFig(n,i,false),steps:[...st,`π × r² × ${ang}/360 = ${piStr(S,0)} → r² = ${r*r} → r = ${r}`]});
+ return numIn(`${desc} 호 AB의 길이가 ${piStr(2*r/4,0)}cm일 때, 선분 CE, DF, EF와 호 CD로 둘러싸인 부분의 넓이는?`,piStr(S,0),[piStr(r*r/4,0),piStr(S*2,0),piStr(r*r*(90/n)/360,0),piStr(S/2,0)].filter(x=>!/\./.test(x)),'cm²','y_eq',{fig:eqFig(n,i,false),alt:piAlt(S,0),steps:[`호 AB = 2π × r × 90/360 = ${piStr(r/2,0)} → r = ${r}`,...st,`π × ${r}² × ${ang}/360 = ${piStr(S,0)}`]})};
+
+/* D. 7번 변형: 동심원 부채꼴 띠 거꾸로 */
+GEN.y_ring=()=>{for(let g=0;g<300;g++){const th=pick([60,72,90,120,135,144,150]);const r=rint(2,12),d=rint(3,15);const R=r+d;const a1=r*th/180,a2=R*th/180;if(!Number.isInteger(a1)||!Number.isInteger(a2)||((a1+a2)*d)%2)continue;const S=(a1+a2)*d/2;const m=rint(0,2);
+  const P1=piStr(a1,0),P2=piStr(a2,0);
+  if(m===0)return numIn(`중심이 같은 두 원에서 두 호와 두 선분으로 둘러싸인 도형의 넓이가 ${piStr(S,0)}예요. 두 선분의 길이가 각각 ${d}이고 안쪽 호의 길이가 ${P1}일 때, 바깥쪽 호의 길이는?`,P2,[piStr(2*S/d,0),piStr(a1+d,0),piStr(S/d,0),piStr(2*S/d+a1,0)].filter(x=>x!==P2&&!/\./.test(x)),'','y_ring',{fig:ringFig(th,r,R,P1,'?',d),alt:piAlt(a2,0),steps:['넓이 = ½ × (안쪽 호 + 바깥쪽 호) × (두 반지름의 차) — 사다리꼴처럼',`${piStr(S,0)} = ½ × (${P1} + x) × ${d}`,`${P1} + x = ${piStr(2*S/d,0)} → x = ${P2}`]});
+  if(m===1)return numIn(`중심이 같은 두 원에서 두 호와 두 선분으로 둘러싸인 도형이 있어요. 두 호의 길이가 ${P1}, ${P2}이고 넓이가 ${piStr(S,0)}일 때, 이 도형의 둘레의 길이는?`,piStr(a1+a2,2*d),[piStr(a1+a2,d),piStr(a1+a2,0),piStr(a1+a2,4*d),piStr(a2,2*d)],'','y_ring',{fig:ringFig(th,r,R,P1,P2,'?'),alt:piAlt(a1+a2,2*d),steps:['넓이 = ½ × (두 호의 합) × (선분의 길이)',`${piStr(S,0)} = ½ × ${piStr(a1+a2,0)} × d → d = ${d}`,`둘레 = ${P1} + ${P2} + ${d} × 2 = ${piStr(a1+a2,2*d)} (선분 2개!)`]});
+  const Sa=th*(R*R-r*r)/360;if(!Number.isInteger(Sa))continue;return numIn(`중심이 같은 두 원에서 중심각이 ${th}°인 두 부채꼴로 만든 띠 모양 도형이 있어요. 두 선분의 길이가 각각 ${d}이고 넓이가 ${piStr(Sa,0)}일 때, 안쪽 원의 반지름의 길이는?`,r,[R,d,r+1,r-1,Math.round(Math.sqrt(Sa*360/th))].filter(v=>v>0&&v!==r),'','y_ring',{fig:ringFig(th,r,R,'','',d),steps:[`안쪽 반지름 r, 바깥 r + ${d}`,`넓이 = π{(r + ${d})² − r²} × ${th}/360 = π × ${d} × (2r + ${d}) × ${th}/360`,`= ${piStr(Sa,0)} → 2r + ${d} = ${2*r+d} → r = ${r}`,'(곱셈 공식은 몰라도 ½ × (호 + 호) × d 로 풀 수 있어요)']})}};
+
+TYPES.push(['y_zig','기출 3번 변형: 평행사변형 + 같은 길이 지그재그','poly',4,'a → 3a/2 → 2a → 5a/2'],['y_ring','기출 7번 변형: 동심원 부채꼴 띠 거꾸로','circ',4,'½ × (호 + 호) × d'],['y_eq','기출 9번 변형: 반원 4등분 · 반지름 거꾸로','circ',4,'대칭 삼각형 옮기기'],['y_frust','기출 17번 변형: 직사각형 뿔대 · 사다리꼴 기둥','vol',4,'귀퉁이 사각뿔 4개']);
+['y_zig','y_ring','y_eq','y_frust'].forEach(id=>{const f=GEN[id];GEN[id]=()=>{let q;for(let i=0;i<40;i++){q=f();if(q&&(q.input||(q.o&&q.o.length===5&&new Set(q.o).size===5)))return q}return q}});
+
 {const ord=['poly','circ','solid','vol'];const ix=new Map(TYPES.map((x,i)=>[x,i]));TYPES.sort((p,q)=>ord.indexOf(p[2])-ord.indexOf(q[2])||(p[3]||0)-(q[3]||0)||ix.get(p)-ix.get(q))}
 const SUBJ={key:'math',tabs:[['note','개념 정리'],['game','빠른 게임'],['bank','문제은행']],
  topics:[['poly','다각형'],['circ','원과 부채꼴'],['solid','다면체와 회전체 (단면·전개도 포함)'],['vol','겉넓이와 부피']],NOTE,GAMES,GEN,TYPES,
