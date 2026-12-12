@@ -878,7 +878,7 @@ function buildQuiz(){
  if(z.key){const p=shuf(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return z.n>=999?p:p.slice(0,z.n)}
  if(z.pred){const p=shuf(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isPredQ(q.q)));return z.n>=999?p:p.slice(0,z.n)}
  if(z.auto==='ch'){const m=new Map();[...ALL,...EXC].filter(i=>i.c&&z.units.has(i.u)&&i.h.length===1).forEach(i=>{if(!m.has(i.h))m.set(i.h,i)});const lab=x=>x.m+' '+x.r;
-  const p=shuf([...m.values()]).map(it=>mk(`이 한자의 뜻과 음은?\n“${it.h}”`,lab(it),distinct(CH,lab,lab(it),4,x=>x.h!==it.h&&x.r!==it.r),`${it.h} = ${it.m} ${it.r}`,it.u));return z.n>=999?p:p.slice(0,z.n)}
+  const p=shuf([...m.values()]).map(it=>{if(z.chw){const q=mk(`이 한자의 뜻과 음을 쓰세요.\n“${it.h}”`,lab(it),[],`${it.h} = ${it.m} ${it.r}${MN[it.h]?' · '+MN[it.h]:''}`,it.u);q.o=[];q.inp='mr';q.m=it.m;q.r=it.r;return q}return mk(`이 한자의 뜻과 음은?\n“${it.h}”`,lab(it),distinct(CH,lab,lab(it),4,x=>x.h!==it.h&&x.r!==it.r),`${it.h} = ${it.m} ${it.r}`,it.u)});return z.n>=999?p:p.slice(0,z.n)}
  let pool=hand(z.units);
  if(z.auto)pool=pool.concat(genAuto(items,Math.max(10,Math.round(z.n*0.5))),genX(XT.map(x=>x[0]),Math.max(6,Math.round(z.n*0.3))));
  pool=shuf(pool);const seen=new Set();pool=pool.filter(q=>{const k=q.q+'|'+q.a;if(seen.has(k))return false;seen.add(k);return true});
@@ -900,7 +900,7 @@ function rQuiz(){
    <button class="chip${z.auto?' on':''}" data-qauto="1">교과서형 + 뜻·음 자동 문제</button>
    <button class="chip${z.auto===false?' on':''}" data-qauto="0">교과서형만 (${cnt}문제)</button>
    <button class="chip${z.auto==='ch'?' on':''}" data-qauto="ch">한자 맞추기만 (${new Set([...ALL,...EXC].filter(i=>i.c&&z.units.has(i.u)&&i.h.length===1).map(i=>i.h)).size}자)</button></div>
-  ${z.auto==='ch'?'<div class="mut" style="margin-top:6px">고른 단원의 한자가 하나씩 다 나와요. 다 풀려면 문제 수를 ‘전부’로 고르세요.</div>':''}
+  ${z.auto==='ch'?`<div class="chips" style="margin-top:8px"><button class="chip${z.chw?'':' on'}" data-qchw="0">객관식 (5개 중 고르기)</button><button class="chip${z.chw?' on':''}" data-qchw="1">주관식 (뜻과 음 직접 쓰기)</button></div><div class="mut" style="margin-top:6px">고른 단원의 한자가 하나씩 다 나와요. 다 풀려면 문제 수를 ‘전부’로 고르세요.${z.chw?' 주관식은 “봄 춘”처럼 뜻과 음을 함께 써요.':''}</div>`:''}
   <div class="row" style="margin-top:18px"><button class="btn" data-qstart="1"${z.units.size?'':' disabled'}>시작하기</button>
   <button class="btn ghost" data-qwrong="1"${wrongNote.length?'':' disabled'}>오답 노트 다시 풀기 (${wrongNote.length})</button></div>
   ${wrongNote.length?`<button class="chip" style="margin-top:10px" data-qclear="1">오답 노트 비우기</button>`:''}
@@ -913,10 +913,10 @@ function rQuiz(){
    <div class="stat"><span>${z.i+1} / ${tot}</span><span>맞힘 <b>${z.score}</b></span><span>${esc(uName(q.u))}</span><button class="chip" style="margin-left:auto" data-qquit="1">그만하기</button></div>
    <div class="bar"><i style="width:${(z.i/tot*100).toFixed(1)}%"></i></div>
    <div class="q">${esc(q.q)}</div>
-   ${q.inp?`<div class="row" style="margin-top:12px"><input class="inp" id="qinp" autocomplete="off" placeholder="한글로 음 쓰기" ${done?'disabled':''} value="${done?esc(z.ans):''}" style="flex:1 1 200px">${done?'':'<button class="btn" data-qtyp="1">확인</button>'}</div>`:''}
+   ${q.inp?`<div class="row" style="margin-top:12px"><input class="inp" id="qinp" autocomplete="off" placeholder="${q.inp==='mr'?'뜻과 음 (예: 봄 춘)':'한글로 음 쓰기'}" ${done?'disabled':''} value="${done?esc(z.ans):''}" style="flex:1 1 200px">${done?'':'<button class="btn" data-qtyp="1">확인</button>'}</div>`:''}
    <div class="opts">${q.o.map((o,i)=>{let cls='';if(done){if(o===q.a)cls=' ok';else if(o===z.ans)cls=' bad'}
     return `<button class="opt${cls}" data-qo="${i}"${done?' disabled':''}><span class="n">${i+1}</span><span${q.hj?' class="hj"':''}>${esc(o)}</span></button>`}).join('')}</div>
-   ${done?`<div class="exp ${z.ans===q.a?'ok':'bad'}"><b>${z.ans===q.a?'정답이에요!':'아쉬워요. 정답은 “'+esc(q.a)+'”'}</b><div>${esc(q.e)}</div></div>
+   ${done?`<div class="exp ${z.ans===q.a?'ok':'bad'}"><b>${z.ans===q.a?'정답이에요!':'아쉬워요. 정답은 “'+esc(q.a)+'”'}</b><div>${esc(q.e)}</div></div>${q.inp==='mr'&&z.ans!==q.a&&z.ans?`<button class="chip" style="margin-top:8px" data-qfix="1">뜻이 같게 썼어요 (맞은 걸로 하기)</button>`:''}
    <button class="btn" style="width:100%;margin-top:12px" data-qnext="1">${z.i+1<tot?'다음 문제':'결과 보기'}</button>`:''}
   </div>`;
  }
@@ -926,6 +926,10 @@ function rQuiz(){
  ${z.wrong.length?`<div class="card"><h3>틀린 문제 (${z.wrong.length})</h3><div class="wl">${z.wrong.map(q=>`<div class="w" style="grid-template-columns:1fr"><div>${esc(q.q)}</div><div class="rd${q.hj?' hj':''}">${esc(q.a)}</div><div class="mut">${esc(q.e)}</div></div>`).join('')}</div></div>`:''}
  <div class="row">${z.wrong.length?`<button class="btn" data-qretry="1">틀린 문제만 다시 풀기</button>`:''}<button class="btn ghost" data-qnew="1">새로 풀기</button></div>`;
 }
+const dueum=r=>{const c=r.charCodeAt(0)-0xAC00;if(c<0||c>11171)return r;const ini=Math.floor(c/588),med=Math.floor(c%588/28),fin=c%28;const y=[2,6,7,12,17,20].includes(med);let n=ini;if(ini===5)n=y?11:2;else if(ini===2&&y)n=11;return n===ini?r:String.fromCharCode(0xAC00+n*588+med*28+fin)+r.slice(1)};
+function mrOk(q,raw){const t=raw.replace(/\s+/g,' ').trim();const ns=t.replace(/\s/g,'');const r=[q.r,dueum(q.r)].find(x=>ns.endsWith(x));if(!r)return false;const mean=ns.slice(0,ns.length-r.length);if(!mean)return false;
+ const vars=new Set();const m=q.m;vars.add(m.replace(/\s/g,''));vars.add(m.replace(/\(.*?\)/g,'').replace(/\s/g,''));(m.match(/\((.*?)\)/g)||[]).forEach(x=>vars.add(x.slice(1,-1).replace(/\s/g,'')));m.split(/[,·/]/).forEach(x=>vars.add(x.replace(/\(.*?\)/g,'').replace(/\s/g,'')));
+ return [...vars].some(v=>v&&mean===v)}
 function answer(i,typed){
  const z=st.quiz;if(z.ans!==null)return;const q=z.list[z.i];z.ans=typed!==undefined?typed:q.o[i];
  const key=q.q+'|'+q.a;
@@ -1205,8 +1209,10 @@ document.addEventListener('click',e=>{
  if(d.qwrong){z.fromNote=true;startQuiz(shuf(wrongNote).map(q=>({...q,o:shuf(q.o)})));return}
  if(d.qclear){wrongNote=[];store.set('hm_wrong',[]);render();return}
  if(d.qo!==undefined){answer(+d.qo);return}
- if(d.qtyp){const v=($('#qinp')?.value||'').replace(/\s/g,'');if(!v)return;const q=z.list[z.i];answer(-1,v===q.a.replace(/\s/g,'')?q.a:v);return}
- if(d.qnext){z.ans=null;z.i++;if(z.i>=z.list.length)z.view='end';render();window.scrollTo(0,0);return}
+ if(d.qtyp){const raw=($('#qinp')?.value||'').trim();const v=raw.replace(/\s/g,'');if(!v)return;const q=z.list[z.i];if(q.inp==='mr'){answer(-1,mrOk(q,raw)?q.a:raw);return}answer(-1,v===q.a.replace(/\s/g,'')?q.a:v);return}
+ if(d.qfix){const q=z.list[z.i];const key=q.q+'|'+q.a;z.score++;z.wrong=z.wrong.filter(w=>w!==q);wrongNote=wrongNote.filter(w=>w.q+'|'+w.a!==key);store.set('hm_wrong',wrongNote);z.ans=q.a;render();return}
+ if(d.qchw!==undefined){z.chw=d.qchw==='1';render();return}
+ if(d.qnext){z.ans=null;z.i++;if(z.i>=z.list.length)z.view='end';render();window.scrollTo(0,0);setTimeout(()=>{const f=document.getElementById('qinp');if(f)f.focus()},0);return}
  if(d.qquit){z.view=z.i>0||z.ans!==null?'end':'setup';if(z.ans!==null)z.i++;z.list=z.list.slice(0,Math.max(z.i,0));render();return}
  if(d.qretry){z.fromNote=false;startQuiz(shuf(z.wrong).map(q=>({...q,o:shuf(q.o)})));return}
  if(d.qnew){z.view='setup';render();return}
@@ -1250,6 +1256,7 @@ document.addEventListener('keydown',e=>{
   if(D.mode==='one'){if(e.key===' '){e.preventDefault();D.peek=!D.peek;render()}else if(e.key==='ArrowRight')$('[data-dnext1]')?.click();else if(e.key==='ArrowLeft')$('[data-dprev]')?.click()}
   else if(D.run&&D.cur&&D.ans===null&&/^[1-5]$/.test(e.key)&&D.o.length){const i=+e.key-1;if(i<D.o.length)drAnswer(D.o[i])}}
  if(st.tab==='quiz'&&st.quiz.view==='play'){const z=st.quiz;
+  if(e.target&&e.target.id==='qinp'){if(e.key==='Enter'&&z.ans===null){e.preventDefault();$('[data-qtyp]')?.click()}return}
   if(/^[1-5]$/.test(e.key)&&z.ans===null){const i=+e.key-1;if(i<z.list[z.i].o.length)answer(i)}
   else if(e.key==='Enter'&&z.ans!==null){$('[data-qnext]')?.click()}}
  if(st.tab==='review'&&st.rv.mode==='card'){if(e.key===' '){e.preventDefault();$('[data-rflip]')?.click()}else if(e.key==='ArrowRight')$('[data-ryes]')?.click();else if(e.key==='ArrowLeft')$('[data-rno]')?.click()}
