@@ -286,6 +286,7 @@ const EXC=[C('戊','다섯째 천간','무'),C('戌','개','술','지지 11번�
  C('處','곳','처'),C('暑','더울','서'),C('至','이를','지'),C('狐','여우','호'),C('龍','용','룡'),C('走','달릴','주'),C('看','볼','간'),C('足','발','족'),C('血','피','혈'),C('合','합할','합'),C('卒','군사','졸'),
  C('擧','들','거'),C('兩','두','량'),C('得','얻을','득'),C('朝','아침','조'),C('死','죽을','사'),C('生','날','생'),C('步','걸음','보'),C('毛','털','모'),C('成','이룰','성'),C('飛','날','비'),C('梨','배','리')];
 EXC.forEach(i=>i.u='x');
+
 /* 모양이 비슷한 한자 (모양 고르기 오답용) */
 const SIM={'甲':['申','由'],'庚':['康','度'],'辛':['幸','立'],'壬':['王','士'],'癸':['發','葵'],'丙':['內','兩'],'丁':['于','下'],'乙':['己','九'],'子':['字','了'],'丑':['五','且'],'寅':['演','宙'],'卯':['卵','印'],'辰':['農','振'],'申':['甲','由'],'酉':['西','酒'],'亥':['刻','玄'],'烏':['鳥','馬','鳴'],'鳥':['烏','鳴','馬'],'馬':['鳥','烏'],'鳴':['鳥','烏'],'洋':['羊','海'],'羊':['洋','美'],'漁':['魚','海'],'魚':['漁','角'],
  '戌':['戊','成'],'戊':['戌','成'],'成':['戌','戊'],'己':['巳','已'],'巳':['己','已'],'午':['牛','千'],'牛':['午','生'],'生':['牛','午'],'未':['末','木'],'末':['未','木'],
@@ -877,8 +878,8 @@ function buildQuiz(){
  const z=st.quiz;const items=ALL.filter(i=>z.units.has(i.u));
  if(z.key){const p=shuf(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return z.n>=999?p:p.slice(0,z.n)}
  if(z.pred){const p=shuf(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isPredQ(q.q)));return z.n>=999?p:p.slice(0,z.n)}
- if(z.auto==='ch'){const m=new Map();[...ALL,...EXC].filter(i=>i.c&&z.units.has(i.u)&&i.h.length===1).forEach(i=>{if(!m.has(i.h))m.set(i.h,i)});const lab=x=>x.m+' '+x.r;
-  const p=shuf([...m.values()]).map(it=>{if(z.chw){const q=mk(`이 한자의 뜻과 음을 쓰세요.\n“${it.h}”`,lab(it),[],`${it.h} = ${it.m} ${it.r}${MN[it.h]?' · '+MN[it.h]:''}`,it.u);q.o=[];q.inp='mr';q.m=it.m;q.r=it.r;return q}return mk(`이 한자의 뜻과 음은?\n“${it.h}”`,lab(it),distinct(CH,lab,lab(it),4,x=>x.h!==it.h&&x.r!==it.r),`${it.h} = ${it.m} ${it.r}`,it.u)});return z.n>=999?p:p.slice(0,z.n)}
+ if(z.auto==='ch'){const m=new Map();[...ALL.filter(i=>i.c&&z.units.has(i.u)),...(z.units.has('u9')?GJC:[]),...EXC].filter(i=>i.h.length===1).forEach(i=>{if(!m.has(i.h))m.set(i.h,i)});const lab=x=>x.m+' '+x.r;const CHX=CH.concat(GJC,EXC);
+  const p=shuf([...m.values()]).map(it=>{if(z.chw){const q=mk(`이 한자의 뜻과 음을 쓰세요.\n“${it.h}”`,lab(it),[],`${it.h} = ${it.m} ${it.r}${MN[it.h]?' · '+MN[it.h]:''}`,it.u);q.o=[];q.inp='mr';q.m=it.m;q.r=it.r;return q}return mk(`이 한자의 뜻과 음은?\n“${it.h}”`,lab(it),distinct(it.u==='gan'||it.u==='ji'?GJC:CHX,lab,lab(it),4,x=>x.h!==it.h&&x.r!==it.r),`${it.h} = ${it.m} ${it.r}`,it.u)});return z.n>=999?p:p.slice(0,z.n)}
  let pool=hand(z.units);
  if(z.auto)pool=pool.concat(genAuto(items,Math.max(10,Math.round(z.n*0.5))),genX(XT.map(x=>x[0]),Math.max(6,Math.round(z.n*0.3))));
  pool=shuf(pool);const seen=new Set();pool=pool.filter(q=>{const k=q.q+'|'+q.a;if(seen.has(k))return false;seen.add(k);return true});
@@ -899,8 +900,8 @@ function rQuiz(){
   <h3 style="margin-top:16px">문제 종류</h3><div class="chips">
    <button class="chip${z.auto?' on':''}" data-qauto="1">교과서형 + 뜻·음 자동 문제</button>
    <button class="chip${z.auto===false?' on':''}" data-qauto="0">교과서형만 (${cnt}문제)</button>
-   <button class="chip${z.auto==='ch'?' on':''}" data-qauto="ch">한자 맞추기만 (${new Set([...ALL,...EXC].filter(i=>i.c&&z.units.has(i.u)&&i.h.length===1).map(i=>i.h)).size}자)</button></div>
-  ${z.auto==='ch'?`<div class="chips" style="margin-top:8px"><button class="chip${z.chw?'':' on'}" data-qchw="0">객관식 (5개 중 고르기)</button><button class="chip${z.chw?' on':''}" data-qchw="1">주관식 (뜻과 음 직접 쓰기)</button></div><div class="mut" style="margin-top:6px">고른 단원의 한자가 하나씩 다 나와요. 다 풀려면 문제 수를 ‘전부’로 고르세요.${z.chw?' 주관식은 “봄 춘”처럼 뜻과 음을 함께 써요.':''}</div>`:''}
+   <button class="chip${z.auto==='ch'?' on':''}" data-qauto="ch">한자 맞추기만 (${new Set([...ALL.filter(i=>i.c&&z.units.has(i.u)),...(z.units.has('u9')?GJC:[]),...EXC].filter(i=>i.h.length===1).map(i=>i.h)).size}자)</button></div>
+  ${z.auto==='ch'?`<div class="chips" style="margin-top:8px"><button class="chip${z.chw?'':' on'}" data-qchw="0">객관식 (5개 중 고르기)</button><button class="chip${z.chw?' on':''}" data-qchw="1">주관식 (뜻과 음 직접 쓰기)</button></div><div class="mut" style="margin-top:6px">고른 단원의 한자 + 헷갈리는 한자(기출) + 9단원을 고르면 간지 한자까지 하나씩 다 나와요. 다 풀려면 문제 수를 ‘전부’로 고르세요.${z.chw?' 주관식은 “봄 춘”처럼 뜻과 음을 함께 써요.':''}</div>`:''}
   <div class="row" style="margin-top:18px"><button class="btn" data-qstart="1"${z.units.size?'':' disabled'}>시작하기</button>
   <button class="btn ghost" data-qwrong="1"${wrongNote.length?'':' disabled'}>오답 노트 다시 풀기 (${wrongNote.length})</button></div>
   ${wrongNote.length?`<button class="chip" style="margin-top:10px" data-qclear="1">오답 노트 비우기</button>`:''}
