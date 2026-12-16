@@ -975,6 +975,44 @@ document.addEventListener('keydown',e=>{
  if(B.ans===null&&!q.order&&/^[1-5]$/.test(e.key)){$(`[data-bo="${+e.key-1}"]`)?.click()}
  else if(e.key==='Enter'){($('[data-bnext]')||$('[data-bsub]:not([disabled])'))?.click()}
 });
+/* ===== 뜻 비교: 바꿔 썼을 때 뜻이 같은가? (모든 보기는 문법적으로 맞는 문장) ===== */
+const SM_OK=(s,why)=>({s,ok:true,tag:'⭕ 같은 뜻',why}),SM_NO=(s,why)=>({s,ok:false,tag:'❌ 뜻이 다름',why});
+const DLG_T=[['the singer','his voice is beautiful'],['the movie','the story is really touching'],['the new library','it is quiet and clean'],['the school festival','it was so much fun'],['the magic show','it was amazing'],['this hat','it looks great on you'],['the board game','it is really exciting'],['the field trip','we learned a lot'],['the new teacher','she is very kind'],['the soccer game','our team played well']];
+GEN.m_dlg=()=>{const [t,op]=pick(DLG_T);const ask=pick(['What do you think about','What do you think of','How do you feel about',"What's your opinion on"]);const k=rint(0,3);
+ const base=[`B: ${ask} ${t}?`,`G: I think ${op}.`];
+ if(k<=1){const u=pick(AGR);const ok=shuf(AGR.filter(v=>v!==u&&!(u.startsWith('I feel the same')&&v.startsWith('I feel the same')))).slice(0,4);const ng=pick(DIS.filter(v=>!v.startsWith("I'm not sure")));
+  return single('다음 대화의 밑줄 친 부분과 바꿔 쓸 수 없는 것은?',SM_NO(ng,'반대하는 표현 → 바꾸면 뜻이 정반대가 돼요'),ok.map(v=>SM_OK(v,'공감·동의 표현 → 뜻이 같아요')),'m_dlg',{ctx:[...base,`B: __${u}__`].join('\n'),rules:[RULE.agr,RULE.dis]})}
+ if(k===2){const DS=[...DIS.filter(v=>!v.startsWith("I'm not sure")),"I don't feel the same way."];const u=pick(DS);const ok=shuf(DS.filter(v=>v!==u)).slice(0,4);const ng=pick(AGR);
+  return single('다음 대화의 밑줄 친 부분과 바꿔 쓸 수 없는 것은?',SM_NO(ng,'공감 표현 → 뒤에 반대 이유가 오니 뜻이 맞지 않아요'),ok.map(v=>SM_OK(v,'반대하는 표현 → 뜻이 같아요')),'m_dlg',{ctx:[...base,`B: __${u}__`].join('\n'),rules:[RULE.dis,RULE.agr]})}
+ const askU=ask;const ok=['What do you think about','What do you think of','How do you feel about',"What's your opinion on",'How do you like'].filter(a=>a!==askU).slice(0,4).map(a=>SM_OK(`${a} ${t}?`,'의견을 묻는 표현 → 뜻이 같아요'));
+ const ng=pick([[`What do you know about ${t}?`,'아는 것을 묻는 말 (의견 ✗)'],[`Do you know ${t}?`,'알고 있는지 묻는 말 (의견 ✗)'],[`When did you see ${t}?`,'언제 봤는지 묻는 말 (의견 ✗)']]);
+ return single('다음 대화의 밑줄 친 부분과 바꿔 쓸 수 없는 것은?',SM_NO(ng[0],ng[1]),ok,'m_dlg',{ctx:[`B: __${ask} ${t}?__`,`G: I think ${op}.`].join('\n'),rules:[RULE.dlg]})};
+const CMPP=[['tall','short','taller','shorter','키가 큰','person'],['old','young','older','younger','나이가 많은','person'],['fast','slow','faster','slower','빠른','person'],['heavy','light','heavier','lighter','무거운','thing'],['long','short','longer','shorter','긴','thing'],['big','small','bigger','smaller','큰','thing'],['expensive','cheap','more expensive','cheaper','비싼','thing']];
+const CPEO=[['Tom','Jim'],['Mina','Sora'],['My brother','my sister'],['Jake','his cousin']],CTHG={heavy:[['This bag','that bag'],['My box','your box']],long:[['This river','that river'],['The red pencil','the blue pencil']],big:[['This box','that box'],['Our classroom','their classroom']],expensive:[['This watch','that watch'],['The red shoes','the blue shoes']]};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),low=s=>/^(My|The|This|That|Our|Your|Their|His|Her)\b/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s;
+GEN.m_cmp=()=>{const p=pick(CMPP);const [a,b]=pick(p[5]==='person'?CPEO:CTHG[p[0]]);const A=cap(a),B=cap(b),a2=low(a),b2=low(b);const be=/s$/.test(a.split(' ').pop())&&!/(Tom|Jim|class|glass)$/.test(a)?'are':'is';const be2=/shoes$/.test(b)?'are':'is';
+ const other=pick(CMPP.filter(x=>x[5]===p[5]&&x[0]!==p[0]&&x[1]!==p[1]));
+ const right=SM_OK(`${B} ${be2} ${p[3]} than ${a2}.`,`주어를 바꾸고 반대말(${p[1]})의 비교급을 쓰면 뜻이 같아요`);
+ const W4=[SM_NO(`${B} ${be2} ${p[2]} than ${a2}.`,'주어만 바꾸고 형용사는 그대로 → 뜻이 반대'),SM_NO(`${A} ${be} ${p[3]} than ${b2}.`,'반대말만 쓰고 주어는 그대로 → 뜻이 반대'),SM_NO(`${A} ${be} not ${p[2]} than ${b2}.`,'not이 들어가서 뜻이 반대'),SM_NO(`${B} ${be2} ${other[3]} than ${a2}.`,`비교하는 내용이 달라요 (${other[1]} ≠ ${p[1]})`)];
+ return single('다음 문장과 뜻이 같은 것은?',right,W4,'m_cmp',{ctx:`${A} ${be} ${p[2]} than ${b2}.`,rules:['A is 비교급 than B. = B is 반대말 비교급 than A. (주어와 형용사를 둘 다 바꿔야 같은 뜻)']})};
+const SUBJ2O={He:'him',She:'her',I:'me',We:'us'},O2SUBJ={me:'I',us:'We',him:'He',her:'She'};
+GEN.m_dat=()=>{const d=pick(DAT.filter(x=>O2SUBJ[x[2]]&&!/\b(his|her|my|their)\b/.test(x[3])&&!/\b(his|her|my)\b/i.test(x[0])));
+ const [S,V,IO,DO,pr,,base]=d;const so=SUBJ2O[S]||low(S);const ns=O2SUBJ[IO];const sv=V;
+ const right=SM_OK(`${S} ${V} ${DO} ${pr} ${IO}.`,`4형식 → 3형식: 직접목적어 + ${pr} + 간접목적어 (뜻은 같아요)`);
+ const otherIO=pick(['him','her','us','me'].filter(x=>x!==IO&&x!==so));
+ const W4=[SM_NO(`${ns} ${sv} ${so} ${DO}.`,'주는 사람과 받는 사람이 바뀌었어요'),SM_NO(`${ns} ${sv} ${DO} ${pr} ${so}.`,'형식은 바꿨지만 주는 사람과 받는 사람이 바뀌었어요'),SM_NO(`${S} will ${base} ${IO} ${DO}.`,'과거(했다)가 미래(할 것이다)로 바뀌었어요'),SM_NO(`${S} ${V} ${DO} ${pr} ${otherIO}.`,`받는 사람이 ${IO}가 아니라 ${otherIO}로 바뀌었어요`)];
+ return single('다음 문장과 뜻이 같은 것은?',right,W4,'m_dat',{ctx:`${S} ${V} ${IO} ${DO}.`})};
+const ITNEAR=[['surprising','amazing'],['true','certain','clear']];
+GEN.m_it=()=>{const x=pick(GZ);const near=ITNEAR.find(g=>g.includes(x[0]))||[x[0]];const adjs=shuf([...new Set(GZ.map(g=>g[0]))].filter(a=>!near.includes(a)));const c=x[1];
+ const art=a=>/^[aeiou]/.test(a)?'an':'a';
+ if(rint(0,1)){const right=SM_OK(`It is ${x[0]} that ${c}.`,'That절 주어 → 가주어 It + 진주어 that절 (뜻은 같아요)');
+  const W4=[SM_NO(`It is not ${x[0]} that ${c}.`,'not이 들어가서 뜻이 반대'),SM_NO(`It is ${adjs[0]} that ${c}.`,`${x[0]} ≠ ${adjs[0]} → 뜻이 달라요`),SM_NO(`It is ${adjs[1]} that ${c}.`,`${x[0]} ≠ ${adjs[1]} → 뜻이 달라요`),SM_NO(`Is it ${x[0]} that ${c}?`,'평서문이 의문문(~이니?)으로 바뀌었어요')];
+  return single('다음 문장과 뜻이 같은 것은?',right,W4,'m_it',{ctx:`That ${c} is ${x[0]}.`,pt:4})}
+ const right=SM_OK(`That ${c} is ${x[0]}.`,'가주어 It 대신 that절을 주어 자리로 → 뜻은 같아요');
+ const W4=[SM_NO(`That ${c} is not ${x[0]}.`,'not이 들어가서 뜻이 반대'),SM_NO(`That ${c} is ${adjs[0]}.`,`${x[0]} ≠ ${adjs[0]}`),SM_NO(`That ${c} is ${adjs[1]}.`,`${x[0]} ≠ ${adjs[1]}`),SM_NO(`That ${c} is ${adjs[2]}.`,`${x[0]} ≠ ${adjs[2]}`)];
+ return single('다음 문장과 뜻이 같은 것은?',right,W4,'m_it',{ctx:`It is ${x[0]} that ${c}.`,pt:4})};
+TYPES.push(['m_dlg','뜻 비교 · 대화: 바꿔 쓸 수 없는 것','07'],['m_cmp','뜻 비교 · 비교급: 뜻이 같은 문장','07'],['m_dat','뜻 비교 · 수여동사: 뜻이 같은 문장','08'],['m_it','뜻 비교 · 가주어 It: 뜻이 같은 문장','08']);
+
 const h0=location.hash.slice(1);if(TABS.some(t=>t[0]===h0))st.tab=h0;
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==st.tab){st.tab=h;renderTabs();render()}});
 renderTabs();render();
@@ -1008,7 +1046,7 @@ window.__GEN=GEN;
   const s=store.get(m.dataset.key)||'';store.set(m.dataset.key,ST[s][0]);decorate()},true);
  ['pointerdown','mousedown','touchstart','pointerup','mouseup','touchend'].forEach(t=>window.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.mkb'))e.stopPropagation()},true));
  let pend=false;
- const obs=new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;obs.disconnect();decorate();obs.observe(document.body,{childList:true,subtree:true})})});
+ const obs=new MutationObserver(()=>{if(pend)return;pend=true;(window.requestAnimationFrame||setTimeout)(()=>{pend=false;obs.disconnect();decorate();obs.observe(document.body,{childList:true,subtree:true})})});
  const start=()=>{decorate();obs.observe(document.body,{childList:true,subtree:true})};
  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();

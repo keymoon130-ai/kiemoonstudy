@@ -243,7 +243,7 @@ window.__S={SUBJ,genQ,st};
   const s=store.get(m.dataset.key)||'';store.set(m.dataset.key,ST[s][0]);decorate()},true);
  ['pointerdown','mousedown','touchstart','pointerup','mouseup','touchend'].forEach(t=>window.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.mkb'))e.stopPropagation()},true));
  let pend=false;
- const obs=new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;obs.disconnect();decorate();obs.observe(document.body,{childList:true,subtree:true})})});
+ const obs=new MutationObserver(()=>{if(pend)return;pend=true;(window.requestAnimationFrame||setTimeout)(()=>{pend=false;obs.disconnect();decorate();obs.observe(document.body,{childList:true,subtree:true})})});
  const start=()=>{decorate();obs.observe(document.body,{childList:true,subtree:true})};
  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
