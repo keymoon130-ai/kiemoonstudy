@@ -654,6 +654,10 @@ function rKey(){
  <section class="card"><h3><span class="tag" style="background:var(--warnS);color:var(--warn)">예상</span> 작년엔 안 나왔지만 나올 만한 것</h3>
   <ol style="margin:6px 0 0;padding-left:1.3em;line-height:1.75">${PRED_LIST.map(x=>`<li>${x}</li>`).join('')}</ol>
   <div class="row" style="margin-top:10px"><button class="btn" data-kp="1">예상 문제 풀기 (${HQ.filter(q=>q[4]).length}문제)</button><button class="btn" data-kj="1">24절기 집중 문제 (30문제)</button></div></section>
+ <section class="card"><h3>5대 국경일 한 번에 외우기</h3>
+  <div class="scroll"><table><thead><tr><th>날짜</th><th>국경일</th><th>외우는 법</th></tr></thead><tbody>${GK.map(g=>`<tr><td style="white-space:nowrap"><b>${g[2]}</b></td><td style="white-space:nowrap"><span class="hj" style="font-size:18px">${g[1][0]!=='('?g[1]:'—'}</span><br>${g[0]}</td><td>${g[4]}<div class="mut">${g[3]}</div></td></tr>`).join('')}</tbody></table></div>
+  <div class="mut" style="margin-top:8px">날짜 순서: 3·1 → 7·17 → 8·15 → 10·3 → 10·9 · 설날·한식·단오·추석은 <b>명절</b>이지 국경일이 아니에요!</div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-kg="1">국경일 집중 문제 (20문제)</button></div></section>
  <section class="card"><h3>작년 기출 경향 분석</h3>
   <div class="mut" style="margin:-6px 0 10px">선택형 27문항 · 문항당 3.3~4.2점</div>
   <div style="font-weight:700;margin-bottom:6px">단원별 문항 수</div>
@@ -940,6 +944,28 @@ XG.x_jeol=()=>{const t=rint(0,11);const i=rint(0,23),J=JL[i];const others=n=>jNe
  if(t===10){const f=pick(JTF_F);return mk('24절기에 대한 설명으로 옳지 않은 것은?',f[0],shuf(JTF_T).slice(0,4),'틀린 설명 → '+f[1],'u9')}
  const s=pick(JSEAS),fst=rint(0,1);const L=JL.filter(j=>j[2]===s);const a=fst?L[0]:L[5];return mk(`${s}의 ${fst?'첫':'마지막'} 절기는?`,`${a[0]}(${a[1]})`,shuf(L.filter(j=>j!==a)).slice(0,4).map(j=>`${j[0]}(${j[1]})`),`${s}: ${jOrd(s)}`,'u9')};
 XT.push(['x_jeol','24절기 집중 문제','한자·음·뜻·계절·순서·앞뒤 절기·짝·날짜·옳지 않은 설명 (계속 새로 나와요)']);
+/* ---------- 5대 국경일 ---------- */
+const GK=[['삼일절','三一節','3월 1일','3·1 운동(1919년)을 기념','三(석 삼) 一(한 일) 節(마디 절) → 날짜(3월 1일)가 그대로 이름!'],
+ ['제헌절','制憲節','7월 17일','헌법을 만들어 공포한 것을 기념','制(만들 제) 憲(법 헌) → 헌법을 만든 날'],
+ ['광복절','光復節','8월 15일','나라를 되찾은 것(광복)을 기념','光(빛 광) 復(회복할 복) → 빛을 되찾은 날 (復 = 복, 다시 부 ✗)'],
+ ['개천절','開天節','10월 3일','우리나라(고조선)의 건국을 기념','開(열 개) 天(하늘 천) → 하늘을 연 날 (開 = 개, 閉 닫을 폐 ✗)'],
+ ['한글날','(한자 표기 없음)','10월 9일','훈민정음(한글)을 세상에 널리 펴 알린 것을 기념','순우리말 이름 → 한자로 쓰지 않아요!']];
+const GKH=GK.filter(g=>g[1][0]!=='(');const MJ=[['설날','元日'],['한식','寒食'],['단오','端午'],['추석','秋夕']];
+const gkW=g=>`${g[0]}${g[1][0]!=='('?'('+g[1]+')':''} = ${g[2]} · ${g[3]}\n${g[4]}`;
+XG.x_gk=()=>{const t=rint(0,8);const g=pick(GKH);const o=GKH.filter(x=>x!==g);
+ if(t===0)return mk(`국경일 ‘${g[1]}’의 이름은?`,g[0],[...o.map(x=>x[0]),'한글날'],gkW(g),'u9');
+ if(t===1)return mk(`‘${g[0]}’을(를) 한자로 바르게 쓴 것은?`,g[1],[...o.map(x=>x[1]),pick(MJ)[1]],gkW(g),'u9');
+ if(t===2){const G=pick(GK);return mk(`${G[0]}${G[1][0]!=='('?'('+G[1]+')':''}${/날$/.test(G[0])?'은':'은'} 몇 월 며칠일까요?`,G[2],GK.filter(x=>x!==G).map(x=>x[2]),gkW(G),'u9')}
+ if(t===3){const G=pick(GK);return mk(`다음 설명에 해당하는 국경일은?\n“${G[3]}하는 날”`,G[0],[...GK.filter(x=>x!==G).map(x=>x[0])],gkW(G),'u9')}
+ if(t===4){const m=pick(MJ);return mk('다음 중 5대 국경일이 아닌 것은?',`${m[1]} (${m[0]})`,GKH.map(x=>`${x[1]} (${x[0]})`),`${m[1]} ${m[0]}은(는) 명절이에요.\n국경일: 三一節 · 制憲節 · 光復節 · 開天節 · 한글날`,'u9')}
+ if(t===5)return mk('5대 국경일 중 한자로 표기하지 않는 것은?','한글날',GKH.map(x=>x[0]),'한글날은 순우리말 이름이라 한자로 쓰지 않아요 (10월 9일)','u9');
+ if(t===6){const ch=[['開天節','開'],['開天節','天'],['光復節','復']].filter(x=>LBL.has(x[1]));const pr=pick(ch);const it=LBL.get(pr[1]);
+  return mk(`${pr[0]}에서 ‘${pr[1]}’의 뜻과 음은?`,lab(it),hardLabs(it,4,DCH),gkW(GK.find(x=>x[1]===pr[0])),'u9')}
+ if(t===7){const s=GK.map(x=>x[0]);const right=s.join(' → ');const bad=new Set();while(bad.size<4){const c=s.slice();const a=rint(0,4),b=rint(0,4);if(a===b)continue;[c[a],c[b]]=[c[b],c[a]];bad.add(c.join(' → '))}
+  return mk('국경일을 날짜 순서대로 바르게 나열한 것은?',right,[...bad],GK.map(x=>`${x[0]} ${x[2]}`).join(' → '),'u9')}
+ const FK={'삼일절':'3월 10일','제헌절':'7월 7일','광복절':'8월 1일','개천절':'10월 9일','한글날':'10월 3일'};const G=pick(GK);const fmt=(x,d)=>`${x[0]} - ${d}`;
+ return mk('국경일과 날짜가 바르게 짝지어지지 않은 것은?',fmt(G,FK[G[0]]),GK.filter(x=>x!==G).map(x=>fmt(x,x[2])),`${G[0]}은 ${G[2]}\n`+GK.map(x=>`${x[0]} ${x[2]}`).join(' → '),'u9')};
+XT.push(['x_gk','5대 국경일 집중 문제','한자·이름·날짜·기념하는 일·순서·한자 뜻 (계속 새로 나와요)']);
 function genX(types,n){const r=[];const seen=new Set();let g=0;while(r.length<n&&g++<n*20){const q=XG[pick(types)]();const k=q.q+'|'+q.a;if(q.inp||q.o.length>=5){if(!seen.has(k)){seen.add(k);r.push(q)}}}return r}
 
 /* ---------- 문제 풀기 ---------- */
@@ -1254,6 +1280,7 @@ document.addEventListener('click',e=>{
  if(d.fquit){F.run=false;clearTimeout(F.timer);render();return}
  const D=st.dr;
  if(d.sim){st.quiz.fromNote=false;go('quiz');startQuiz(genSim(+d.sim));return}
+ if(d.kg){st.quiz.fromNote=false;go('quiz');startQuiz(genX(['x_gk'],20));return}
  if(d.kj){st.quiz.fromNote=false;go('quiz');startQuiz(genX(['x_jeol'],30));return}
  if(d.kp){st.quiz.pred=true;st.quiz.key=false;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
  if(d.kq){st.quiz.key=true;st.quiz.pred=false;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
