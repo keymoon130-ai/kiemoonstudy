@@ -657,7 +657,7 @@ function rKey(){
  <section class="card"><h3>5대 국경일 한 번에 외우기</h3>
   <div class="scroll"><table><thead><tr><th>날짜</th><th>국경일</th><th>외우는 법</th></tr></thead><tbody>${GK.map(g=>`<tr><td style="white-space:nowrap"><b>${g[2]}</b></td><td style="white-space:nowrap"><span class="hj" style="font-size:18px">${g[1][0]!=='('?g[1]:'—'}</span><br>${g[0]}</td><td>${g[4]}<div class="mut">${g[3]}</div></td></tr>`).join('')}</tbody></table></div>
   <div class="mut" style="margin-top:8px">날짜 순서: 3·1 → 7·17 → 8·15 → 10·3 → 10·9 · 설날·한식·단오·추석은 <b>명절</b>이지 국경일이 아니에요!</div>
-  <div class="row" style="margin-top:10px"><button class="btn" data-kg="1">국경일 집중 문제 (20문제)</button></div></section>
+  <div class="row" style="margin-top:10px"><button class="btn" data-kgd="1">국경일 한자 외우기 (9자)</button><button class="btn" data-kg="1">국경일 집중 문제 (20문제)</button></div></section>
  <section class="card"><h3>작년 기출 경향 분석</h3>
   <div class="mut" style="margin:-6px 0 10px">선택형 27문항 · 문항당 3.3~4.2점</div>
   <div style="font-weight:700;margin-bottom:6px">단원별 문항 수</div>
@@ -682,7 +682,12 @@ const lab=i=>i.m+' '+i.r;
 const CFT={};CF.forEach(c=>c.p.forEach(([h])=>{if(h.length===1&&!CFT[h])CFT[h]=esc(c.w)}));
 const ALT={'륙':['육'],'란':['난'],'락':['낙'],'량':['양'],'룡':['용'],'리':['이'],'로':['노'],'노':['로'],'력':['역']};
 const HALT={'北':['배'],'惡':['악'],'樂':['악','요'],'復':['부']};
-function drPool(){const D=st.dr;return DCH.filter(c=>D.units.has(c.u)&&(!D.key||KEYC.has(c.h))&&(!D.pred||PREDC.has(c.h)))}
+const GKCH=(()=>{const mk1=(h,m,r,tip)=>{const b=LBL.get(h);return Object.assign({},b||{h,m,r},{u:'gk',gkTip:tip})};
+ return [mk1('三','셋','삼','三一節(삼일절)의 삼 · 가로획 셋 = 3 → 3월'),mk1('一','하나','일','三一節(삼일절)의 일 · 가로획 하나 = 1 → 1일'),mk1('節','마디','절','국경일 이름 끝에 붙는 절 · 대나무(竹) 마디처럼 해마다 돌아오는 날 (時節 시절, 名節 명절)'),
+  mk1('制','만들','제','制憲節(제헌절)의 제 · 사전 훈은 ‘절제할 제’, 제헌절에서는 ‘만들다’ 뜻 · 칼(刂)로 다듬어 만든다'),mk1('憲','법','헌','制憲節(제헌절)의 헌 · 집(宀) 안에서 눈(目)과 마음(心)으로 지키는 법 → 憲法(헌법)'),
+  mk1('光','빛','광','光復節(광복절)의 광 · 사람(儿) 머리 위에 불(火→⺌)이 빛남'),mk1('復','회복할','복','光復節(광복절)의 복 · 갔던 길(彳)을 되돌아옴 → 되찾음 (‘다시 부’로도 읽지만 광복절은 ‘복’)'),
+  mk1('開','열','개','開天節(개천절)의 개 · 문(門) 빗장을 두 손으로 엶 · 닮은 꼴 閉(닫을 폐) 間(사이 간)'),mk1('天','하늘','천','開天節(개천절)의 천 · 사람(大) 머리 위 하늘(一) · 닮은 꼴 夫 大 犬')]})();
+function drPool(){const D=st.dr;if(D.gk)return GKCH;return DCH.filter(c=>D.units.has(c.u)&&(!D.key||KEYC.has(c.h))&&(!D.pred||PREDC.has(c.h)))}
 function drStart(){const D=st.dr;D.queue=shuf(drPool());D.total=D.queue.length;D.ok=0;D.bad=0;D.run=true;drNext()}
 function drNext(){
  const D=st.dr;D.ans=null;D.inp='';D.cur=D.queue.shift()||null;if(!D.cur)return;
@@ -691,10 +696,10 @@ function drNext(){
 }
 function optsFor(c,type){
  if(type==='name'){
-  return shuf([lab(c),...hardLabs(c,4,DCH)]);
+  return shuf([lab(c),...hardLabs(c,4,c.u==='gk'?GKCH.concat(DCH):DCH)]);
  }
  if(type==='shape'){
-  return shuf([c.h,...hardChs(c,4,DCH)]);
+  return shuf([c.h,...hardChs(c,4,c.u==='gk'?GKCH.concat(DCH):DCH)]);
  }
  return [];
 }
@@ -706,15 +711,15 @@ function drAnswer(v){
  if(ok)D.ok++;else{D.bad++;D.queue.splice(Math.min(3,D.queue.length),0,c)}
  render();
 }
-const tipOf=c=>[MN[c.h]?'<b>연상</b> '+esc(MN[c.h]):'',CFT[c.h]||c.n||''].filter(Boolean).join('<br>');
+const tipOf=c=>[c.gkTip?'<b>국경일</b> '+esc(c.gkTip):'',MN[c.h]?'<b>연상</b> '+esc(MN[c.h]):'',CFT[c.h]||c.n||''].filter(Boolean).join('<br>');
 const pill=(h,t)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:default"><span class="hj" style="font-size:18px">${esc(h)}</span>${esc(t)}</span>`;
 function rDrill(){
  const D=st.dr;const pool=drPool();
  const modes=[['one','하나씩 보기'],['name','이 한자의 이름은?'],['shape','알맞은 모양은?'],['mix','섞어서'],['type','음 직접 쓰기']];
  const head=`<div class="card"><h2>한자 외우기</h2><div class="mut">한 글자씩 외우고, 바로 문제로 확인해요. 틀린 한자는 조금 뒤에 다시 나와요.</div>
   <div class="chips" style="margin-top:10px">${modes.map(([m,l])=>`<button class="chip${D.mode===m?' on':''}" data-dm="${m}">${l}</button>`).join('')}</div>
-  <div class="chips" style="margin-top:10px"><button class="chip${D.units.size===DUNITS.length?' on':''}" data-dall="1">전체</button>${DUNITS.map(([id,l])=>`<button class="chip${D.units.has(id)?' on':''}" data-du="${id}">${l}</button>`).join('')}
-  <button class="chip${D.key?' on':''}" data-dkey="1">자주 나오는 것만</button><button class="chip${D.pred?' on':''}" data-dpred="1">예상 출제만</button></div>
+  <div class="chips" style="margin-top:10px"><button class="chip${!D.gk&&D.units.size===DUNITS.length?' on':''}" data-dall="1">전체</button>${DUNITS.map(([id,l])=>`<button class="chip${!D.gk&&D.units.has(id)?' on':''}" data-du="${id}">${l}</button>`).join('')}
+  <button class="chip${D.key?' on':''}" data-dkey="1">자주 나오는 것만</button><button class="chip${D.gk?' on':''}" data-dgk="1">국경일 한자만</button><button class="chip${D.pred?' on':''}" data-dpred="1">예상 출제만</button></div>
   <div class="mut" style="margin-top:8px">한자 ${pool.length}자</div></div>`;
  if(!pool.length)return head+`<div class="card mut">고른 범위에 한자가 없어요. 범위를 다시 골라 주세요.</div>`;
  if(D.mode==='one'){
@@ -723,7 +728,7 @@ function rDrill(){
   const sims=(SIM[c.h]||[]).filter(h=>LBL.has(h)).map(h=>LBL.get(h));
   const tip=tipOf(c);
   return head+`<div class="card pop" style="text-align:center">
-   <div class="stat" style="justify-content:center"><span>${D.oi+1} / ${pool.length}</span><span>${esc(c.u==='x'?'성어 속 한자':c.u==='gan'?'천간':c.u==='ji'?'지지 · 12지신':uName(c.u))}</span></div>
+   <div class="stat" style="justify-content:center"><span>${D.oi+1} / ${pool.length}</span><span>${esc(c.u==='gk'?'국경일 한자':c.u==='x'?'성어 속 한자':c.u==='gan'?'천간':c.u==='ji'?'지지 · 12지신':uName(c.u))}</span></div>
    <div class="hj" style="font-size:clamp(96px,26vw,160px);line-height:1.15">${esc(c.h)}</div>
    ${D.peek?`<div style="font-size:30px;font-weight:900">${esc(c.m)} <span class="rd">${esc(c.r)}</span></div>`:`<button class="btn ghost" data-dpeek="1">뜻과 음 보기</button>`}
    ${D.peek&&tip?`<div class="tip" style="margin:12px auto 0;max-width:520px;text-align:left">${tip}</div>`:''}
@@ -1153,7 +1158,7 @@ const TL=(()=>{const L=[];
  UNITS.forEach(u=>{const n=HQ.filter(q=>q[0]===u.id).length;if(!n)return;L.push({g:0,id:'q_'+u.id,l:`${u.no==='+'?'학습지':u.no+'단원'} ${u.name} 교과서형`,d:`${u.sub||''} · ${n}문제`,ex:()=>{const q=pick(hand(new Set([u.id])));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.units=new Set([u.id]);z.auto=false;z.key=false;z.pred=false;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}})});
  L.push({g:0,id:'q_key',l:'시험에 자주 나오는 문제 모음',d:'작년 기출과 출제 단골만',ex:()=>{const q=pick(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isKeyQ(q.q)));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.key=true;z.pred=false;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}});
  L.push({g:0,id:'q_pred',l:'예상 출제 문제 모음',d:'작년엔 안 나왔지만 나올 만한 것 (절기 · 짜임 · 감정 · 한글날 등)',ex:()=>{const q=pick(hand(new Set(UNITS.map(u=>u.id))).filter(q=>isPredQ(q.q)));return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{const z=st.quiz;z.pred=true;z.key=false;z.n=999;z.fromNote=false;go('quiz');startQuiz(buildQuiz())}});
- const dr=(m,l,d,ex)=>L.push({g:1,id:'d_'+m,l,d,ex,go:()=>{const D=st.dr;D.mode=m;D.units=new Set(DUNITS.map(u=>u[0]));D.key=false;D.pred=false;go('drill');drStart();render()}});
+ const dr=(m,l,d,ex)=>L.push({g:1,id:'d_'+m,l,d,ex,go:()=>{const D=st.dr;D.gk=false;D.mode=m;D.units=new Set(DUNITS.map(u=>u[0]));D.key=false;D.pred=false;go('drill');drStart();render()}});
  dr('name','이 한자의 이름은? (뜻·음 고르기)','한자를 보고 뜻과 음 고르기',()=>{const c=pick(DCH);return{p:`${c.h} 의 뜻과 음은?`,a:`${c.m} ${c.r}`}});
  dr('shape','알맞은 모양은? (한자 고르기)','뜻과 음을 보고 모양이 비슷한 한자 중 고르기',()=>{const c=pick(DCH);return{p:`‘${c.m} ${c.r}’에 알맞은 한자는?`,a:c.h}});
  dr('type','음 직접 쓰기','한자를 보고 음을 한글로 쓰기',()=>{const c=pick(DCH);return{p:`${c.h} 의 음은?`,a:c.r}});
@@ -1281,18 +1286,20 @@ document.addEventListener('click',e=>{
  if(d.fquit){F.run=false;clearTimeout(F.timer);render();return}
  const D=st.dr;
  if(d.sim){st.quiz.fromNote=false;go('quiz');startQuiz(genSim(+d.sim));return}
+ if(d.kgd){const D=st.dr;D.gk=true;D.key=false;D.pred=false;D.mode='one';D.oi=0;D.peek=false;D.run=false;go('drill');render();return}
  if(d.kg){st.quiz.fromNote=false;go('quiz');startQuiz(genX(['x_gk'],20));return}
  if(d.kj){st.quiz.fromNote=false;go('quiz');startQuiz(genX(['x_jeol'],30));return}
  if(d.kp){st.quiz.pred=true;st.quiz.key=false;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
  if(d.kq){st.quiz.key=true;st.quiz.pred=false;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
- if(d.kd){D.key=true;D.units=new Set(DUNITS.map(u=>u[0]));D.mode='mix';D.run=false;go('drill');return}
+ if(d.kd){D.gk=false;D.key=true;D.units=new Set(DUNITS.map(u=>u[0]));D.mode='mix';D.run=false;go('drill');return}
  if(d.kr){const r=st.rv;r.key=true;r.mode='card';r.units=new Set(UNITS.map(u=>u.id));r.kind='all';buildDeck();go('review');return}
  const reset=()=>{D.run=false;D.cur=null;D.oi=0;D.peek=false};
  if(d.dm){D.mode=d.dm;reset();render();return}
- if(d.dall){D.units=D.units.size===DUNITS.length?new Set([DUNITS[0][0]]):new Set(DUNITS.map(u=>u[0]));reset();render();return}
- if(d.du){if(D.units.has(d.du)){if(D.units.size>1)D.units.delete(d.du)}else D.units.add(d.du);reset();render();return}
- if(d.dkey){D.key=!D.key;reset();render();return}
- if(d.dpred){D.pred=!D.pred;reset();render();return}
+ if(d.dall){D.gk=false;D.units=D.units.size===DUNITS.length?new Set([DUNITS[0][0]]):new Set(DUNITS.map(u=>u[0]));reset();render();return}
+ if(d.dgk){D.gk=!D.gk;reset();render();return}
+ if(d.du){D.gk=false;if(D.units.has(d.du)){if(D.units.size>1)D.units.delete(d.du)}else D.units.add(d.du);reset();render();return}
+ if(d.dkey){D.gk=false;D.key=!D.key;reset();render();return}
+ if(d.dpred){D.gk=false;D.pred=!D.pred;reset();render();return}
  if(d.dpeek){D.peek=!D.peek;render();return}
  if(d.dprev||d.dnext1||d.drand){const n=drPool().length;D.oi=d.dprev?(D.oi-1+n)%n:d.dnext1?(D.oi+1)%n:Math.floor(Math.random()*n);D.peek=false;render();return}
  if(d.dstart){drStart();render();return}
