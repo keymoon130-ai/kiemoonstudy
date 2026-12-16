@@ -126,6 +126,7 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
 @media(max-width:520px){.w{grid-template-columns:1fr}.w>.hj{grid-row:auto}.tip,.tipd{grid-column:1}.lc>.hj{font-size:46px}.zg{grid-template-columns:repeat(3,minmax(0,1fr))}.q{font-size:18px}}
 .gtip{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.gtip .hj{font-size:30px;line-height:1.1;min-width:36px;text-align:center}.gtip div{font-size:15px;line-height:1.6}
+.simg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sgp{display:inline-flex;gap:4px;padding:4px 8px;border:1.5px solid var(--line);border-radius:10px}.sgp .hj{font-size:20px;font-weight:700}
 .home{display:inline-block;margin-bottom:10px;color:var(--priT);font-weight:700;text-decoration:none;font-size:15px}</style>
 </head>
 <body>
@@ -823,9 +824,36 @@ function flNext(){const F=st.ln.fl;clearTimeout(F.timer);F.cur=F.queue.shift()||
 /* ---------- 헷갈리는 한자 ---------- */
 function rConfuse(){
  return `<div class="card"><h2>헷갈리는 한자</h2><div class="mut">모양·음이 비슷해서 시험에 함정으로 잘 나오는 것만 모았어요.</div></div>
+ <section class="card"><h3>닮은 한자 문제 풀기</h3><div class="mut">부수가 달라도 생김새가 닮았거나 뜻·음이 같아서 헷갈리는 한자만 묶어서 문제로 풀어요. 문제는 계속 새로 나와요.</div>
+  <div class="simg">${SG.map(g=>`<span class="sgp">${g.map(h=>`<b class="hj">${h}</b>`).join('')}</span>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-sim="30">30문제 풀기</button><button class="btn ghost" data-sim="60">60문제 풀기</button></div></section>
  ${CF.map(c=>`<section class="card cf"><div class="pair">${c.p.map(([h,l])=>`<div class="one"><div class="hj">${esc(h)}</div><div class="l">${esc(l)}</div></div>`).join('')}</div>
  <div class="why">${esc(c.w)}</div><div class="ex">${esc(c.e)}</div></section>`).join('')}`;
 }
+
+/* ---------- 닮은 한자 문제 ---------- */
+const SG=[['戊','戌','成'],['己','巳','乙'],['午','牛','千'],['未','末'],['鳥','烏','鳴','馬'],['羊','洋'],['魚','漁'],['韓','漢','朝'],['開','閉','間'],['莫','暮'],['校','敎'],['石','右','左','有'],['虎','處'],['卯','卵'],['皮','波'],['無','舞'],['足','走','是'],['士','事','師','壬'],['丙','內','兩','西','酉'],['甲','申'],['子','字'],['丑','五'],['秋','科'],['匹','四'],['非','悲','北'],['哀','悲'],['說','談'],['少','步'],['着','看'],['天','犬'],['十','千']].map(g=>g.filter(h=>LBL.has(h))).filter(g=>g.length>=2);
+const SGC=[...new Set(SG.flat())];
+const sgOf=h=>SG.filter(g=>g.includes(h)).flat().filter((x,i,a)=>a.indexOf(x)===i);
+const sgL=h=>lab(LBL.get(h));
+const sgWhy=hs=>[...new Set(hs)].map(h=>`${h} ${sgL(h)}`).join(' · ');
+const SGWD=()=>WD.filter(w=>w.h.length===w.r.length&&w.h.length>=2&&[...w.h].some(c=>SGC.includes(c)));
+function simQ(){const t=rint(0,4);const h=pick(SGC);const it=LBL.get(h);const grp=sgOf(h);
+ if(t===0){const d=[...grp.filter(x=>x!==h&&sgL(x)!==sgL(h)).map(sgL)];for(const l of hardLabs(it,6,DCH))if(d.length<4&&!d.includes(l))d.push(l);
+  return mk(`이 한자의 뜻과 음은?\n“${h}”`,sgL(h),d.slice(0,4),`${sgWhy([h,...grp])}`,it.u)}
+ if(t===1){const d=grp.filter(x=>x!==h&&sgL(x)!==sgL(h));for(const c of hardChs(it,6,DCH))if(d.length<4&&!d.includes(c))d.push(c);
+  return mk(`‘${sgL(h)}’에 해당하는 한자는?`,h,d.slice(0,4),sgWhy([h,...grp]),it.u)}
+ if(t===2||t===3){/* 짝짓기: 닮은 한자끼리 뜻·음을 바꿔 끼운 보기 */
+  const gs=shuf(SG).slice(0,6);const pairs=[];const used=new Set();
+  for(const g of gs){const a=pick(g);if(used.has(a))continue;const b=pick(g.filter(x=>x!==a&&sgL(x)!==sgL(a)));if(!b)continue;used.add(a);pairs.push([a,b]);if(pairs.length>=5)break}
+  if(pairs.length<5)return simQ();
+  const fmt=(a,l)=>`${a} : ${l}`;
+  if(t===2){const [r,...w]=pairs;return mk('한자의 뜻과 음이 바르게 짝지어진 것은?',fmt(r[0],sgL(r[0])),w.map(([a,b])=>fmt(a,sgL(b))),`바른 것: ${r[0]} ${sgL(r[0])}\n`+w.map(([a,b])=>`${a}는 ${sgL(a)} (‘${sgL(b)}’는 ${b})`).join('\n'),'x')}
+  const [x,...ok]=pairs;return mk('한자의 뜻과 음이 바르지 않은 것은?',fmt(x[0],sgL(x[1])),ok.map(([a])=>fmt(a,sgL(a))),`${x[0]}는 ${sgL(x[0])} · ‘${sgL(x[1])}’는 모양이 닮은 ${x[1]}`,'x')}
+ const ws=SGWD();if(!ws.length)return simQ();const w=pick(ws);const idx=[...w.h].map((c,i)=>SGC.includes(c)?i:-1).filter(i=>i>=0);const i=pick(idx);const c=w.h[i];const syl=w.r[i];
+ const d=sgOf(c).filter(x=>x!==c);for(const y of hardChs(LBL.get(c),6,DCH))if(d.length<4&&!d.includes(y))d.push(y);
+ return mk(`‘${w.r}’(${short(w.m)})의 ‘${syl}’에 해당하는 한자는?`,c,d.slice(0,4),`${w.h}(${w.r}) · ${sgWhy([c,...sgOf(c)])}`,w.u)}
+function genSim(n){const r=[],seen=new Set();let g=0;while(r.length<n&&g++<n*30){const q=simQ();const k=q.q+'|'+q.a;if(q.o.length===5&&new Set(q.o).size===5&&!seen.has(k)){seen.add(k);r.push(q)}}return r}
 
 /* ---------- 문제 생성 ---------- */
 const CH=ALL.filter(i=>i.c),WD=ALL.filter(i=>!i.c&&!/\s/.test(i.h));
@@ -1102,6 +1130,7 @@ const TL=(()=>{const L=[];
  dr('name','이 한자의 이름은? (뜻·음 고르기)','한자를 보고 뜻과 음 고르기',()=>{const c=pick(DCH);return{p:`${c.h} 의 뜻과 음은?`,a:`${c.m} ${c.r}`}});
  dr('shape','알맞은 모양은? (한자 고르기)','뜻과 음을 보고 모양이 비슷한 한자 중 고르기',()=>{const c=pick(DCH);return{p:`‘${c.m} ${c.r}’에 알맞은 한자는?`,a:c.h}});
  dr('type','음 직접 쓰기','한자를 보고 음을 한글로 쓰기',()=>{const c=pick(DCH);return{p:`${c.h} 의 음은?`,a:c.r}});
+ L.push({g:1,id:'c_sim',l:'닮은 한자 문제',d:'생김새·뜻·음이 닮은 한자만 묶어서 풀기 (戊戌成, 虎處, 鳥烏鳴馬, 韓漢朝 …)',ex:()=>{const q=simQ();return{p:q.q,o:q.o,a:q.a,why:q.e}},go:()=>{st.quiz.fromNote=false;go('quiz');startQuiz(genSim(30))}});
  L.push({g:1,id:'c_conf',l:'헷갈리는 한자 구별',d:'모양이 비슷한 한자 짝 (戊/戌, 鳥/烏 …)',ex:()=>({p:'헷갈리는 한자 탭에서 짝지어 비교해요',a:'예: 鳥(새 조) / 烏(까마귀 오)'}),go:()=>go('confuse')});
  const gj=(m,l,d)=>L.push({g:2,id:'g_'+m,l,d,ex:()=>{const q=GJG[m]();return{p:q.p+(q.ctx?' '+q.ctx:''),o:q.o,a:q.a,why:q.why}},go:()=>{st.gj.dr.mode=m;gjNew();go('ganji');setTimeout(()=>{const el=document.querySelector('[data-gjm]');if(el)el.scrollIntoView({block:'center'})},50)}});
  gj('exam','기출형 간지 문제','연도↔간지, 역사 사건, n년 뒤, 몇 번째, 바르게 읽기, 옳지 않은 설명, 환갑, 띠');gj('seq','천간·지지 순서 빈칸','순서 속 빈칸 채우기');gj('num','몇 번째 천간·지지','번호와 글자 연결');gj('dig','끝자리 · 나머지','연도 끝자리 → 천간, ÷12 나머지 → 지지');gj('ani','지지의 동물 · 시간','띠 동물과 子시 같은 시간');
@@ -1224,6 +1253,7 @@ document.addEventListener('click',e=>{
  if(d.fno){F.bad++;F.queue.splice(Math.min(3,F.queue.length),0,F.cur);flNext();return}
  if(d.fquit){F.run=false;clearTimeout(F.timer);render();return}
  const D=st.dr;
+ if(d.sim){st.quiz.fromNote=false;go('quiz');startQuiz(genSim(+d.sim));return}
  if(d.kj){st.quiz.fromNote=false;go('quiz');startQuiz(genX(['x_jeol'],30));return}
  if(d.kp){st.quiz.pred=true;st.quiz.key=false;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
  if(d.kq){st.quiz.key=true;st.quiz.pred=false;st.quiz.n=999;st.quiz.fromNote=false;go('quiz');startQuiz(buildQuiz());return}
