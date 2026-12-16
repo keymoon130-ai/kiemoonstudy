@@ -474,8 +474,8 @@ const HQ=[
 ['u9','“팔만대장경은 유네스코가 지정한 우리나라의 ○○○○이야.”',['文化遺産','民俗','韓服','端午','愛國歌'],'文化遺産 문화유산'],
 ['u9','전통문화 한자의 뜻과 음이 바르지 않은 것은?',['舞 : 없을 무','俗 : 풍속 속','歌 : 노래 가','畫 : 그림 화','遺 : 남길 유'],'舞는 춤출 무 · ‘없을 무’는 모양이 닮은 無 (음도 같아서 함정)'],
 ['u9','“이것을 활용하여 날짜와 시간을 나타냈다.”의 이것은?',['干支','節氣','秋夕','元日','韓服'],'干支 간지 = 천간 + 지지'],
-['u9','1592년(임진왜란)의 간지는?',['임진','임오','갑진','계사','병진'],'끝자리 2 → 임(壬), 1592 ÷ 12 = 132 … 8 → 진(辰)'],
-['u9','2026년은 무슨 해인가?',['병오','병신','정미','갑오','을사'],'끝자리 6 → 병(丙), 2026 ÷ 12 = 168 … 10 → 오(午), 말띠'],
+['u9','1592년(임진왜란)의 간지는?',['壬辰年','壬午年','甲辰年','甲午年','丙申年'],'끝자리 2 → 임(壬), 1592 ÷ 12 = 132 … 8 → 진(辰)'],
+['u9','2026년은 무슨 해인가?',['丙午年','丙申年','戊午年','戊申年','乙巳年'],'끝자리 6 → 병(丙), 2026 ÷ 12 = 168 … 10 → 오(午), 말띠'],
 ['u9','간지에 대한 설명으로 옳지 않은 것은?',['천간과 지지를 조합하면 120개의 간지가 나온다','천간은 10개, 지지는 12개이다','천간은 연도의 끝자리로 알 수 있다','지지는 연도를 12로 나눈 나머지로 알 수 있다','같은 간지는 60년마다 돌아온다'],'조합하면 60개(60갑자)예요.'],
 ['u9','甲丑년이 존재하지 않는 이유는?',['홀수 번째는 홀수 번째끼리, 짝수 번째는 짝수 번째끼리만 짝지어지기 때문','甲이 마지막 천간이기 때문','丑이 첫 번째 지지이기 때문','천간이 지지보다 많기 때문','甲은 2년에 한 번만 오기 때문'],'甲은 1번째(홀수), 丑은 2번째(짝수)라 짝이 안 돼요.'],
 ['u9','1882년 임오군란의 “임”은 몇 번째 천간인가?',['9번째','6번째','7번째','8번째','10번째'],'갑1 을2 병3 정4 무5 기6 경7 신8 임9 계10'],
@@ -1088,21 +1088,22 @@ const GJG={
  exam(){
   const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   const EV=[[1592,'임진왜란'],[1597,'정유재란'],[1636,'병자호란'],[1866,'병인양요'],[1871,'신미양요'],[1882,'임오군란'],[1884,'갑신정변'],[1894,'갑오개혁'],[1895,'을미사변'],[1905,'을사늑약'],[1910,'경술국치'],[1919,'기미독립선언(3·1 운동)']];
-  const FM=Math.random()<.5?'k':'h';const nm=(g,j)=>FM==='k'?GAN[(g%10+10)%10]+JI[(j%12+12)%12]:GANH[(g%10+10)%10]+JIH[(j%12+12)%12];const yn=y=>nm(gIdx(y),jIdx(y));const yk=y=>FM==='k'?gname(y):GANH[gIdx(y)]+JIH[jIdx(y)];const hj=(g,j)=>GANH[(g%10+10)%10]+JIH[(j%12+12)%12];
-  const near=(g,j,ans)=>{const s=new Set([ans]);for(const[a,b]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[2,0],[0,2],[0,6],[5,0]])){s.add(nm(g+a,j+b));if(s.size>=5)break}return shuf([...s])};
+  const FM='h';const nm=(g,j)=>FM==='k'?GAN[(g%10+10)%10]+JI[(j%12+12)%12]:GANH[(g%10+10)%10]+JIH[(j%12+12)%12];const yn=y=>nm(gIdx(y),jIdx(y));const yk=y=>FM==='k'?gname(y):GANH[gIdx(y)]+JIH[jIdx(y)];const hj=(g,j)=>GANH[(g%10+10)%10]+JIH[(j%12+12)%12];
+  const nearP=(g,j)=>{const sg=pick([1,-1]),tg=pick([1,-1]),u=pick([1,-1]);return [[g,j],[g,j+2*sg],[g+2*tg,j],[g+2*tg,j+2*sg],[g+u,j+u]]};
+  const near=(g,j,ans,f)=>{f=f||(x=>x);return shuf(nearP(g,j).map(([a,b])=>f(nm(a,b))))};
   const calc=y=>`끝자리 ${((y%10)+10)%10} → ${GANH[gIdx(y)]}(${GAN[gIdx(y)]}) · ${y} ÷ 12 = ${Math.floor(y/12)} … ${((y%12)+12)%12} → ${JIH[jIdx(y)]}(${JI[jIdx(y)]})`;
   const t=rint(0,9);
-  if(t===0){const[y,e]=pick(EV);const a=yn(y);return{p:`${y}년, ${e}! 이 해의 간지는?`,o:near(gIdx(y),jIdx(y),a),a,why:`${calc(y)} → ${a}년. 그래서 사건 이름이 ‘${e.slice(0,2)}’로 시작해요.`}}
-  if(t===1){const y=rint(1950,2090);const a=`${yn(y)}년 (${ANI[jIdx(y)]}띠)`;const s=new Set([a]);for(const[d1,d2]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[2,0]])){s.add(`${nm(gIdx(y)+d1,jIdx(y)+d2)}년 (${ANI[((jIdx(y)+d2)%12+12)%12]}띠)`);if(s.size>=5)break}
-   return{p:`${y}년은 무슨 해일까요?`,o:shuf([...s]),a,why:`${calc(y)} → ${gname(y)}년, ${JIH[jIdx(y)]} = ${ANI[jIdx(y)]}`}}
-  if(t===2){const y=rint(1900,2090);const a=`${y}년`;const s=new Set([a]);for(const d of shuf([1,-1,2,10,-10,12,-12,6,30])){s.add(`${y+d}년`);if(s.size>=5)break}
-   return{p:`다음 중 ${yk(y)}년인 것은?`,o:shuf([...s]),a,why:`${calc(y)} → ${gname(y)}. 같은 간지는 60년마다 돌아와요.`}}
-  if(t===3){const y=rint(1950,2080);const n=pick([1,1,2,10,12,60]);const y2=y+n;const a=yn(y2);
-   return{p:`올해가 ${yk(y)}년이라면 ${n}년 뒤는 무슨 해일까요?`,o:near(gIdx(y2),jIdx(y2),a),a,why:n===60?'60년 뒤엔 같은 간지가 다시 와요 (환갑).':`천간은 ${n}칸, 지지도 ${n}칸 뒤로 → ${GANH[gIdx(y)]}→${GANH[gIdx(y2)]}, ${JIH[jIdx(y)]}→${JIH[jIdx(y2)]} → ${a}`}}
+  if(t===0){const[y,e]=pick(EV);const a=yn(y)+'年';return{p:`${y}년, ${e}! 이 해의 간지는?`,o:near(gIdx(y),jIdx(y),a,x=>x+'年'),a,why:`${calc(y)} → ${a}년. 그래서 사건 이름이 ‘${e.slice(0,2)}’로 시작해요.`}}
+  if(t===1){const y=rint(1950,2090);const f=(g,j)=>`${nm(g,j)}年 (${ANI[((j%12)+12)%12]}띠)`;const a=f(gIdx(y),jIdx(y));
+   return{p:`${y}년은 무슨 해일까요?`,o:shuf(nearP(gIdx(y),jIdx(y)).map(([g,j])=>f(g,j))),a,why:`${calc(y)} → ${gname(y)}년, ${JIH[jIdx(y)]} = ${ANI[jIdx(y)]}`}}
+  if(t===2){const y=rint(1910,2080);const a=`${y}년`;const s1=pick([10,-10]),s2=pick([12,-12]),k=pick([2,-2,4,-4].filter(k=>k-s1!==s2&&k!==s2&&k-s1!==0));const s=[y,y+s1,y+s2,y+k,y+k-s1].map(v=>`${v}년`);
+   return{p:`다음 중 ${yk(y)}年인 해는?`,o:shuf(s),a,why:`${calc(y)} → ${GANH[gIdx(y)]}${JIH[jIdx(y)]}(${gname(y)}). 끝자리가 같은 해가 2개씩 있으니 천간(끝자리)만 보지 말고 지지(÷12 나머지)까지 확인!`}}
+  if(t===3){const y=rint(1950,2080);const n=pick([1,1,2,10,12,60]);const y2=y+n;const a=yn(y2)+'年';
+   return{p:`올해가 ${yk(y)}年이라면 ${n}년 뒤는 무슨 해일까요?`,o:near(gIdx(y2),jIdx(y2),a,x=>x+'年'),a,why:n===60?'60년 뒤엔 같은 간지가 다시 와요 (환갑).':`천간은 ${n}칸, 지지도 ${n}칸 뒤로 → ${GANH[gIdx(y)]}→${GANH[gIdx(y2)]}, ${JIH[jIdx(y)]}→${JIH[jIdx(y2)]} → ${a}`}}
   if(t===4){const y=rint(1900,2090);const g=gIdx(y),j=jIdx(y);const a=`${g+1}번째 천간 · ${j+1}번째 지지`;const s=new Set([a]);for(const[d1,d2]of shuf([[1,0],[-1,0],[0,1],[0,-1],[1,1],[0,2],[-1,-1],[-2,0],[0,-2],[2,2]])){const g2=g+d1,j2=j+d2;if(g2<0||g2>9||j2<0||j2>11)continue;s.add(`${g2+1}번째 천간 · ${j2+1}번째 지지`);if(s.size>=5)break}
    return{p:`${GANH[g]}${JIH[j]}년(${gname(y)}년)의 ${GANH[g]}과 ${JIH[j]}는 각각 몇 번째일까요?`,o:shuf([...s]),a,why:`천간 ${GAN.map((x,i)=>`${i+1}${x}`).join(' ')} / 지지 ${JI.map((x,i)=>`${i+1}${x}`).join(' ')}`}}
   if(t===5){const TR={'戊':'술','戌':'무','己':'사','巳':'기','申':'갑','甲':'신','午':'우','未':'말','壬':'왕','辛':'행','丙':'내'};let y,g,j;for(let k=0;k<50;k++){y=rint(1900,2090);g=gIdx(y);j=jIdx(y);if(TR[GANH[g]]||TR[JIH[j]])break}
-   const a=gname(y);const s=new Set([a]);if(TR[GANH[g]])s.add(TR[GANH[g]]+JI[j]);if(TR[JIH[j]])s.add(GAN[g]+TR[JIH[j]]);if(TR[GANH[g]]&&TR[JIH[j]])s.add(TR[GANH[g]]+TR[JIH[j]]);for(const x of near(g,j,a)){s.add(x);if(s.size>=5)break}
+   const a=gname(y);const s=new Set([a]);if(TR[GANH[g]])s.add(TR[GANH[g]]+JI[j]);if(TR[JIH[j]])s.add(GAN[g]+TR[JIH[j]]);if(TR[GANH[g]]&&TR[JIH[j]])s.add(TR[GANH[g]]+TR[JIH[j]]);for(const x of shuf(nearP(g,j).map(([p,q])=>GAN[(p%10+10)%10]+JI[(q%12+12)%12]))){s.add(x);if(s.size>=5)break}
    return{p:'다음 간지를 바르게 읽은 것은?',ctx:`${GANH[g]}${JIH[j]}年`,o:shuf([...s].slice(0,5)),a,why:`${GANH[g]} = ${GAN[g]}, ${JIH[j]} = ${JI[j]} · 헷갈리는 짝: 戊무/戌술, 己기/巳사, 甲갑/申신, 午오/牛우, 未미/末말, 壬임/王왕`}}
   if(t===6){const T=['천간은 10개, 지지는 12개이다','천간과 지지를 짝지으면 모두 60개의 간지가 생긴다','같은 간지는 60년마다 돌아온다','천간은 연도의 끝자리로 알 수 있다','지지는 연도를 12로 나눈 나머지로 알 수 있다','지지는 열두 동물(띠)과 연결된다','子시는 밤 11시부터 새벽 1시까지이다'];
    const F=[['천간과 지지를 짝지으면 모두 120개의 간지가 생긴다','10 × 12 = 120이 아니라 홀수끼리·짝수끼리만 짝지어서 60개'],['甲丑년은 甲子년 바로 다음 해이다','甲은 홀수 번째, 丑은 짝수 번째라 甲丑년은 없어요. 甲子 다음은 乙丑'],['같은 간지는 12년마다 돌아온다','띠는 12년마다지만 간지는 60년마다'],['천간은 12개, 지지는 10개이다','천간 10개, 지지 12개'],['戌은 ‘무’라고 읽는다','戌은 술(개), 무는 戊'],['午는 소를 나타낸다','午는 말, 소는 丑'],['환갑은 태어난 지 50년이 되는 해이다','태어난 해의 간지가 다시 오는 60년']];
